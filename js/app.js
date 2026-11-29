@@ -14,6 +14,7 @@ const SPORTS = [
   { id: "stretch",  name: "ストレッチ",         color: "#9cc8f2",  presets: [5, 10],  met: 2.3, deep: 1.5 },
   { id: "dance",    name: "ダンス",             color: "#ef8fc0",  presets: [15, 30], met: 5.0 },
   { id: "chores",   name: "家事",               color: "#f4a26a",  presets: [5, 15, 30], met: 3.3, note: "汗をかくくらい動いた日に記録してね（掃除機・床ふき・布団干し など）" },
+  { id: "running",  name: "ランニング",         color: "#9fcb3f",  presets: [10, 20, 30], met: 7.0 }, // 11/29 追加。黄緑（ウォーキングのミントと見分けやすく）。15分ライム→30分メロン→45分グリーンアップル
 ];
 const WEEK_GOAL_MIN = 245;   // 大瓶1本ぶんの分数（小瓶をこれだけ合成すると大瓶になる）。ノルマ35分×7日＝245分で、毎日ノルマ達成すれば7日目に大瓶（11/28に250→245。それまでに作った大瓶はそのまま）
 const BIG_BOTTLE_MIN = WEEK_GOAL_MIN;
@@ -24,7 +25,7 @@ const KCAL_PER_FAT_G = 7.2;  // 体脂肪1gあたりのカロリー
 // 保存名はすべて「n-app-」で始める（同じサイト上のほかのアプリとまざらないように）
 const STORAGE_KEY = "n-app-data";
 const LEGACY_STORAGE_KEY = "n-undou-bin.v1"; // 前の保存名（自動で引っ越す）
-const APP_VERSION = "11/30-151"; // 更新するたびに変える（設定画面に表示）
+const APP_VERSION = "11/30-152"; // 更新するたびに変える（設定画面に表示）
 
 // ---------- データの読み書き ----------
 
