@@ -164,49 +164,60 @@ async function renderSavingsJar() {
 
 const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function bounceCoins() {
+let tiltSide = 1; // キーボードで動かすときは、左右こうごに傾ける
+function bounceCoins(e) {
   const jar = $("savings-jar");
   const bottle = jar.querySelector(".bottle");
   if (!bottle || reduceMotion()) return;
 
-  // 瓶は、その場で小さくカタカタとゆれるだけ（ばねのようにしならせない）
+  // タップした側へ瓶を傾ける（右をタップ→右へ）。瓶の底を軸にして、ゆっくり傾けて、もどすときに少しだけ反対へゆれる
+  const box = bottle.getBoundingClientRect();
+  let dir;
+  if (e && typeof e.clientX === "number" && e.clientX > 0) dir = e.clientX >= box.left + box.width / 2 ? 1 : -1;
+  else dir = tiltSide = -tiltSide;
+  const deg = 14 * dir;
+  const dur = 1300;
   bottle.animate(
     [
-      { transform: "translateX(0)" },
-      { transform: "translateX(-2%) rotate(-1deg)", offset: 0.1 },
-      { transform: "translateX(2%) rotate(1deg)", offset: 0.22 },
-      { transform: "translateX(-1.5%) rotate(-.6deg)", offset: 0.34 },
-      { transform: "translateX(1.2%) rotate(.5deg)", offset: 0.46 },
-      { transform: "translateX(-.6%)", offset: 0.58 },
-      { transform: "translateX(0)", offset: 0.7 },
-      { transform: "translateX(0)" },
+      { transform: "rotate(0deg)", easing: "cubic-bezier(.3,.1,.3,1)" },
+      { transform: `rotate(${deg}deg)`, offset: 0.3 },
+      { transform: `rotate(${deg}deg)`, offset: 0.5, easing: "cubic-bezier(.4,0,.3,1)" },
+      { transform: `rotate(${(-deg * 0.18).toFixed(1)}deg)`, offset: 0.78, easing: "ease-in-out" },
+      { transform: `rotate(${(deg * 0.05).toFixed(1)}deg)`, offset: 0.9 },
+      { transform: "rotate(0deg)" },
     ],
-    { duration: 900, easing: "linear" }
+    { duration: dur }
   );
 
-  // コインは瓶の動きにつられて動く：瓶が右へ行くと、中のコインは少しおくれて左へ取りのこされる（慣性）
-  // 向きが変わるところで、ふわっと少し浮く。上のほうのコインほど大きく動き、底のほうはほとんど動かない
+  // 中のコインは、低くなった側へ「ざざーっ」とすべる。上に積もったコインほど先に、大きくすべり、
+  // 傾いた瓶の中でも水平に近い向きを保とうとする。壁ぎわのコインは、それ以上は行けないので、あまり動かない
   const coins = [...jar.querySelectorAll(".liquid .coin")];
-  // コインの高さ（底に近いコインから、何枚ぶん上にあるか）。少ないときは、みんな底にいるので、みんな同じように動く
-  const jarH = bottle.getBoundingClientRect().height || 270;
+  if (!coins.length) return;
+  const jarW = box.width || 180, jarH = box.height || 270;
   const tops = coins.map((c) => ((parseFloat(c.style.top) || 50) / 100) * jarH);
+  const lefts = coins.map((c) => ((parseFloat(c.style.left) || 50) / 100) * jarW);
   const floor = Math.max(...tops);
-  // 瓶のゆれ（左右の向きと大きさ）と同じリズム。コインは少しおくれて、反対向きに
-  const beats = [[0.15, 1], [0.27, -1], [0.39, 0.75], [0.51, -0.6], [0.63, 0.3], [0.76, -0.1]];
+  const edge = dir > 0 ? Math.max(...lefts) : Math.min(...lefts); // いちばん端のコイン（ここが壁の近く）
   coins.forEach((coin, i) => {
     const size = coin.getBoundingClientRect().width || 16;
     const up = Math.min(1, (floor - tops[i]) / (size * 3)); // 底から3枚ぶん以上の高さで1
-    // 底のコインも瓶の床の上で少しすべる。上に積もったコインほど少し大きく（でも、大きくしすぎない）
-    const amp = size * (0.14 + up * 0.22) * (0.9 + Math.random() * 0.2);
-    const kf = [{ transform: "translate(0, 0) rotate(0deg)", offset: 0 }];
-    for (const [off, k] of beats) {
-      const x = k * amp;                                   // 瓶と反対向きに取りのこされる
-      const y = -Math.abs(k) * amp * (0.35 + Math.random() * 0.4); // 向きが変わるところで、ちょこんと浮く
-      const r = k * (4 + up * 8) * (0.7 + Math.random() * 0.6);
-      kf.push({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${r.toFixed(0)}deg)`, offset: off });
-    }
-    kf.push({ transform: "translate(0, 0) rotate(0deg)", offset: 1 });
-    coin.animate(kf, { duration: 900, easing: "ease-in-out" });
+    const room = Math.abs(edge - lefts[i]) + size * 0.35;    // 壁までのすきま
+    const want = size * (0.5 + up * 1.1) * (0.85 + Math.random() * 0.3);
+    const slide = Math.min(room, want) * dir;
+    const drop = up * size * 0.35;                         // 上のコインは、すべりながら少し下がる
+    const spin = -deg * (0.35 + up * 0.4) + dir * Math.random() * 6; // 傾きを打ち消して、水平に近づく
+    const delay = 0.08 + (1 - up) * 0.06 + Math.random() * 0.04;     // 上のコインから先に動きだす
+    coin.animate(
+      [
+        { transform: "translate(0, 0) rotate(0deg)", offset: 0 },
+        { transform: "translate(0, 0) rotate(0deg)", offset: delay, easing: "cubic-bezier(.5,0,.2,1)" },
+        { transform: `translate(${(slide * 1.06).toFixed(1)}px, ${drop.toFixed(1)}px) rotate(${spin.toFixed(0)}deg)`, offset: 0.4 },
+        { transform: `translate(${slide.toFixed(1)}px, ${drop.toFixed(1)}px) rotate(${(spin * 0.9).toFixed(0)}deg)`, offset: 0.54, easing: "cubic-bezier(.5,0,.3,1)" },
+        { transform: `translate(${(-slide * 0.12).toFixed(1)}px, ${(-size * 0.08).toFixed(1)}px) rotate(${(-spin * 0.15).toFixed(0)}deg)`, offset: 0.82 },
+        { transform: "translate(0, 0) rotate(0deg)", offset: 1 },
+      ],
+      { duration: dur }
+    );
   });
 }
 $("savings-jar").addEventListener("click", bounceCoins);
