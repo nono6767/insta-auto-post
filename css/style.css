@@ -720,7 +720,7 @@ main {
 
 .small-slot { position: absolute; translate: -50% 0; }
 .small-slot .bottle { width: 100%; height: 100%; max-width: none; }
-.small-slot .bottle .bottle-star { scale: 1.3; } /* 棚の小さな小瓶では、星を少し大きく */
+/* 棚の小さな小瓶でも、星はほかと同じ大きさ（前は1.3倍にしていたが、星を大きくしたので戻した） */
 .shelf-plate.small { min-width: 11%; padding: 1px 4px; font-size: clamp(8px, 2.3vw, 11px); }
 .shelf-plate.bonus { background: linear-gradient(#ffe7a3, #e9b84f); border-color: #b5873a; color: #6b4a14; text-shadow: none; }
 .shelf-bottle.just-evolved .bottle { animation: evolved-glow 1.4s ease-in-out 2; }
