@@ -25,7 +25,7 @@ const KCAL_PER_FAT_G = 7.2;  // 体脂肪1gあたりのカロリー
 // 保存名はすべて「n-app-」で始める（同じサイト上のほかのアプリとまざらないように）
 const STORAGE_KEY = "n-app-data";
 const LEGACY_STORAGE_KEY = "n-undou-bin.v1"; // 前の保存名（自動で引っ越す）
-const APP_VERSION = "11/30-157"; // 更新するたびに変える（設定画面に表示）
+const APP_VERSION = "11/30-158"; // 更新するたびに変える（設定画面に表示）
 
 // ---------- データの読み書き ----------
 
@@ -164,7 +164,7 @@ function starSvg() {
 }
 // 星をおく場所：瓶の中だとわかっている点（flowers）と、そのあいだの点から、
 // 液体の中にあるものだけを選び、いちばん離れた場所から順にとっていく（かたまらないように）
-function starSpots(bottle, count, liquidTop, seed = 1) {
+function starSpots(bottle, count, liquidTop, seed = 1, inner = false) {
   const base = bottle.flowers || [];
   if (!base.length || count <= 0) return [];
   let r = seed % 2147483647 || 1;
@@ -177,7 +177,19 @@ function starSpots(bottle, count, liquidTop, seed = 1) {
   const bottomY = Math.max(...base.map((p) => p[1]));
   const lo = Math.min(liquidTop + 4, bottomY - 6); // 液体の表面より少し下から
   let pool = cand.filter((p) => p[1] >= lo && p[1] <= bottomY - 1);
-  if (pool.length < count) pool = cand.filter((p) => p[1] <= bottomY - 1);
+  // inner：瓶のふちに寄りすぎないように、まん中寄りの場所だけ（小瓶の星）。液体の外には出さない
+  if (inner) {
+    const mid = pool.filter((p) => p[0] >= 26 && p[0] <= 74);
+    if (mid.length >= Math.min(count, 2)) pool = mid;
+  } else if (pool.length < count) pool = cand.filter((p) => p[1] <= bottomY - 1);
+  if (!pool.length && inner) {
+    // 中身がとても少ない日：いちばん下のほう（液体の中）に1つだけ
+    const low = [...cand].sort((a, b) => b[1] - a[1]).filter((p) => p[1] <= bottomY - 1);
+    const midLow = low.filter((p) => p[0] >= 30 && p[0] <= 70);
+    const one = midLow[0] || low[0];
+    if (one) return [[one[0], Math.min(one[1], bottomY - 3)]];
+  }
+  if (!pool.length) return [];
   pool = pool.map(([x, y]) => [x + (rand() - 0.5) * 4, y + (rand() - 0.5) * 3]);
   const k = bottle.h / bottle.w; // 縦と横の目もりをそろえる
   const dist = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * k);
@@ -193,9 +205,9 @@ function starSpots(bottle, count, liquidTop, seed = 1) {
   return out;
 }
 // sizeH：星の大きさ（瓶の高さの%）
-function starsHtml(bottle, count, liquidTop, sizeH, seed) {
+function starsHtml(bottle, count, liquidTop, sizeH, seed, inner = false) {
   const n = Math.min(count, STAR_SHOW_MAX);
-  const spots = starSpots(bottle, n, liquidTop, seed);
+  const spots = starSpots(bottle, n, liquidTop, seed, inner);
   const period = Math.max(7, spots.length * 2.2); // キラッと光るのは、1つずつ順番に
   return spots
     .map(([x, y], i) => {
@@ -304,7 +316,11 @@ function bottleHtml(logs, bottle, flowerCount = 0, capacity = WEEK_GOAL_MIN, mix
   // おやつを食べなかった日の星（液体の中に浮かぶ。星の大きさ：瓶の高さの12%）
   const fillPct = total > 0 ? Math.max(Math.min(1, total / capacity) * SMALL_FULL_LEVEL, 30) : 30;
   const liquidTop = bottle.bottom - (fillPct / 100) * range;
-  const flowers = starsHtml(bottle, flowerCount, liquidTop, 12, seedOf(bottle.id + flowerCount)) + (poop && total > 0 ? bubblesHtml(bottle, 1, liquidTop, 6.5, seedOf(bottle.id + "b")) : "");
+  // 小瓶（1日ぶん）のおやつがまんの星：中身の量に合わせて1〜3個（少ない日は、液体からはみ出さないように少なく）。少し大きめ
+  const smallDay = capacity === SMALL_FULL_MIN && flowerCount > 0;
+  const fillRate = Math.min(1, total / capacity);
+  const starN = smallDay ? (fillRate >= 0.6 ? 3 : fillRate >= 0.35 ? 2 : 1) : flowerCount;
+  const flowers = starsHtml(bottle, starN, liquidTop, smallDay ? 14.5 : 12, seedOf(bottle.id + flowerCount), smallDay) + (poop && total > 0 ? bubblesHtml(bottle, 1, liquidTop, 6.5, seedOf(bottle.id + "b")) : "");
   // 満タンをこえた日は、瓶のまわりにキラキラ
   const sparks = overflow
     ? [[8, 30], [92, 40], [14, 72], [88, 78], [50, 6], [96, 62]]
