@@ -6,7 +6,7 @@
 // 金額・目標・期限は設定画面で入力（記録と同じ n-app-data に保存＝バックアップにも入る）
 // =========================================================
 
-const SAVINGS_BOTTLE_ID = "round"; // 貯金瓶に使う瓶
+const SAVINGS_BOTTLE_ID = "dome"; // 貯金瓶に使う瓶（11/29 まんまる→ドーム形。底が広くてコインがたまって見える）
 
 function savings() {
   if (!data.savings) data.savings = { weekly: null, goal: null, deadline: null, deposits: [] };
@@ -169,19 +169,19 @@ function bounceCoins() {
   const bottle = jar.querySelector(".bottle");
   if (!bottle || reduceMotion()) return;
 
-  // 瓶を左右にシャカシャカふる（下を支点に）
+  // 瓶は、その場で小さくカタカタとゆれるだけ（ばねのようにしならせない）
   bottle.animate(
     [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(-8deg) translateX(-4%)", offset: 0.12 },
-      { transform: "rotate(8deg) translateX(4%)", offset: 0.27 },
-      { transform: "rotate(-6deg) translateX(-3%)", offset: 0.42 },
-      { transform: "rotate(5deg) translateX(2.5%)", offset: 0.57 },
-      { transform: "rotate(-3deg) translateX(-1%)", offset: 0.72 },
-      { transform: "rotate(1deg)", offset: 0.86 },
-      { transform: "rotate(0deg)" },
+      { transform: "translateX(0)" },
+      { transform: "translateX(-2%) rotate(-1deg)", offset: 0.1 },
+      { transform: "translateX(2%) rotate(1deg)", offset: 0.22 },
+      { transform: "translateX(-1.5%) rotate(-.6deg)", offset: 0.34 },
+      { transform: "translateX(1.2%) rotate(.5deg)", offset: 0.46 },
+      { transform: "translateX(-.6%)", offset: 0.58 },
+      { transform: "translateX(0)", offset: 0.7 },
+      { transform: "translateX(0)" },
     ],
-    { duration: 920, easing: "ease-in-out" }
+    { duration: 900, easing: "linear" }
   );
 
   // コインはガチャガチャまざる：1枚ずつ、ばらばらの向きに何回かゆれて、もとの場所におさまる
