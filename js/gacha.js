@@ -23,6 +23,7 @@ const COIN_RULES = {
   bigBottle: 3, // 大瓶に進化した（1本ごと）
   savings: 5,      // 貯金瓶に今週の分を入れた（1週間に1回）
   savingsExtra: 3, // 貯金瓶に追加で入れた（1日1回まで）
+  posture: 1,      // 姿勢チェックの写真を撮った（何枚撮っても1日1回まで）
 };
 
 // ガチャ
@@ -142,6 +143,8 @@ function rewardList() {
     if (d.type === "weekly") out.push({ key: "sv:" + (d.week || d.date), amount: COIN_RULES.savings, label: "今週の貯金", day: d.date });
     else out.push({ key: "sx:" + d.date, amount: COIN_RULES.savingsExtra, label: "追加の貯金", day: d.date });
   }
+  // 姿勢チェック：撮った日ごとに1回だけ（消して撮り直しても、同じ日はふえない）
+  for (const day of new Set((data.posture || []).map((r) => r.date))) out.push({ key: "ps:" + day, amount: COIN_RULES.posture, label: "姿勢チェック", day });
   return out;
 }
 function markExistingRewards() {

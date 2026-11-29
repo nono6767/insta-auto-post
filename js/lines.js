@@ -77,7 +77,7 @@ const LINES = {
     { pose: "pointSide", say: "下から今日の体調を記録してね" },
   ],
   clothes: [
-    { when: (c) => c.clothesNote, pose: "pointSide", say: "今月の服チェック、まだだよ〜。写真を撮ってみよう" },
+    { when: (c) => c.clothesNote, pose: "pointSide", say: (c) => c.clothesNote },
     { when: (c) => c.clothesCount > 0, pose: "wink", say: (c) => `服が${c.clothesCount}着！今日もかわいいよ` },
     { pose: "wink", say: "お気に入りの服、ぴったりになるといいね" },
   ],

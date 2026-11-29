@@ -172,7 +172,7 @@ const GUIDE_STEPS = [
     noChar: true, // 女の子を主役にして、まわりにアイコンをうかべる
     art: guideOtherArt,
     title: "ほかにもあるよ",
-    text: "下のボタンで、|ごはん・|からだ（体調・生理）・|服・貯金も|記録できるよ。\n記録は|このスマホの中だけに|保存されるよ。\nときどき設定から|「バックアップを保存」|してね。",
+    text: "下のボタンで、|ごはん・|からだ（体調・生理）・|姿勢・服・貯金も|記録できるよ。\n記録は|このスマホの中だけに|保存されるよ。\nときどき設定から|「バックアップを保存」|してね。",
   },
 ];
 
@@ -204,7 +204,7 @@ function guideMergeArt() {
 
 // 「ほかにもあるよ」の絵：はねる女の子のまわりに、ごはん・からだ・服・貯金のマークがふわふわ
 function guideOtherArt() {
-  const items = [["meals", "ごはん", 15, 24, "★"], ["body", "からだ", 85, 24, "♥"], ["clothes", "服", 15, 70, "♥"], ["savings", "貯金", 85, 70, "★"]];
+  const items = [["meals", "ごはん", 15, 24, "★"], ["body", "からだ", 85, 24, "♥"], ["clothes", "姿勢", 15, 70, "♥"], ["savings", "貯金", 85, 70, "★"]];
   const icons = items.map(([page, label, x, y, deco], i) => {
     const svg = document.querySelector(`.tabbar-btn[data-page="${page}"] svg`);
     return `<span class="go-icon" style="left:${x}%;top:${y}%;--d:${(i * 0.6).toFixed(1)}s">
@@ -750,7 +750,7 @@ const TOUR_MENU = [
   { name: "charmBig", label: "着せ替え", sub: "チャーム・リボン・中身", open: openDressUp, wait: 900 },
   { name: "meals", label: "ごはんの記録", sub: "花まる・おやつの星", open: () => openTab("meals") },
   { name: "body", label: "からだの記録", sub: "体調・お通じ・生理", open: () => openTab("body") },
-  { name: "clothes", label: "服チェック", sub: "写真で見くらべ", open: () => openTab("clothes") },
+  { name: "clothes", label: "好きな服", sub: "写真で見くらべ", open: () => openTab("clothes") },
   { name: "savings", label: "貯金瓶", sub: "目標・着せ替え", open: () => openTab("savings") },
   { name: "month", label: "月の記録", sub: "カレンダー・まとめ", open: () => openMonth("all"), wait: 700 },
   { name: "gacha", label: "ガチャ", sub: "無料・11連・かけら", open: () => openGacha(), wait: 700 },

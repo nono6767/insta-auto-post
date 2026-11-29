@@ -153,9 +153,25 @@
       </div>
     </section>
 
-    <!-- 服チェック -->
+    <!-- 姿勢（上：姿勢チェック、下：好きな服） -->
     <section id="page-clothes" class="page" hidden>
       <div class="talk-strip" data-screen="clothes"><button class="talk-char" type="button" aria-label="キャラをタップすると、別のセリフになるよ"></button><p class="talk-bubble" aria-live="polite"></p></div>
+      <!-- 姿勢チェック（横から・後ろから。js/posture.js） -->
+      <div class="card posture-card">
+        <div class="posture-head"><h3>今月の姿勢チェック</h3><span id="posture-month"></span></div>
+        <p class="posture-lead">月に1回、同じ場所で2枚撮ろう。体のポイントが自動でつくよ（写真はこのスマホの中だけ）</p>
+        <div class="posture-shoot">
+          <button class="posture-btn" type="button" data-view="side"><svg class="posture-fig" viewBox="0 0 60 92" aria-hidden="true"><line x1="30" y1="2" x2="30" y2="90" stroke="#e8668f" stroke-width="1.2" stroke-dasharray="3 2.5"/><g fill="#d9c6cf"><ellipse cx="31" cy="12" rx="7" ry="8"/><path d="M27 20h7l3 6c1 9-1 17-3 24l1 14-1 22h-5l-1-22-3-14c-2-8-2-18 2-30z"/></g><polyline points="30,12 31,26 32,48 31,66 30,86" fill="none" stroke="#7a5cc9" stroke-width="1.8"/><g fill="#fff" stroke="#7a5cc9" stroke-width="1.6"><circle cx="30" cy="12" r="2.6"/><circle cx="31" cy="26" r="2.6"/><circle cx="32" cy="48" r="2.6"/><circle cx="31" cy="66" r="2.6"/><circle cx="30" cy="86" r="2.6"/></g></svg><span class="posture-btn-name">📷 横から</span><small>頭・背中・腰の傾向</small><em class="posture-done" hidden></em></button>
+          <button class="posture-btn" type="button" data-view="back"><svg class="posture-fig" viewBox="0 0 60 92" aria-hidden="true"><line x1="30" y1="2" x2="30" y2="90" stroke="#e8668f" stroke-width="1.2" stroke-dasharray="3 2.5"/><g fill="#d9c6cf"><ellipse cx="30" cy="11" rx="7" ry="8"/><path d="M16 24q14-6 28 0l2 22-4 4 1 38h-6l-3-34h-0l-3 34h-6l1-38-4-4z"/></g><g stroke="#7a5cc9" stroke-width="1.8"><line x1="14" y1="26" x2="46" y2="26"/><line x1="19" y1="48" x2="41" y2="48"/></g><g fill="#fff" stroke="#7a5cc9" stroke-width="1.6"><circle cx="18" cy="26" r="2.6"/><circle cx="42" cy="26" r="2.6"/><circle cx="22" cy="48" r="2.6"/><circle cx="38" cy="48" r="2.6"/></g></svg><span class="posture-btn-name">📷 後ろから</span><small>肩・骨盤の左右差</small><em class="posture-done" hidden></em></button>
+        </div>
+      </div>
+      <div class="card posture-card" id="posture-history-card" hidden>
+        <div class="posture-head"><h3>これまでの姿勢</h3><button class="posture-compare-btn" type="button" id="posture-compare-btn">くらべる ›</button></div>
+        <div class="posture-history" id="posture-history"></div>
+      </div>
+      <input type="file" id="posture-input" accept="image/*" hidden>
+
+      <h2 class="clothes-title">好きな服</h2>
       <p class="lead">お気に入りの服を着て写真を撮って、前回とくらべてみよう。写真はこのスマホの中にだけ保存されるよ。</p>
       <div class="card check-banner" id="check-banner" hidden></div>
       <div class="clothes-list" id="clothes-list"></div>
@@ -274,8 +290,8 @@
       からだ
     </button>
     <button class="tabbar-btn" type="button" data-page="clothes">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a2 2 0 1 1 2-2m-2 2v1.5L3.5 15a1.4 1.4 0 0 0 .9 2.5h15.2a1.4 1.4 0 0 0 .9-2.5L12 8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      服
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.3" r="2.1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.2v7.3m0 0-3.2 6.2m3.2-6.2 3.2 6.2M6.5 10.2h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      姿勢
     </button>
     <button class="tabbar-btn" type="button" data-page="savings">
       <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="8" ry="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 8.5 12 12l2.5-3.5M9 12.5h6M9 15h6M12 12v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -522,6 +538,47 @@
     </div>
   </div>
 
+  <!-- 姿勢チェックの結果（点を指で動かせる） -->
+  <div class="modal-backdrop" id="posture-modal" hidden>
+    <div class="modal card posture-modal">
+      <h3 id="posture-title"></h3>
+      <p class="posture-status" id="posture-status" hidden></p>
+      <canvas class="posture-canvas" id="posture-canvas" hidden></canvas>
+      <p class="hint" id="posture-drag-hint" hidden>点がずれていたら、指で動かすと判定をやりなおすよ</p>
+      <div class="posture-result" id="posture-result"></div>
+      <p class="posture-note">写真から見た「傾向」の目安だよ</p>
+      <div class="modal-actions posture-actions">
+        <button class="text-btn danger small" type="button" id="posture-delete">この記録を消す</button>
+        <button class="primary-btn" type="button" id="posture-close">閉じる</button>
+      </div>
+    </div>
+  </div>
+  <!-- 姿勢をくらべる -->
+  <div class="modal-backdrop" id="posture-compare-modal" hidden>
+    <div class="modal card posture-modal">
+      <h3>姿勢をくらべる</h3>
+      <div class="posture-cviews">
+        <button class="choice-btn" type="button" data-cview="side">横から</button>
+        <button class="choice-btn" type="button" data-cview="back">後ろから</button>
+      </div>
+      <div class="compare-grid">
+        <figure class="compare-col">
+          <select id="pcompare-left" aria-label="くらべる記録（左）"></select>
+          <div class="posture-cimg" id="pcompare-left-img"></div>
+          <ul class="posture-clist" id="pcompare-left-res"></ul>
+        </figure>
+        <figure class="compare-col">
+          <select id="pcompare-right" aria-label="くらべる記録（右）"></select>
+          <div class="posture-cimg" id="pcompare-right-img"></div>
+          <ul class="posture-clist" id="pcompare-right-res"></ul>
+        </figure>
+      </div>
+      <div class="modal-actions">
+        <button class="primary-btn" type="button" id="pcompare-close">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <!-- お知らせ（新しくなったこと） -->
   <!-- 達成した瓶の記録 -->
   <div class="modal-backdrop" id="donejar-modal" hidden>
@@ -616,11 +673,11 @@
   <div class="modal-backdrop" id="check-modal" hidden>
     <div class="modal card">
       <div class="modal-n" id="check-n"></div>
-      <h3>今月の服チェックの日だよ！</h3>
+      <h3 id="check-title">今月の服チェックの日だよ！</h3>
       <p id="check-text">お気に入りの服を着て、写真を撮ってみよう。前回とくらべられるよ。</p>
       <div class="modal-actions">
         <button class="text-btn" type="button" id="check-later">あとで</button>
-        <button class="primary-btn" type="button" id="check-go">服チェックへ</button>
+        <button class="primary-btn" type="button" id="check-go">姿勢タブへ</button>
       </div>
     </div>
   </div>
@@ -794,6 +851,7 @@
   <script src="js/meals.js"></script>
   <script src="js/body.js"></script>
   <script src="js/clothes.js"></script>
+  <script src="js/posture.js"></script>
   <script src="js/savings.js"></script>
   <script src="js/bigbottles.js"></script>
   <script src="js/series.js"></script>

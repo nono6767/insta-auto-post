@@ -201,7 +201,10 @@ function clothesCheckPending() {
 
 // ホームのNの吹き出し用（体調のひとことより後ろ）
 function clothesBubble() {
-  return clothesCheckPending() ? "今月の服チェック、まだだよ〜。服タブで写真を撮ってみよう" : null;
+  // 姿勢チェックのお知らせを先に（姿勢タブの上のほう）
+  const p = typeof postureBubble === "function" ? postureBubble() : null;
+  if (p) return p;
+  return clothesCheckPending() ? "今月の服チェック、まだだよ〜。姿勢タブの下で写真を撮ってみよう" : null;
 }
 
 function shortDateLong(key) {
@@ -219,7 +222,7 @@ async function renderClothes() {
   const all = await allPhotos();
   const usage = $("photo-usage");
   usage.hidden = all.length === 0;
-  usage.textContent = `写真 ${all.length}枚・合計 ${kb(all.reduce((t, p) => t + p.blob.size, 0))}（1枚あたり約${kb(all.reduce((t, p) => t + p.blob.size, 0) / Math.max(1, all.length))}）`;
+  usage.textContent = `写真（姿勢・服）${all.length}枚・合計 ${kb(all.reduce((t, p) => t + p.blob.size, 0))}（1枚あたり約${kb(all.reduce((t, p) => t + p.blob.size, 0) / Math.max(1, all.length))}）`;
 
   const cards = [];
   for (const c of items) {
@@ -409,12 +412,17 @@ function maybeShowMonthlyCheck() {
   if (!data.weight) return; // 最初の設定がまだのとき
   if (Number(today.slice(8)) !== 1) return; // 1日だけポップアップ（それ以外の日はホームの吹き出しでさりげなく）
   if (data.clothesNoticeMonth === month) return;
-  if (clothes().length && !clothesCheckPending()) return;
+  const postureLeft = typeof posturePending === "function" && posturePending();
+  if (!postureLeft && clothes().length && !clothesCheckPending()) return;
   data.clothesNoticeMonth = month;
   saveData();
-  $("check-text").textContent = clothes().length
-    ? "お気に入りの服を着て、写真を撮ってみよう。前回とくらべられるよ。"
-    : "お気に入りの服を登録して、着た写真を撮ってみよう。来月くらべられるよ。";
+  // 月はじめのお知らせ：姿勢チェック（横から・後ろから）を先に
+  $("check-title").textContent = postureLeft ? "今月の姿勢チェックの日だよ！" : "今月の服チェックの日だよ！";
+  $("check-text").textContent = postureLeft
+    ? "今月の姿勢チェックの日だよ。横からと後ろから、2枚撮ってみよう。先月とくらべられるよ。"
+    : clothes().length
+      ? "お気に入りの服を着て、写真を撮ってみよう。前回とくらべられるよ。"
+      : "お気に入りの服を登録して、着た写真を撮ってみよう。来月くらべられるよ。";
   $("check-n").innerHTML = nCharacterHtml("love");
   $("check-modal").hidden = false;
 }
