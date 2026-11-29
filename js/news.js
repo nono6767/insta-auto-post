@@ -109,6 +109,8 @@ function closeNews() {
   const id = box.dataset.auto ? box.dataset.id : ""; // 設定から見ただけのときは「見た」にしない
   if (id && !newsSeen().includes(id)) newsSeen().push(id), saveData();
   box.hidden = true;
+  // 自動で出たお知らせを閉じたら、新しくなったところを1回だけ案内する
+  if (id && TOURS["news:" + id] && !(data.toursSeen && data.toursSeen["news:" + id])) setTimeout(() => startTour_("news:" + id), 400);
 }
 // 起動したとき：まだ見ていない自動のお知らせがあれば出す
 function checkNews() {
@@ -467,6 +469,11 @@ function startTour_(name = "home") {
 }
 function tourTarget(st = TOUR_STEPS[tourStep]) {
   if (!st.sel) return document.body; // 光らせるところがない説明（まん中に出す）
+  if (Array.isArray(st.sel)) {
+    // いくつかの候補のうち、見えているものを光らせる
+    for (const one of st.sel) { const el = tourTarget({ ...st, sel: one }); if (el) return el; }
+    return null;
+  }
   let el = document.querySelector(st.sel);
   if (el && st.up) el = el.closest(st.up) || el;
   if (!el || el.closest("[hidden]")) return null;
@@ -705,7 +712,17 @@ TOURS.month = [
   { sel: "#month-day", text: "選んだ日の記録だよ。<br>運動は「<b>直す</b>」で、時間を変えたり消したりできるよ。<br>体温も、からだのタブで直せるよ" },
   { sel: "#month-summary", text: "その月の<b>まとめ</b>だよ。<br>どれだけがんばったか、ひと目でわかるよ！" },
 ];
-TOURS.shelf = TOURS.firstShake.slice(1); // 瓶の棚と大瓶（シェイクのあとの説明の、棚を開くところから）
+TOURS.shelf = TOURS.firstShake.slice(1);
+// お知らせ「2026-11-running-month」のあとの案内（新しくなったところだけ）
+const openTabNow = (page) => () => { const b = document.querySelector(`.tabbar-btn[data-page="${page}"]`); if (b) b.click(); window.scrollTo(0, 0); };
+TOURS["news:2026-11-running-month"] = [
+  { keep: true, before: openTabNow("home"), sel: '.sport-btn:has(.dot[style*="9fcb3f"])', text: "新しく<b>ランニング</b>が入ったよ！<br>走った日は、ここから記録してね" },
+  { keep: true, sel: '#page-home .section-row .month-link', text: "「<b>月で見る</b>」で、1か月のカレンダーと<br>まとめが見られるよ。前の記録もここで直せるよ" },
+  { keep: true, before: openTabNow("body"), sel: "#period-status", text: "からだの画面に、<b>次の生理</b>と<br><b>排卵日の目安</b>が出るようになったよ" },
+  { keep: true, sel: ["#temp-start-btn", "#temp-card"], text: "<b>基礎体温</b>もつけられるよ（やりたい人だけ）。<br>続けると、予測の精度が上がるよ" },
+  { keep: true, before: openSettingsNow, sel: "#settings-news", text: "<b>チュートリアル</b>は、設定の「使い方を見る」から<br>いつでも見られるよ" },
+  { keep: true, before: () => { hideSettingsForTour(); openTabNow("home")(); }, text: "新しくなったところは、これでぜんぶ！<br>これからもいっしょにがんばろうね" },
+]; // 瓶の棚と大瓶（シェイクのあとの説明の、棚を開くところから）
 const TOUR_MENU = [
   { name: "home", label: "アプリのはじめかた", sub: "ホームのボタン", open: () => {} },
   { name: "firstLog", label: "運動の記録と満タン", sub: "記録・満タン・シェイク", open: () => openTab("home") },
