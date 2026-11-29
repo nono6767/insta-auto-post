@@ -554,11 +554,12 @@ $("shake-ok").addEventListener("click", () => {
   }, 500);
 });
 // はじめて大瓶に合成して「チャームを選ぶ」を押したら、着せ替えの説明
+// 大瓶は「中身」も変えられるので、貯金瓶で着せ替えの説明を見ていても、はじめての大瓶でもう一度（大瓶用）
 $("merge-ok").addEventListener("click", () => {
-  if (data.toursSeen && data.toursSeen.charm) return;
-  if (alreadyUsed("charm")) return markTourSeen("charm");
+  if (data.toursSeen && data.toursSeen.charmBig) return;
+  if (alreadyUsed("charmBig")) return markTourSeen("charmBig");
   setTimeout(() => {
-    if (!$("charm-modal").hidden && !(tourEl && !tourEl.hidden)) startTour_("charm");
+    if (!$("charm-modal").hidden && !(tourEl && !tourEl.hidden)) startTour_("charmBig");
   }, 600);
 });
 // もうその機能を使っている人か（使っている人には、チュートリアルを自動では出さない）
@@ -573,6 +574,7 @@ function alreadyUsed(name) {
     case "firstLog": return (data.logs || []).length > 1;          // 今の1件より前にも記録がある
     case "firstShake": return Object.keys(data.shakes || {}).length > 1; // 今のシェイクより前にもシェイクしている
     case "gacha": { const g = data.gacha || {}; return (g.owned || []).length > 0 || (g.shards || 0) > 0 || !!g.freeDay; }
+    case "charmBig": return (data.bigBottles || []).length > 1 || (data.bigBottles || []).some(decoOn); // 2本目からの人・もう飾った人には出さない（できたばかりの大瓶の中身は最初から「まぜる」）
     case "charm": return (data.bigBottles || []).some(decoOn) || decoOn(data.savings && data.savings.deco);
     default: return false;
   }
@@ -713,6 +715,7 @@ TOURS.month = [
   { sel: "#month-summary", text: "その月の<b>まとめ</b>だよ。<br>どれだけがんばったか、ひと目でわかるよ！" },
 ];
 TOURS.shelf = TOURS.firstShake.slice(1);
+TOURS.charmBig = TOURS.charm; // 大瓶の着せ替え（中身のタブもある）
 // お知らせ「2026-11-running-month」のあとの案内（新しくなったところだけ）
 const openTabNow = (page) => () => { const b = document.querySelector(`.tabbar-btn[data-page="${page}"]`); if (b) b.click(); window.scrollTo(0, 0); };
 TOURS["news:2026-11-running-month"] = [
@@ -727,7 +730,7 @@ const TOUR_MENU = [
   { name: "home", label: "アプリのはじめかた", sub: "ホームのボタン", open: () => {} },
   { name: "firstLog", label: "運動の記録と満タン", sub: "記録・満タン・シェイク", open: () => openTab("home") },
   { name: "shelf", label: "瓶の棚と大瓶", sub: "合成・色図鑑", open: () => {} },
-  { name: "charm", label: "着せ替え", sub: "チャーム・リボン", open: openDressUp, wait: 900 },
+  { name: "charmBig", label: "着せ替え", sub: "チャーム・リボン・中身", open: openDressUp, wait: 900 },
   { name: "meals", label: "ごはんの記録", sub: "花まる・おやつの星", open: () => openTab("meals") },
   { name: "body", label: "からだの記録", sub: "体調・お通じ・生理", open: () => openTab("body") },
   { name: "clothes", label: "服チェック", sub: "写真で見くらべ", open: () => openTab("clothes") },
