@@ -618,7 +618,10 @@ main {
   rotate: var(--tilt, 0deg);
   border-radius: 50%;
   /* 二重丸の金貨。寝ているコインは、下に濃い金色の厚み（側面）が見える */
-  background: radial-gradient(ellipse at 50% 50%, #f4d576 0 50%, #c4943b 51% 57%, #efcb66 58% 76%, #d3a248 77% 100%);
+  /* 面に、ななめに細い光の筋（金貨のツヤ） */
+  background:
+    linear-gradient(118deg, transparent 22%, rgb(255 250 222 / .6) 32%, rgb(255 250 222 / 0) 42%, transparent 60%, rgb(255 246 214 / .35) 66%, transparent 72%),
+    radial-gradient(ellipse at 50% 50%, #f6d97c 0 50%, #c4943b 51% 57%, #f1ce6a 58% 76%, #d3a248 77% 100%);
   box-shadow:
     inset 0 0 0 1px #a97c2c,
     inset 0 1.5px 0 rgb(255 246 210 / .75),
@@ -627,22 +630,27 @@ main {
 }
 .coin.face { box-shadow: inset 0 0 0 1px #a97c2c, inset 1.5px 1.5px 0 rgb(255 246 210 / .7), 1px 1px 0 #b78530; }
 .coin::before { content: none; }
-/* 追加の分も、色は同じ金貨（右上の小さなキラッだけ） */
-.coin.special::after {
+/* キラッ：ところどころのコイン（と、追加で入れた分）に、小さな光がときどきまたたく */
+.coin.glint::after, .coin.special::after {
   content: "";
   position: absolute;
-  top: -18%;
-  right: -18%;
-  width: 46%;
+  top: -45%;
+  right: 8%;
+  width: 52%;
   aspect-ratio: 1;
-  background: #fff;
-  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
-  animation: twinkle 2.4s ease-in-out infinite;
+  background: #fffbea;
+  filter: drop-shadow(0 0 2px rgb(255 240 180 / .9));
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  opacity: 0;
+  animation: twinkle var(--gt, 3.6s) ease-in-out var(--gd, 0s) infinite;
 }
+.coin.special::after { --gt: 2.6s; }
 @keyframes twinkle {
-  0%, 100% { transform: scale(.35); opacity: .3; }
-  50% { transform: scale(.9); opacity: .95; }
+  0%, 55%, 100% { transform: scale(.2) rotate(0deg); opacity: 0; }
+  70% { transform: scale(1) rotate(45deg); opacity: 1; }
+  85% { transform: scale(.3) rotate(90deg); opacity: 0; }
 }
+@media (prefers-reduced-motion: reduce) { .coin.glint::after, .coin.special::after { animation: none; opacity: .8; transform: scale(.6); } }
 /* 入れたとき：上から落ちて、底のコインに1回だけ軽く弾んで落ち着く */
 .coin.drop { animation: coin-drop .85s both; }
 @keyframes coin-drop {

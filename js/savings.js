@@ -103,8 +103,12 @@ function coinHtml(dep, slot, r, g, isNew) {
   const top = (slot.y / g.h) * 100;
   const size = ((r * 2) / g.w) * 100;
   const th = slot.kind === "face" ? 0 : Math.round(2 + (1 - slot.ry) * 3); // 側面の厚み（寝ているほど見える）
-  return `<span class="coin ${slot.kind}${dep.type === "extra" ? " special" : ""}${isNew ? " drop" : ""}"
-    style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${size.toFixed(2)}%;aspect-ratio:${(1 / slot.ry).toFixed(3)};--tilt:${slot.rot.toFixed(1)}deg;--th:${th}px"></span>`;
+  // ところどころ（5枚に1枚くらい）のコインが、時間をずらしてキラッと光る
+  const k = coinRnd(slot.x * 0.13, slot.y * 0.17);
+  const glint = k < 0.2 ? ` glint" data-g="1` : "";
+  const gl = glint ? `;--gd:${(k * 18).toFixed(2)}s;--gt:${(3.2 + k * 6).toFixed(2)}s` : "";
+  return `<span class="coin ${slot.kind}${dep.type === "extra" ? " special" : ""}${isNew ? " drop" : ""}${glint}"
+    style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${size.toFixed(2)}%;aspect-ratio:${(1 / slot.ry).toFixed(3)};--tilt:${slot.rot.toFixed(1)}deg;--th:${th}px${gl}"></span>`;
 }
 
 // 貯金瓶の飾り（チャーム・リボン）。大瓶と同じ形 { charms, hang, chainAt, ribbon }
