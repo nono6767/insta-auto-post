@@ -6,6 +6,34 @@
 
 const NEWS = [
   {
+    id: "2026-11-posture",
+    auto: true, // アプリを開いたときに1回だけ出す（もう使っている人だけ）
+    title: "新しくなったよ！",
+    hero: "posture", // 見本：横から・後ろからの姿勢の絵
+    items: [
+      {
+        icon: `<span class="news-dot" style="--c:#7a5cc9">🧍</span>`,
+        head: "「姿勢チェック」ができたよ",
+        text: "下のタブの「服」が「姿勢」になったよ。横からと後ろから写真を撮ると、体のポイントが自動でついて、姿勢の傾向を教えてくれるよ",
+      },
+      {
+        icon: `<span class="news-dot" style="--c:#e8668f">📅</span>`,
+        head: "月に1回撮って、くらべてみよう",
+        text: "撮った写真がたまっていくよ。「くらべる」で先月の自分と並べて見られるよ",
+      },
+      {
+        icon: `<span class="news-dot" style="--c:#f3c64f">🪙</span>`,
+        head: "撮ったらコイン+1",
+        text: "1日1回もらえるよ。写真はこのスマホの中にだけ保存されるよ",
+      },
+      {
+        icon: `<span class="news-dot" style="--c:#f6a2bf">👗</span>`,
+        head: "好きな服は、姿勢タブのいちばん下に",
+        text: "登録した服や写真は、そのまま残っているよ",
+      },
+    ],
+  },
+  {
     id: "2026-11-running-month",
     auto: true, // アプリを開いたときに1回だけ出す（もう使っている人だけ）
     title: "新しくなったよ！",
@@ -86,7 +114,11 @@ function showNews(n, auto = false) {
   const box = $("news-modal");
   box.dataset.auto = auto ? "1" : "";
   $("news-title").textContent = n.title;
-  if (n.hero === "run") {
+  if (n.hero === "posture") {
+    // 見本：姿勢タブの「横から」「後ろから」の絵
+    const figs = [...document.querySelectorAll(".posture-btn .posture-fig")].map((f) => f.outerHTML).join("");
+    $("news-hero-jar").innerHTML = `<div class="news-posture">${figs}</div>`;
+  } else if (n.hero === "run") {
     // 見本の小瓶：ランニングの黄緑
     $("news-hero-jar").innerHTML = bottleHtml([{ type: "running", min: 30, ts: 1 }], BOTTLES[1], 0, SMALL_FULL_MIN);
   } else if (n.hero === "look" && typeof bigBottleHtml === "function") {
@@ -362,22 +394,18 @@ TOURS.temp = [
   { text: "基礎体温は、<b>やってもやらなくてもOK</b>。<br>続けると、体温が上がった日から排卵日がわかって、<b>予測の精度が上がる</b>よ" },
 ];
 const TA_DRESS = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2.5h6l-.8 4.2L19 21H5l4.8-14.3Z" fill="currentColor"/><path d="M9.6 6.7h4.8" stroke="#fff" stroke-width="1.2"/></svg>`;
+// 姿勢タブ（上：姿勢チェック、下：好きな服）
+const TA_FIG = (view) => { const f = document.querySelector(`.posture-btn[data-view="${view}"] .posture-fig`); return f ? f.outerHTML : ""; };
 TOURS.clothes = [
-  { sel: "#page-clothes .lead", text: "お気に入りの服を着て<b>写真</b>を撮って、<br>前回の自分とくらべてみよう" },
+  { sel: ".posture-card", text: "ここは<b>姿勢チェック</b>。<br>写真を撮ると、<b>体のポイントが自動で</b>ついて、<br>姿勢の傾向を教えてくれるよ" },
+  { sel: '.posture-btn[data-view="side"]', text: "<b>横から</b>、全身が入るように撮ってね。<br>耳・肩・腰・ひざ・くるぶしの並び方を見るよ" },
+  { sel: '.posture-btn[data-view="back"]', text: "<b>後ろから</b>も撮ってね。<br>肩と骨盤の<b>左右の高さ</b>をくらべるよ" },
   {
-    // 光らせるところはなし（まん中に、流れの絵つきで出す）
-    art: `<div class="ta-flow"><span><i>1</i>服を登録</span><b>›</b><span><i>2</i>着て写真</span><b>›</b><span><i>3</i>見くらべる</span></div>`,
-    text: "同じ服を着て、<b>月に1回くらい</b>写真を撮ってね。<br>撮るたびに、写真がたまっていくよ",
+    get art() { return `<div class="ta-posture">${TA_FIG("side")}${TA_FIG("back")}</div>`; },
+    text: "撮ったら、写真の上に点と線が出るよ。<br>点がずれていたら<b>指で動かして</b>直せるよ。<br>結果は、写真から見た<b>傾向の目安</b>だよ",
   },
-  {
-    art: `<div class="ta-compare">
-      <figure><span class="ta-photo old">${TA_DRESS}</span><figcaption>前回</figcaption></figure>
-      <span class="ta-vs">⇄</span>
-      <figure><span class="ta-photo new">${TA_DRESS}<i>✦</i></span><figcaption>今回</figcaption></figure></div>`,
-    text: "2枚たまったら「<b>見くらべる</b>」。<br><b>左に前回、右に今回</b>の写真が並ぶよ。<br>写真の上の欄で、くらべる写真も選べるよ",
-  },
-  { sel: '#clothes-list [data-act="shoot"]', text: "服を着たら、ここで<b>写真を撮る</b>よ" },
-  { sel: '#clothes-list [data-act="compare"]', text: "<b>見くらべる</b>はここ！<br>前回と今回が左右に並ぶよ" },
+  { text: "<b>月に1回</b>撮って、「<b>くらべる</b>」で<br>先月の自分と並べてみよう。<br>撮ったら<b>コイン+1</b>（1日1回）" },
+  { sel: "#page-clothes .clothes-title", text: "下は<b>好きな服</b>。<br>お気に入りの服を着て写真を撮って、<br>前回とくらべられるよ" },
   { sel: "#add-cloth", text: "服は<b>ここから登録</b>できるよ。<br>写真はこのスマホの中にだけ保存されるよ", last: true },
 ];
 // はじめて運動を記録したあと（ホーム）
@@ -414,7 +442,7 @@ TOURS.charm = [
   { keep: true, before: charmTabTo("charm"), sel: "#charm-save", text: "決まったら「<b>これにする</b>」。<br>あとから<b>何度でも付け替え</b>られるよ" },
 ];
 // 内容を作り直したチュートリアルは、名前をかえて、もう一度だけ出す
-const TOUR_SEEN_KEY = { clothes: "clothes2" };
+const TOUR_SEEN_KEY = { clothes: "clothes3" }; // 11/29 服 → 姿勢タブになって作り直し
 const tourSeenKey = (name) => TOUR_SEEN_KEY[name] || name;
 TOURS.savings = [
   { sel: "#savings-jar", text: "これが<b>貯金瓶</b>。<br>入れた分だけコインがたまっていくよ" },
@@ -586,7 +614,7 @@ function alreadyUsed(name) {
   switch (name) {
     case "meals": return has(data.meals);
     case "body": return has(data.body) || (data.periods || []).length > 0;
-    case "clothes": return (data.clothes || []).length > 0;
+    case "clothes": return (data.posture || []).length > 0; // 姿勢チェックをもう撮った人
     case "savings": return savingsStarted();
     case "firstLog": return (data.logs || []).length > 1;          // 今の1件より前にも記録がある
     case "firstShake": return Object.keys(data.shakes || {}).length > 1; // 今のシェイクより前にもシェイクしている
@@ -743,6 +771,12 @@ TOURS["news:2026-11-running-month"] = [
   { keep: true, before: openSettingsNow, sel: "#settings-news", text: "<b>チュートリアル</b>は、設定の「使い方を見る」から<br>いつでも見られるよ" },
   { keep: true, before: () => { hideSettingsForTour(); openTabNow("home")(); }, text: "新しくなったところは、これでぜんぶ！<br>これからもいっしょにがんばろうね" },
 ]; // 瓶の棚と大瓶（シェイクのあとの説明の、棚を開くところから）
+// お知らせ「2026-11-posture」のあと：姿勢タブを開いて、姿勢チェックの説明（同じ説明が、タブを開いたときにもう一度出ないように）
+TOURS["news:2026-11-posture"] = [
+  { keep: true, before: () => { markTourSeen("clothes"); openTabNow("clothes")(); }, sel: ".posture-card", text: "下のタブの「服」が<b>「姿勢」</b>になったよ！<br>写真を撮ると、<b>体のポイントが自動で</b>ついて、<br>姿勢の傾向を教えてくれるよ" },
+  ...TOURS.clothes.slice(1, 5).map((st) => ({ ...st, keep: true })),
+  { keep: true, sel: "#page-clothes .clothes-title", text: "<b>好きな服</b>は、いちばん下に引っこしたよ。<br>登録した服や写真は、そのまま残っているよ", last: true },
+];
 const TOUR_MENU = [
   { name: "home", label: "アプリのはじめかた", sub: "ホームのボタン", open: () => {} },
   { name: "firstLog", label: "運動の記録と満タン", sub: "記録・満タン・シェイク", open: () => openTab("home") },
@@ -750,7 +784,7 @@ const TOUR_MENU = [
   { name: "charmBig", label: "着せ替え", sub: "チャーム・リボン・中身", open: openDressUp, wait: 900 },
   { name: "meals", label: "ごはんの記録", sub: "花まる・おやつの星", open: () => openTab("meals") },
   { name: "body", label: "からだの記録", sub: "体調・お通じ・生理", open: () => openTab("body") },
-  { name: "clothes", label: "好きな服", sub: "写真で見くらべ", open: () => openTab("clothes") },
+  { name: "clothes", label: "姿勢チェックと好きな服", sub: "写真で姿勢・見くらべ", open: () => openTab("clothes") },
   { name: "savings", label: "貯金瓶", sub: "目標・着せ替え", open: () => openTab("savings") },
   { name: "month", label: "月の記録", sub: "カレンダー・まとめ", open: () => openMonth("all"), wait: 700 },
   { name: "gacha", label: "ガチャ", sub: "無料・11連・かけら", open: () => openGacha(), wait: 700 },
