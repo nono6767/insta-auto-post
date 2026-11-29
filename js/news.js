@@ -347,7 +347,17 @@ TOURS.body = [
   { sel: "#body-week", text: "今週のからだの記録だよ。<br>1週間の調子がひと目でわかるよ" },
   { sel: "#condition-row", up: ".card", text: "<b>体調・気分</b>をタップで記録してね。<br>記録すると<b>コイン+1</b>（1日1回）" },
   { sel: "#poop-row", text: "お通じが「出た」日は、<br>その日の小瓶に<b>すっきりの泡</b>がのぼるよ" },
-  { sel: "#period-btn", up: ".card", text: "<b>生理</b>の記録はここ。<br>始まった日と終わった日を押してね", last: true },
+  { sel: "#period-btn", up: ".card", text: "<b>生理</b>の記録はここ。<br>始まった日と終わった日を押してね。<br>記録すると、<b>次の生理と排卵日の目安</b>が出るよ" },
+  // 基礎体温（まだはじめていない人：ボタンの説明／はじめている人：入力の説明）
+  { sel: "#temp-start-btn", text: "<b>基礎体温</b>は、やってもやらなくてもOK。<br>このボタンを押すと、<b>体温を入れる欄</b>が出るよ。<br>毎朝はかって入れると、排卵日の予測の<b>精度が上がる</b>よ" },
+  { sel: "#temp-card", text: "朝おきてすぐ、布団の中で体温をはかって、<br>−・＋で数字を合わせて「<b>記録</b>」を押してね。<br>やってもやらなくてもOK。続けると予測の<b>精度が上がる</b>よ" },
+];
+// 「基礎体温もつける」をはじめて押したとき：入れ方の説明
+TOURS.temp = [
+  { sel: "#temp-value", up: ".temp-row", text: "ここで体温を入れてね。<br>前の日の数字から始まるので、<b>−・＋</b>で少し動かすだけでOK" },
+  { sel: "#temp-save", text: "合わせたら「<b>記録</b>」を押してね。<br>朝おきてすぐ、布団の中ではかるのがコツだよ" },
+  { sel: ".temp-links", text: "「<b>グラフを見る</b>」で体温の線が見られるよ。<br>やめたいときは「はかるのをやめる」（記録は残るよ）" },
+  { text: "基礎体温は、<b>やってもやらなくてもOK</b>。<br>続けると、体温が上がった日から排卵日がわかって、<b>予測の精度が上がる</b>よ" },
 ];
 const TA_DRESS = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2.5h6l-.8 4.2L19 21H5l4.8-14.3Z" fill="currentColor"/><path d="M9.6 6.7h4.8" stroke="#fff" stroke-width="1.2"/></svg>`;
 TOURS.clothes = [
@@ -574,6 +584,13 @@ function savingsStarted() {
   const d = s.deco || {};
   return !!(s.weekly || s.goal || (s.deposits && s.deposits.length) || (d.charms && d.charms.length) || d.ribbon);
 }
+// はじめて「基礎体温もつける」を押したら、入れ方の説明
+$("temp-start-btn").addEventListener("click", () => {
+  if (data.toursSeen && data.toursSeen.temp) return;
+  setTimeout(() => {
+    if (!$("temp-card").hidden && !(tourEl && !tourEl.hidden)) startTour_("temp");
+  }, 400);
+});
 // はじめて「月で見る」を開いたら
 document.querySelectorAll("[data-month-tab]").forEach((b) => b.addEventListener("click", () => {
   if (data.toursSeen && data.toursSeen.month) return;
