@@ -489,8 +489,11 @@ function tourShow() {
     // ページを開くなど、説明の前にすることをして、少し待ってから
     st.beforeDone = true;
     st.before();
+    // 画面が切りかわるあいだは、光る枠もふきだしもかくす（前の説明の文字が一瞬見えないように）
+    const bub = tourEl.querySelector(".tour-bubble");
     tourEl.querySelector(".tour-hole").style.opacity = "0";
-    return setTimeout(() => { tourEl.querySelector(".tour-hole").style.opacity = ""; tourShow(); }, 600);
+    bub.style.visibility = "hidden";
+    return setTimeout(() => { tourEl.querySelector(".tour-hole").style.opacity = ""; bub.style.visibility = ""; tourShow(); }, 600);
   }
   const el = tourTarget();
   if (!el) return tourGo(1); // 見つからないところは、とばす
