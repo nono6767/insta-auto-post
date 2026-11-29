@@ -18,6 +18,9 @@
 const inDays = (start, end) => { const d = dateKey(); return d >= start && d <= end; };
 const ORGANZA_NEWS = () => inDays("2026-11-25", "2026-11-26");
 
+// WHO（35分のわけ）を、画面を開いたときに先に話す日（4日に1回くらい）
+const WHO_DAY = () => Number(dateKey().slice(8)) % 4 === 1;
+
 const GACHA_TALK_MAX = 4; // ホームでのガチャの声かけは、1日にここまで
 
 // （天気のセリフは下の WEATHER_LINES。ホームの LINES の中の WEATHER_IMPORTANT／WEATHER_NORMAL の場所に入る）
@@ -42,6 +45,8 @@ const LINES = {
     { when: (c) => !c.quotaDone && c.last && c.last.type === "stretch", pose: "stretch", say: (c) => `ストレッチ${c.last.min}分、からだがほぐれたね。小瓶はあと${c.quotaLeft}分で満タンだよ` },
     { when: (c) => !c.quotaDone && c.last && c.last.type === "pilates", pose: "rolling", say: (c) => `今日はピラティス${c.pilatesMin}分！あと${c.quotaLeft}分で今日の小瓶が満タン` },
     { when: (c) => c.todayMin > 0 && !c.quotaDone, pose: "guts", say: (c) => [`${c.todayMin}分、小瓶に入ったよ！あと${c.quotaLeft}分で満タン`, `今日は${c.todayMin}分！小瓶もうすぐ満タンだよ`] },
+    // 4日に1回くらい：まだ動いていない日に、35分のわけ（WHO）を先に話す
+    { when: (c) => c.todayMin === 0 && WHO_DAY(), pose: "pointUp", say: ["今日の目標は35分！WHOのおすすめ（1週間に150〜300分）から決めてるんだよ", "WHOは、大人は1週間に150〜300分の運動を、ってすすめてるよ。1日35分でちょうどその中！"] },
     { when: (c) => c.todayMin === 0 && c.tod === "morning", pose: "armsOpen", say: ["おはよう！今日はなにから動く？", "おはよう〜！朝のストレッチ5分からどう？"] },
     { when: (c) => c.todayMin === 0 && c.tod === "day", pose: "pointSide", say: ["こんにちは！下のボタンから運動を記録してね", "お昼休みに5分だけ動いてみる？"] },
     { when: (c) => c.todayMin === 0 && c.tod === "night", pose: "stretch", say: ["おつかれさま。寝る前にストレッチ5分はどう？", "今日もおつかれさま〜。ゆっくりほぐそう"] },
@@ -52,6 +57,9 @@ const LINES = {
     WEATHER_NORMAL,
     { pose: "guts", say: (c) => `大瓶まであと${c.poolLeft}分！いっしょにためよう` },
     { pose: "pointSide", say: "運動したら、下のボタンから記録してね" },
+    // 1日35分のわけ（使い方ガイドの1ページ目と同じ話）。タップしたときに、ときどき出る
+    { pose: "pointUp", say: ["WHO（世界保健機関）は、大人は1週間に150〜300分の運動を、ってすすめてるよ", "1日35分×7日＝245分。WHOのおすすめ（週150〜300分）の、ちょうど中なんだ", "小瓶の35分はね、WHOのおすすめから決めてるんだよ", "WHOのおすすめは、1週間で150〜300分。毎日少しずつで大丈夫だよ"] },
+    { when: (c) => c.quotaDone, pose: "jump", say: "今日の35分で、WHOがすすめるペースだよ！このまま1週間つづけよう" },
     { when: (c) => c.tod === "morning", pose: "armsOpen", say: (c) => `おはよう、${c.name}だよ！今日もよろしくね` },
     { when: (c) => c.tod === "day", pose: "guts", say: "午後もいっしょにがんばろ〜" },
     { when: (c) => c.tod === "night", pose: "stretch", say: "夜は小瓶のシェイクも忘れずにね" },
