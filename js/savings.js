@@ -55,37 +55,36 @@ function loadMaskGrid() {
 }
 
 const slotCache = {};
+// コインの置き場所：寝ているコイン（細いだ円）を中心に、ななめ・正面向きを少しまぜて、底から平たく重ねる
+// 1つの場所 = { x, y, ry（たて÷よこ）, rot（かたむき）, kind: "flat"｜"tilt"｜"face" }
+const coinRnd = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
 function coinSlots(r) {
   if (slotCache[r]) return slotCache[r];
   const g = maskGrid;
-  const fits = (x, y) => {
-    if (!g.inside(x, y)) return false;
-    for (let a = 0; a < 12; a++) {
-      const t = (a / 12) * Math.PI * 2;
-      if (!g.inside(x + Math.cos(t) * r * 1.14, y + Math.sin(t) * r * 1.14)) return false; // 瓶のふちから少し内側に
+  // だ円がまるごと瓶の中に入るか（下は厚みのぶんも見る）
+  const fits = (x, y, rx, ry) => {
+    for (let a = 0; a < 16; a++) {
+      const t = (a / 16) * Math.PI * 2;
+      if (!g.inside(x + Math.cos(t) * rx * 1.08, y + Math.sin(t) * ry * 1.08 + (Math.sin(t) > 0 ? 3 : 0))) return false;
     }
     return true;
   };
   const slots = [];
-  // 少し重なるくらいにつめて、段ごとに横位置をずらす（横一列にそろいすぎないように）
-  const rowH = r * 1.62;
-  const rnd = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
   let row = 0;
-  for (let y = g.h - r - 2; y > r; y -= rowH, row++) {
-    const rowSlots = [];
-    const shift = (row % 2 ? r * 0.95 : 0) + (rnd(row, 1) - 0.5) * r * 0.5;
-    for (let x = r + shift; x < g.w - r; x += r * (1.82 + rnd(x, row) * 0.16)) {
-      // ばらつき：横に±0.2、たてに±0.18（コインの半径に対して）
-      const jx = (rnd(row + 1, x) - 0.5) * r * 0.45;
-      const jy = (rnd(x, row + 3) - 0.5) * r * 0.5;
-      // 底の曲面に沿わせる：入らない場所は、少しだけ上にずらしてもう一度ためす
-      let px = x + jx, py = y + jy;
-      if (!fits(px, py) && fits(px, py - r * 0.3)) py -= r * 0.3;
-      if (fits(px, py)) rowSlots.push([px, py]);
+  for (let y = g.h - r * 0.7; y > r; y -= r * 0.62, row++) {
+    const rs = [];
+    for (let x = r + (row % 2 ? r * 0.75 : 0) + (coinRnd(row, 2) - 0.5) * r * 0.6; x < g.w - r; x += r * (1.45 + coinRnd(x, row) * 0.25)) {
+      const k = coinRnd(x * 0.7, row * 1.3);
+      const kind = k < 0.62 ? "flat" : k < 0.9 ? "tilt" : "face";
+      const ry = kind === "flat" ? 0.36 + coinRnd(row, x) * 0.12 : kind === "tilt" ? 0.58 + coinRnd(x, 9) * 0.2 : 0.95;
+      const rot = kind === "flat" ? (coinRnd(x, row) - 0.5) * 14 : (coinRnd(row, x) - 0.5) * 50;
+      const px = x + (coinRnd(row + 3, x) - 0.5) * r * 0.4;
+      const py = y + (coinRnd(x, row + 5) - 0.5) * r * 0.25;
+      if (fits(px, py, r, r * ry)) rs.push({ x: px, y: py, ry, rot, kind });
     }
     // まん中から外へ向かって積む
-    rowSlots.sort((a, b) => Math.abs(a[0] - g.w / 2) - Math.abs(b[0] - g.w / 2));
-    slots.push(...rowSlots);
+    rs.sort((a, b) => Math.abs(a.x - g.w / 2) - Math.abs(b.x - g.w / 2));
+    slots.push(...rs);
   }
   slotCache[r] = slots;
   return slots;
@@ -93,22 +92,19 @@ function coinSlots(r) {
 
 // 目標の回数ぶんのコインがちょうど瓶に入るくらいの大きさを選ぶ
 function pickCoinRadius(needed) {
-  for (let r = 22; r >= 6; r--) {
+  for (let r = 30; r >= 8; r--) {
     if (coinSlots(r).length >= needed) return r;
   }
-  return 6;
+  return 8;
 }
 
 function coinHtml(dep, slot, r, g, isNew) {
-  const left = (slot[0] / g.w) * 100;
-  const top = (slot[1] / g.h) * 100;
+  const left = (slot.x / g.w) * 100;
+  const top = (slot.y / g.h) * 100;
   const size = ((r * 2) / g.w) * 100;
-  const tilt = Math.round(Math.sin(slot[0] * 1.7 + slot[1]) * 25);
-  // 光の当たる位置を、コインごとに少しずつ変える（同じものが並んで見えないように）
-  const hx = 28 + Math.round((Math.sin(slot[0] * 0.37 + slot[1] * 0.11) + 1) * 4);
-  const hy = 24 + Math.round((Math.cos(slot[1] * 0.29 + slot[0] * 0.07) + 1) * 4);
-  return `<span class="coin${dep.type === "extra" ? " special" : ""}${isNew ? " drop" : ""}"
-    style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${size.toFixed(2)}%;--tilt:${tilt}deg;--hx:${hx}%;--hy:${hy}%"></span>`;
+  const th = slot.kind === "face" ? 0 : Math.round(2 + (1 - slot.ry) * 3); // 側面の厚み（寝ているほど見える）
+  return `<span class="coin ${slot.kind}${dep.type === "extra" ? " special" : ""}${isNew ? " drop" : ""}"
+    style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${size.toFixed(2)}%;aspect-ratio:${(1 / slot.ry).toFixed(3)};--tilt:${slot.rot.toFixed(1)}deg;--th:${th}px"></span>`;
 }
 
 // 貯金瓶の飾り（チャーム・リボン）。大瓶と同じ形 { charms, hang, chainAt, ribbon }
@@ -189,7 +185,7 @@ function bounceCoins() {
   coins.forEach((coin, i) => {
     const size = coin.getBoundingClientRect().width || 16;
     if (hop.has(i)) {
-      const h = size * (0.5 + Math.random() * 0.5);
+      const h = size * (0.25 + Math.random() * 0.25); // 跳ねるのは、ほんの少しだけ
       const turn = (Math.random() - 0.5) * 30;
       coin.animate(
         [
