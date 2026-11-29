@@ -173,14 +173,15 @@ function bounceCoins() {
   bottle.animate(
     [
       { transform: "rotate(0deg)" },
-      { transform: "rotate(-6deg) translateX(-3%)", offset: 0.14 },
-      { transform: "rotate(6deg) translateX(3%)", offset: 0.32 },
-      { transform: "rotate(-4deg) translateX(-2%)", offset: 0.5 },
-      { transform: "rotate(3deg) translateX(1.5%)", offset: 0.68 },
-      { transform: "rotate(-1deg)", offset: 0.85 },
+      { transform: "rotate(-8deg) translateX(-4%)", offset: 0.12 },
+      { transform: "rotate(8deg) translateX(4%)", offset: 0.27 },
+      { transform: "rotate(-6deg) translateX(-3%)", offset: 0.42 },
+      { transform: "rotate(5deg) translateX(2.5%)", offset: 0.57 },
+      { transform: "rotate(-3deg) translateX(-1%)", offset: 0.72 },
+      { transform: "rotate(1deg)", offset: 0.86 },
       { transform: "rotate(0deg)" },
     ],
-    { duration: 760, easing: "ease-in-out" }
+    { duration: 920, easing: "ease-in-out" }
   );
 
   // コインはガチャガチャまざる：1枚ずつ、ばらばらの向きに何回かゆれて、もとの場所におさまる
@@ -191,17 +192,17 @@ function bounceCoins() {
   coins.forEach((coin, i) => {
     const size = coin.getBoundingClientRect().width || 16;
     const up = maxTop > minTop ? (maxTop - tops[i]) / (maxTop - minTop) : 0.5; // 上のほど1に近い
-    const amp = size * (0.12 + up * 0.38);
+    const amp = size * (0.3 + up * 0.7); // 上のほうのコインほど大きく動く
     const kf = [{ transform: "translate(0, 0) rotate(0deg)" }];
-    for (let n = 1; n <= 4; n++) {
-      const d = 1 - (n - 1) / 4; // だんだん小さく
+    for (let n = 1; n <= 5; n++) {
+      const d = 1 - (n - 1) / 5; // だんだん小さく
       kf.push({
-        transform: `translate(${((Math.random() - 0.5) * 2 * amp * d).toFixed(1)}px, ${(-Math.random() * amp * 1.2 * d).toFixed(1)}px) rotate(${((Math.random() - 0.5) * 50 * d).toFixed(0)}deg)`,
-        offset: n * 0.18,
+        transform: `translate(${((Math.random() - 0.5) * 2 * amp * d).toFixed(1)}px, ${(-Math.random() * amp * 1.4 * d).toFixed(1)}px) rotate(${((Math.random() - 0.5) * 90 * d).toFixed(0)}deg)`,
+        offset: n * 0.15,
       });
     }
     kf.push({ transform: "translate(0, 0) rotate(0deg)" });
-    coin.animate(kf, { duration: 760 + Math.random() * 120, delay: Math.random() * 60, easing: "ease-in-out" });
+    coin.animate(kf, { duration: 900 + Math.random() * 160, delay: Math.random() * 60, easing: "ease-in-out" });
   });
 }
 $("savings-jar").addEventListener("click", bounceCoins);
