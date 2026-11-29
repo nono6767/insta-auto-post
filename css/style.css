@@ -2411,3 +2411,27 @@ body.gacha-open { overflow: hidden; }
 #page-body .temp-start-btn .ts-ico { font-size: 18px; }
 #page-body .temp-start-btn small { display: none; }
 #page-body .period-status { gap: 2px; }
+/* 次の生理と排卵日の目安を1行に */
+.period-next { flex-wrap: wrap; column-gap: 4px; font-size: 13px; }
+.period-next b { font-size: 14px; }
+.period-ov-inline { margin-left: 6px; color: #3fa974; white-space: nowrap; }
+.period-ov-inline b { color: #3fa974; }
+/* からだ：上をもっとつめる */
+#page-body .talk-strip { margin: 0; }
+#page-body .day-nav { margin-top: -2px; }
+#page-body .week-strip { padding: 4px 6px; }
+#page-body .week-cell { min-height: 50px; }
+#page-body .week-cell .dn { font-size: 14px; }
+#page-body .month-link-row { margin: -8px 0 2px; }
+#page-body .card { margin-bottom: 8px; }
+#page-body .card.meal-card:has(#condition-row) { padding-top: 8px; padding-bottom: 8px; gap: 4px 8px; }
+#page-body .card.meal-card:has(#condition-row) .choice-btn { min-height: 32px; }
+#page-body .card.meal-card:has(#period-btn) { gap: 4px; padding-top: 10px; }
+#page-body .card.meal-card:has(#period-btn) .meal-title { font-size: 15px; }
+#page-body #period-btn { min-height: 44px; }
+/* 基礎体温のボタン：小さく */
+#page-body .temp-start { margin: 0; }
+#page-body .temp-start-btn { padding: 4px 10px; border-radius: 12px; gap: 6px; }
+#page-body .temp-start-btn .ts-ico { font-size: 14px; }
+#page-body .temp-start-btn b { font-size: 12px; }
+#page-body .temp-start-btn .ts-go { font-size: 16px; }

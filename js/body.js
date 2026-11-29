@@ -218,9 +218,9 @@ function renderPeriod() {
     const last = ps[ps.length - 1];
     const next = nextPeriod();
     const nextText = !next ? ""
-      : next.left > 0 ? `<span>次の生理：<b>${shortDate(next.start)}ごろ</b>（あと${next.left}日）</span>`
-      : next.left === 0 ? `<span>次の生理：<b>今日ごろ</b></span>`
-      : `<span>予定（${shortDate(next.start)}ごろ）より<b>${-next.left}日</b>おそいよ</span>`;
+      : next.left > 0 ? `<span>次：<b>${shortDate(next.start)}ごろ</b>（あと${next.left}日）</span>`
+      : next.left === 0 ? `<span>次：<b>今日ごろ</b></span>`
+      : `<span>予定（${shortDate(next.start)}）より<b>${-next.left}日</b>おそい</span>`;
     status.innerHTML = last
       ? `<span>前回は${shortDate(last.start)}から（${daysBetween(last.start, today)}日前）</span>` +
         (next ? `<span class="period-next">${predictedDropSvg()}${nextText}</span><small class="period-guess">予測は目安だよ（記録が増えるほど、あなたに合っていくよ）</small>` : "")

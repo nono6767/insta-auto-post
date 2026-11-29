@@ -363,13 +363,16 @@ document.querySelectorAll("[data-month-tab]").forEach((b) =>
 function renderFertility() {
   const ov = ovulationGuess();
   const line = $("period-ov");
-  if (ov && !openPeriod()) {
+  line.hidden = true;
+  const nextLine = document.querySelector("#period-status .period-next");
+  if (ov && !openPeriod() && nextLine) {
+    // 次の生理と同じ行に、排卵日の目安（体温が上がった日がわかっていれば、そちら）
     const shift = tempShiftDay();
-    line.hidden = false;
-    line.innerHTML = shift
-      ? `<span>🌡 <b>${shortDate(shift)}</b>から体温が上がったよ。排卵はそのころだったかも</span>`
-      : `<span class="ov-mark">◎</span><span>排卵日の目安：<b>${shortDate(ov)}ごろ</b></span>`;
-  } else line.hidden = true;
+    const ovEl = document.createElement("span");
+    ovEl.className = "period-ov-inline";
+    ovEl.innerHTML = shift ? `🌡 排卵 <b>${shortDate(shift)}</b>ごろ` : `<span class="ov-mark">◎</span>排卵 <b>${shortDate(ov)}</b>ごろ`;
+    nextLine.append(ovEl);
+  }
 
   // 基礎体温：はじめる前は小さなボタンだけ
   const on = !!data.tempOn;
