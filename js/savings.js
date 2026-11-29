@@ -60,22 +60,28 @@ function coinSlots(r) {
   const g = maskGrid;
   const fits = (x, y) => {
     if (!g.inside(x, y)) return false;
-    for (let a = 0; a < 8; a++) {
-      const t = (a / 8) * Math.PI * 2;
-      if (!g.inside(x + Math.cos(t) * r * 1.05, y + Math.sin(t) * r * 1.05)) return false;
+    for (let a = 0; a < 12; a++) {
+      const t = (a / 12) * Math.PI * 2;
+      if (!g.inside(x + Math.cos(t) * r * 1.14, y + Math.sin(t) * r * 1.14)) return false; // 瓶のふちから少し内側に
     }
     return true;
   };
   const slots = [];
-  const rowH = r * 1.75;
+  // 少し重なるくらいにつめて、段ごとに横位置をずらす（横一列にそろいすぎないように）
+  const rowH = r * 1.62;
+  const rnd = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
   let row = 0;
   for (let y = g.h - r - 2; y > r; y -= rowH, row++) {
     const rowSlots = [];
-    for (let x = r + (row % 2 ? r : 0); x < g.w - r; x += r * 2.02) {
-      // 少しだけずらして、自然に積もった感じにする
-      const jx = Math.sin((row + 1) * 12.9898 + x * 78.233) * r * 0.12;
-      const jy = Math.cos((row + 1) * 4.1414 + x * 3.7) * r * 0.1;
-      if (fits(x + jx, y + jy)) rowSlots.push([x + jx, y + jy]);
+    const shift = (row % 2 ? r * 0.95 : 0) + (rnd(row, 1) - 0.5) * r * 0.5;
+    for (let x = r + shift; x < g.w - r; x += r * 1.9) {
+      // ばらつき：横に±0.2、たてに±0.18（コインの半径に対して）
+      const jx = (rnd(row + 1, x) - 0.5) * r * 0.4;
+      const jy = (rnd(x, row + 3) - 0.5) * r * 0.36;
+      // 底の曲面に沿わせる：入らない場所は、少しだけ上にずらしてもう一度ためす
+      let px = x + jx, py = y + jy;
+      if (!fits(px, py) && fits(px, py - r * 0.3)) py -= r * 0.3;
+      if (fits(px, py)) rowSlots.push([px, py]);
     }
     // まん中から外へ向かって積む
     rowSlots.sort((a, b) => Math.abs(a[0] - g.w / 2) - Math.abs(b[0] - g.w / 2));
@@ -98,8 +104,11 @@ function coinHtml(dep, slot, r, g, isNew) {
   const top = (slot[1] / g.h) * 100;
   const size = ((r * 2) / g.w) * 100;
   const tilt = Math.round(Math.sin(slot[0] * 1.7 + slot[1]) * 25);
+  // 光の当たる位置を、コインごとに少しずつ変える（同じものが並んで見えないように）
+  const hx = 28 + Math.round((Math.sin(slot[0] * 0.37 + slot[1] * 0.11) + 1) * 4);
+  const hy = 24 + Math.round((Math.cos(slot[1] * 0.29 + slot[0] * 0.07) + 1) * 4);
   return `<span class="coin${dep.type === "extra" ? " special" : ""}${isNew ? " drop" : ""}"
-    style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${size.toFixed(2)}%;--tilt:${tilt}deg"></span>`;
+    style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${size.toFixed(2)}%;--tilt:${tilt}deg;--hx:${hx}%;--hy:${hy}%"></span>`;
 }
 
 // 貯金瓶の飾り（チャーム・リボン）。大瓶と同じ形 { charms, hang, chainAt, ribbon }
@@ -172,24 +181,38 @@ function bounceCoins() {
     { duration: 520, easing: "ease-out" }
   );
 
-  // コインが1枚ずつ、ちょっとずつずれて「ポンッ・ポン」と2回跳ねる
-  jar.querySelectorAll(".liquid .coin").forEach((coin) => {
+  // コインは小さく揺れて、数枚だけ軽くポンと跳ねる（やわらかく、短く）
+  const coins = [...jar.querySelectorAll(".liquid .coin")];
+  const hop = new Set();
+  const nHop = Math.min(coins.length, Math.max(1, Math.round(coins.length * 0.15)), 5);
+  while (hop.size < nHop) hop.add(Math.floor(Math.random() * coins.length));
+  coins.forEach((coin, i) => {
     const size = coin.getBoundingClientRect().width || 16;
-    const h = size * (0.9 + Math.random() * 1.1);       // 跳ねる高さ（コインの大きさの0.9〜2倍）
-    const turn = (Math.random() - 0.5) * 50;            // 跳ねながら少し回る
-    const sway = (Math.random() - 0.5) * size * 0.4;    // 少し左右にずれる
-    const up = "cubic-bezier(.2,.75,.4,1)";            // 上がるときは減速
-    const down = "cubic-bezier(.6,0,.85,.45)";          // 落ちるときは加速
-    coin.animate(
-      [
-        { transform: "translate(0, 0) rotate(0deg)", easing: up },
-        { transform: `translate(${sway}px, ${-h}px) rotate(${turn}deg)`, offset: 0.36, easing: down },
-        { transform: "translate(0, 0) rotate(0deg)", offset: 0.68, easing: up },
-        { transform: `translate(${sway * 0.3}px, ${-h * 0.3}px) rotate(${turn * 0.3}deg)`, offset: 0.84, easing: down },
-        { transform: "translate(0, 0) rotate(0deg)" },
-      ],
-      { duration: 700 + Math.random() * 160, delay: Math.random() * 170 }
-    );
+    if (hop.has(i)) {
+      const h = size * (0.5 + Math.random() * 0.5);
+      const turn = (Math.random() - 0.5) * 30;
+      coin.animate(
+        [
+          { transform: "translate(0, 0) rotate(0deg)", easing: "cubic-bezier(.2,.75,.4,1)" },
+          { transform: `translate(0, ${-h}px) rotate(${turn}deg)`, offset: 0.42, easing: "cubic-bezier(.6,0,.85,.45)" },
+          { transform: "translate(0, 0) rotate(0deg)", offset: 0.8 },
+          { transform: `translate(0, ${-size * 0.08}px)`, offset: 0.9 },
+          { transform: "translate(0, 0)" },
+        ],
+        { duration: 560, delay: Math.random() * 120 }
+      );
+    } else {
+      const w = (Math.random() - 0.5) * 10;
+      coin.animate(
+        [
+          { transform: "rotate(0deg)" },
+          { transform: `translate(0, ${-size * 0.06}px) rotate(${w}deg)`, offset: 0.35 },
+          { transform: `rotate(${-w * 0.5}deg)`, offset: 0.7 },
+          { transform: "rotate(0deg)" },
+        ],
+        { duration: 420, delay: Math.random() * 80, easing: "ease-out" }
+      );
+    }
   });
 }
 $("savings-jar").addEventListener("click", bounceCoins);
