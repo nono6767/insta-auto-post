@@ -110,11 +110,38 @@ function renderMeals() {
     const title = document.createElement("h3");
     title.className = "meal-title";
     title.textContent = meal.name;
+    // 「食べてない」：押すと、その食事は食べなかったことになる（もう一度押すと取り消し）
+    const skip = document.createElement("button");
+    skip.type = "button";
+    skip.className = "skip-btn";
+    skip.textContent = "食べてない";
+    skip.setAttribute("aria-pressed", String(!!m.skip));
+    skip.addEventListener("click", () => {
+      if (!data.meals) data.meals = {};
+      const d = data.meals[mealDay] || (data.meals[mealDay] = {});
+      if (m.skip) delete d[meal.id];
+      else d[meal.id] = { skip: true };
+      saveData();
+      renderMeals();
+    });
+    const head = document.createElement("div");
+    head.className = "meal-head";
+    head.append(title, skip);
+    if (m.skip) {
+      const note = document.createElement("p");
+      note.className = "meal-q skip-note";
+      note.textContent = "食べなかった日として記録したよ";
+      card.classList.add("skipped");
+      card.append(head, note);
+      box.append(card);
+      continue;
+    }
 
     const q1 = document.createElement("p");
     q1.className = "meal-q";
     q1.textContent = "腹八分目だった？";
     const r1 = choiceRow(HACHI_CHOICES, m.hachi, (v) => {
+      delete (data.meals[mealDay] && data.meals[mealDay][meal.id] || {}).skip;
       setMeal(mealDay, [meal.id, "hachi"], v);
       renderMeals();
       if (v) nice(v === "yes" ? "hachi_yes" : "hachi_no");
@@ -128,7 +155,7 @@ function renderMeals() {
       renderMeals();
     }, "#f2b544");
 
-    card.append(title, q1, r1, q2, r2);
+    card.append(head, q1, r1, q2, r2);
     box.append(card);
   }
 

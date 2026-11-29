@@ -198,7 +198,7 @@ function drawMonthDay() {
       const H = { yes: "八分目", no: "食べすぎ" }, R = { less: "少なめ", usual: "ふつう", more: "おかわり" }; // 1行に2つ並べるので短く
       for (const [id, name] of [["breakfast", "朝"], ["lunch", "昼"], ["dinner", "夜"]]) {
         const m = ml[id] || {};
-        rows.push(["meals", name, [H[m.hachi], R[m.rice]].filter(Boolean).join("・") || "記録なし"]);
+        rows.push(["meals", name, m.skip ? "食べてない" : [H[m.hachi], R[m.rice]].filter(Boolean).join("・") || "記録なし"]);
       }
       rows.push(["meals", "おやつ", ml.snack === "none" ? "しなかった ✿" : ml.snack === "ate" ? "しちゃった" : "記録なし"]);
     }

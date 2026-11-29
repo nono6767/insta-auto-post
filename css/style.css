@@ -2384,3 +2384,16 @@ body.gacha-open { overflow: hidden; }
 #page-body .month-link, #page-meals .month-link { padding: 4px 10px; font-size: 11px; }
 #page-body .card.meal-card:has(#condition-row) .choice-btn { min-height: 34px; }
 #page-body .talk-strip, #page-meals .talk-strip { margin-bottom: 2px; }
+/* ごはん：「食べてない」と、少しコンパクトに（余白は残す） */
+.meal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.skip-btn { padding: 4px 12px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 700; }
+.skip-btn[aria-pressed="true"] { border-color: #9a8fb5; background: #9a8fb5; color: #fff; }
+.meal-card.skipped { background: #faf7f9; }
+.skip-note { margin-top: 2px !important; }
+#page-meals #meal-cards { gap: 8px; }
+#page-meals .meal-card { gap: 4px; padding-top: 10px; padding-bottom: 10px; }
+#page-meals .meal-card + .meal-card, #page-meals #meal-cards + .meal-card { margin-top: 8px; }
+#page-meals .meal-title { font-size: 15px; }
+#page-meals .meal-q { margin-top: 2px; font-size: 12px; }
+#page-meals .choice-btn { min-height: 38px; }
+#page-meals .week-strip { padding-top: 6px; padding-bottom: 6px; }
