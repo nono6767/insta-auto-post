@@ -174,6 +174,7 @@
         <p class="hint" id="savings-tap-hint" hidden>瓶をタップしてみてね</p>
         <div class="modal-n" id="savings-goal-n" hidden></div>
         <p class="savings-left" id="savings-left"></p>
+        <p class="savings-total" id="savings-total"></p>
       </div>
 
       <div id="savings-actions">
@@ -188,9 +189,21 @@
         <button class="primary-btn" type="button" id="savings-setup-btn">貯金瓶の設定をする</button>
       </div>
 
+      <div id="savings-done-box" hidden>
+        <button class="primary-btn wide savings-new-btn" type="button" id="savings-new">🎉 新しい瓶ではじめる</button>
+        <p class="hint center savings-new-note">この瓶は「達成した瓶」として残るよ（記録は消えないよ）</p>
+      </div>
+
       <div class="card meal-card" id="savings-history-card" hidden>
-        <h3 class="meal-title">入れた記録</h3>
+        <h3 class="meal-title savings-history-title">入れた記録<span class="savings-sum" id="savings-sum"></span></h3>
         <ul class="period-list" id="savings-history"></ul>
+        <button class="text-btn small savings-more" type="button" id="savings-more" hidden></button>
+      </div>
+
+      <div class="card meal-card" id="savings-done-card" hidden>
+        <h3 class="meal-title">これまでに達成した瓶</h3>
+        <div class="done-jars" id="done-jars"></div>
+        <p class="hint">タップすると、そのときの目標や入れた記録が見られるよ</p>
       </div>
     </section>
 
@@ -510,6 +523,16 @@
   </div>
 
   <!-- お知らせ（新しくなったこと） -->
+  <!-- 達成した瓶の記録 -->
+  <div class="modal-backdrop" id="donejar-modal" hidden>
+    <div class="modal card donejar">
+      <h3 id="donejar-title"></h3>
+      <p id="donejar-info"></p>
+      <ul class="period-list" id="donejar-list"></ul>
+      <div class="modal-actions"><button class="primary-btn" type="button" id="donejar-close">とじる</button></div>
+    </div>
+  </div>
+
   <!-- 月で見る -->
   <div class="gacha-screen month-screen" id="month-screen" role="dialog" aria-modal="true" aria-labelledby="month-title" hidden>
     <div class="gacha-top"><button class="text-btn" type="button" id="month-close">‹ もどる</button></div>

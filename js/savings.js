@@ -128,7 +128,10 @@ async function renderSavingsJar() {
   let coins = "";
   if (g) {
     const planned = deps.length + (savingsReady() ? timesLeft() : 0);
-    const r = pickCoinRadius(Math.max(planned, deps.length, 8));
+    // コインの大きさは、いちど小さくしたら大きくもどさない（目標に近づいたときに、急に大きくならないように）
+    const need = Math.max(planned, deps.length, 8, s.coinPlan || 0);
+    if (need !== s.coinPlan) { s.coinPlan = need; saveData(); }
+    const r = pickCoinRadius(need);
     const slots = coinSlots(r);
     deps.forEach((d, i) => {
       if (i < slots.length) coins += coinHtml(d, slots[i], r, g, lastCoinCount !== null && i >= lastCoinCount);
@@ -215,6 +218,9 @@ function renderSavings() {
   const goalN = $("savings-goal-n");
   goalN.hidden = left !== 0;
   if (left === 0) goalN.innerHTML = nCharacterHtml("love");
+  $("savings-total").textContent = s.deposits.length ? `いま ${yen(savedTotal())}` : "";
+  $("savings-sum").textContent = s.deposits.length ? `合計 ${yen(savedTotal())}` : "";
+  $("savings-done-box").hidden = !(ready && left === 0);
   $("savings-left").innerHTML = !ready
     ? ""
     : left === 0
@@ -230,7 +236,13 @@ function renderSavings() {
   // 入れた記録（新しい順・最近の20件）
   const list = $("savings-history");
   list.replaceChildren();
-  const deps = [...s.deposits].sort((a, b) => b.ts - a.ts).slice(0, 20);
+  // 入れた記録：新しい5件だけ。「もっと見る」でぜんぶ
+  const all = [...s.deposits].sort((a, b) => b.ts - a.ts);
+  const deps = savingsShowAll ? all : all.slice(0, 5);
+  const more = $("savings-more");
+  more.hidden = all.length <= 5;
+  more.textContent = savingsShowAll ? "とじる" : `もっと見る（ぜんぶで${all.length}件）›`;
+  drawDoneJars();
   $("savings-history-card").hidden = deps.length === 0;
   for (const d of deps) {
     const li = document.createElement("li");
@@ -256,6 +268,80 @@ function renderSavings() {
 
   renderSavingsJar();
 }
+
+let savingsShowAll = false;
+$("savings-more").addEventListener("click", () => {
+  savingsShowAll = !savingsShowAll;
+  renderSavings();
+});
+
+// ---------- 目標を達成した瓶 ----------
+// data.savings.done = [{ id, date（達成した日）, goal, weekly, deadline, deposits, deco }]
+function drawDoneJars() {
+  const done = savings().done || [];
+  $("savings-done-card").hidden = done.length === 0;
+  const box = $("done-jars");
+  box.replaceChildren();
+  if (!done.length || typeof bigBottleById !== "function") return;
+  const bottle = bigBottleById(SAVINGS_BOTTLE_ID);
+  for (const j of [...done].reverse()) {
+    const deco = j.deco || { charms: [] };
+    const ch = charmsHtml(bottle, charmsOf(deco), ribbonOf(deco), hangsOf(deco), chainAtOf(deco));
+    const mask = `url(big/${bottle.id}-mask.webp)`;
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "done-jar";
+    item.innerHTML = `<div class="done-jar-art"><div class="bottle big-bottle" style="aspect-ratio:${bottle.w}/${bottle.h}">
+        <div class="liquid done-coins" style="-webkit-mask-image:${mask};mask-image:${mask}"></div>
+        <img class="glass" src="big/${bottle.id}.webp" alt=""${ch.hasTop ? ` style="clip-path:inset(${ch.topClip ?? bottle.cap}% 0 0 0)"` : ""}>${ch.html}</div></div>
+      <b>${yen(j.deposits.reduce((t, d) => t + d.amount, 0))}</b><small>${j.date.replace(/-/g, "/").replace(/\/0/g, "/")} 達成</small>`;
+    item.addEventListener("click", () => openDoneJar(j));
+    box.append(item);
+  }
+}
+function openDoneJar(j) {
+  const total = j.deposits.reduce((t, d) => t + d.amount, 0);
+  const first = [...j.deposits].sort((a, b) => a.ts - b.ts)[0];
+  $("donejar-title").textContent = `${shortDate(j.date)}に達成した瓶`;
+  $("donejar-info").innerHTML = `目標 <b>${yen(j.goal)}</b>（毎週 ${yen(j.weekly)}）<br>${first ? shortDate(first.date) : ""}〜${shortDate(j.date)}・${j.deposits.length}回・合計 <b>${yen(total)}</b>`;
+  const ul = $("donejar-list");
+  ul.replaceChildren();
+  for (const d of [...j.deposits].sort((a, b) => b.ts - a.ts)) {
+    const li = document.createElement("li");
+    li.className = "period-item";
+    li.innerHTML = `<span class="coin mini${d.type === "extra" ? " special" : ""}"></span><span class="period-range"></span><span class="period-meta"></span>`;
+    li.querySelector(".period-range").textContent = shortDate(d.date);
+    li.querySelector(".period-meta").textContent = `${d.type === "extra" ? "追加" : "毎週の分"}　${yen(d.amount)}`;
+    ul.append(li);
+  }
+  $("donejar-modal").hidden = false;
+}
+$("donejar-close").addEventListener("click", () => ($("donejar-modal").hidden = true));
+// 「新しい瓶ではじめる」：今の瓶をそのまま「達成した瓶」にしまって、からっぽの瓶で次の目標へ
+$("savings-new").addEventListener("click", () => {
+  const btn = $("savings-new");
+  if (!btn.classList.contains("armed")) {
+    btn.classList.add("armed");
+    btn.textContent = "もう一度押すと、新しい瓶になるよ";
+    setTimeout(() => { btn.classList.remove("armed"); btn.textContent = "🎉 新しい瓶ではじめる"; }, 4000);
+    return;
+  }
+  btn.classList.remove("armed");
+  btn.textContent = "🎉 新しい瓶ではじめる";
+  const s = savings();
+  if (!s.done) s.done = [];
+  s.done.push({ id: "done-" + Date.now().toString(36), date: dateKey(), goal: s.goal, weekly: s.weekly, deadline: s.deadline, deposits: s.deposits, deco: JSON.parse(JSON.stringify(s.deco || { charms: [] })) });
+  s.deposits = [];
+  s.goal = null;
+  s.weekly = null;
+  s.deadline = null;
+  s.coinPlan = 0;
+  lastCoinCount = null;
+  saveData();
+  renderSavings();
+  window.scrollTo({ top: 0 });
+  showToast("新しい瓶になったよ！次の目標を決めよう");
+});
 
 function addDeposit(type, amount) {
   const wasLeft = timesLeft();

@@ -100,7 +100,7 @@ function ensureGacha() {
     g.overStart = today;
   }
   // すでに大瓶につけているチャームは、持っているものとして扱う
-  for (const b of [...(data.bigBottles || []), ...(data.savings && data.savings.deco ? [data.savings.deco] : [])]) {
+  for (const b of [...(data.bigBottles || []), ...(data.savings && data.savings.deco ? [data.savings.deco] : []), ...((data.savings && data.savings.done) || []).map((j) => j.deco || {})]) {
     for (const id of [...(b.charms || []), b.ribbon].filter(Boolean)) if (!g.owned.includes(id) && charmById(id) && isLimited(charmById(id)) && !isTrial(charmById(id))) g.owned.push(id);
   }
   return g;
@@ -138,7 +138,7 @@ function rewardList() {
   }
   for (const b of data.bigBottles || []) out.push({ key: "b:" + b.id, amount: COIN_RULES.bigBottle, label: "大瓶に進化" });
   // 貯金：今週の分は週に1回、追加は1日1回まで（取り消して入れ直しても、ふえない）
-  for (const d of (data.savings && data.savings.deposits) || []) {
+  for (const d of [...((data.savings && data.savings.deposits) || []), ...((data.savings && data.savings.done) || []).flatMap((j) => j.deposits || [])]) {
     if (d.type === "weekly") out.push({ key: "sv:" + (d.week || d.date), amount: COIN_RULES.savings, label: "今週の貯金", day: d.date });
     else out.push({ key: "sx:" + d.date, amount: COIN_RULES.savingsExtra, label: "追加の貯金", day: d.date });
   }
