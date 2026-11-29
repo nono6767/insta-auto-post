@@ -74,10 +74,10 @@ function coinSlots(r) {
   for (let y = g.h - r - 2; y > r; y -= rowH, row++) {
     const rowSlots = [];
     const shift = (row % 2 ? r * 0.95 : 0) + (rnd(row, 1) - 0.5) * r * 0.5;
-    for (let x = r + shift; x < g.w - r; x += r * 1.9) {
+    for (let x = r + shift; x < g.w - r; x += r * (1.82 + rnd(x, row) * 0.16)) {
       // ばらつき：横に±0.2、たてに±0.18（コインの半径に対して）
-      const jx = (rnd(row + 1, x) - 0.5) * r * 0.4;
-      const jy = (rnd(x, row + 3) - 0.5) * r * 0.36;
+      const jx = (rnd(row + 1, x) - 0.5) * r * 0.45;
+      const jy = (rnd(x, row + 3) - 0.5) * r * 0.5;
       // 底の曲面に沿わせる：入らない場所は、少しだけ上にずらしてもう一度ためす
       let px = x + jx, py = y + jy;
       if (!fits(px, py) && fits(px, py - r * 0.3)) py -= r * 0.3;
@@ -154,8 +154,8 @@ async function renderSavingsJar() {
   const deco = savingsDeco();
   const ch = typeof charmsHtml === "function" ? charmsHtml(bottle, charmsOf(deco), ribbonOf(deco), hangsOf(deco), chainAtOf(deco)) : { html: "", hasTop: false };
   $("savings-jar").innerHTML = `<div class="bottle big-bottle savings-bottle" style="aspect-ratio:${bottle.w}/${bottle.h};width:${jarWidth}px${ch.baseDrop > 0 ? `;margin-bottom:${((270 * ch.baseDrop) / 100 + 4).toFixed(0)}px` : ""}" role="img" aria-label="貯金瓶（コイン${deps.length}枚）">
-    <div class="liquid" style="-webkit-mask-image:${mask};mask-image:${mask}">${coins}</div>
     <img class="glass" src="big/${bottle.id}.webp" alt="" width="${bottle.w}" height="${bottle.h}"${ch.hasTop ? ` style="clip-path:inset(${ch.topClip ?? bottle.cap}% 0 0 0)"` : ""}>
+    <div class="liquid coin-layer" style="-webkit-mask-image:${mask};mask-image:${mask}">${coins}</div>
     ${ch.html}
   </div>`;
 }
@@ -327,8 +327,8 @@ async function drawDoneJars() {
     // 車輪（台）をつけているときは、その分だけ下をあけて、金額の文字にかぶらないように
     const drop = ch.baseDrop > 0 ? `;margin-bottom:${Math.ceil((110 * ch.baseDrop) / 100) + 2}px` : "";
     item.innerHTML = `<div class="done-jar-art"><div class="bottle big-bottle" style="aspect-ratio:${bottle.w}/${bottle.h}${drop}">
-        <div class="liquid" style="-webkit-mask-image:${mask};mask-image:${mask}">${coins}</div>
-        <img class="glass" src="big/${bottle.id}.webp" alt=""${ch.hasTop ? ` style="clip-path:inset(${ch.topClip ?? bottle.cap}% 0 0 0)"` : ""}>${ch.html}</div></div>
+        <img class="glass" src="big/${bottle.id}.webp" alt=""${ch.hasTop ? ` style="clip-path:inset(${ch.topClip ?? bottle.cap}% 0 0 0)"` : ""}>
+        <div class="liquid coin-layer" style="-webkit-mask-image:${mask};mask-image:${mask}">${coins}</div>${ch.html}</div></div>
       <b>${yen(j.deposits.reduce((t, d) => t + d.amount, 0))}</b><small>${j.date.replace(/-/g, "/").replace(/\/0/g, "/")} 達成</small>`;
     item.addEventListener("click", () => openDoneJar(j));
     box.append(item);
