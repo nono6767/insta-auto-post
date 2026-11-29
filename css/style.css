@@ -2397,3 +2397,17 @@ body.gacha-open { overflow: hidden; }
 #page-meals .meal-q { margin-top: 2px; font-size: 12px; }
 #page-meals .choice-btn { min-height: 38px; }
 #page-meals .week-strip { padding-top: 6px; padding-bottom: 6px; }
+.period-guess { white-space: nowrap; font-size: 10.5px; }
+/* 基礎体温をはじめるボタン：分かりやすく */
+.temp-start { margin: 0 0 12px; }
+.temp-start-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; border: 1.5px dashed #f3b9cc; border-radius: 16px; background: #fff; color: var(--ink); text-align: left; }
+.temp-start-btn .ts-ico { font-size: 22px; }
+.temp-start-btn b { display: block; font-size: 14px; color: var(--rose); }
+.temp-start-btn small { display: block; font-size: 11px; color: var(--muted); line-height: 1.4; }
+.temp-start-btn .ts-go { margin-left: auto; color: var(--rose); font-size: 20px; font-weight: 700; }
+/* 基礎体温のボタンは、生理のカードの中（排卵日の目安のすぐ下）に、1行で */
+#page-body .temp-start { margin: 2px 0 4px; }
+#page-body .temp-start-btn { padding: 7px 12px; gap: 8px; }
+#page-body .temp-start-btn .ts-ico { font-size: 18px; }
+#page-body .temp-start-btn small { display: none; }
+#page-body .period-status { gap: 2px; }

@@ -223,7 +223,7 @@ function renderPeriod() {
       : `<span>予定（${shortDate(next.start)}ごろ）より<b>${-next.left}日</b>おそいよ</span>`;
     status.innerHTML = last
       ? `<span>前回は${shortDate(last.start)}から（${daysBetween(last.start, today)}日前）</span>` +
-        (next ? `<span class="period-next">${predictedDropSvg()}${nextText}</span><small class="period-guess">予測は目安だよ。記録が増えるほど、<br>あなたに合った予測になるよ</small>` : "")
+        (next ? `<span class="period-next">${predictedDropSvg()}${nextText}</span><small class="period-guess">予測は目安だよ（記録が増えるほど、あなたに合っていくよ）</small>` : "")
       : "まだ記録がないよ";
     btn.textContent = `${whenText}、生理がきた`;
     btn.className = "period-btn start";

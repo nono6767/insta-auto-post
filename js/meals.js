@@ -115,7 +115,7 @@ function renderMeals() {
     q1.className = "meal-q";
     q1.textContent = "腹八分目だった？";
     // 腹八分目・食べすぎた・食べてない（食べてないは { skip: true } として記録。もう一度押すと取り消し）
-    const r1 = choiceRow([...HACHI_CHOICES, { value: "skip", label: "食べてない" }], m.skip ? "skip" : m.hachi, (v) => {
+    const r1 = choiceRow([{ value: "skip", label: "食べてない" }, ...HACHI_CHOICES], m.skip ? "skip" : m.hachi, (v) => {
       if (!data.meals) data.meals = {};
       const d = data.meals[mealDay] || (data.meals[mealDay] = {});
       if (v === "skip") {
@@ -131,7 +131,7 @@ function renderMeals() {
       renderMeals();
       if (v === "yes" || v === "no") nice(v === "yes" ? "hachi_yes" : "hachi_no");
     }, "var(--rose)");
-    r1.lastChild.style.setProperty("--on", "#9a8fb5");
+    r1.firstChild.style.setProperty("--on", "#9a8fb5");
 
     const q2 = document.createElement("p");
     q2.className = "meal-q";
