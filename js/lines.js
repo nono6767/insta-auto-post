@@ -91,7 +91,7 @@ const LINES = {
   shelf: [
     { when: (c) => c.full, pose: "jump", say: (c) => `小瓶が${c.pool}分！合成して大瓶にしよう` },
     { when: (c) => c.bigs > 0, pose: "armsOpen", say: (c) => `大瓶${c.bigs}本！ならべるとキラキラだね` },
-    { when: (c) => c.smalls > 0, pose: "armsOpen", say: (c) => `小瓶${c.smalls}本、大瓶まであと${c.poolLeft}分！` },
+    { when: (c) => c.smalls > 0, pose: "armsOpen", say: (c) => `これまでの小瓶${c.smalls}本！大瓶まであと${c.poolLeft}分` },
     { when: (c) => c.tod === "night", pose: "stretch", say: "今日の小瓶、シェイクした？" },
     { pose: "armsOpen", say: "運動した日の小瓶が、ここに飾られるよ" },
   ],
@@ -183,7 +183,7 @@ function talkContext() {
     pool,
     poolLeft: Math.max(0, BIG_BOTTLE_MIN - pool),
     full: pool >= BIG_BOTTLE_MIN,
-    smalls: smallBottles().length,
+    smalls: typeof shelfSmallBottles === "function" ? shelfSmallBottles().length : smallBottles().length, // これまで作った小瓶ぜんぶ（合成したものもふくむ）
     bigs: (data.bigBottles || []).length,
     bodyNote: typeof bodyBubble === "function" ? bodyBubble() : null,
     clothesNote: typeof clothesBubble === "function" ? clothesBubble() : null,
