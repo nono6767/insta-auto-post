@@ -187,19 +187,22 @@ function bounceCoins() {
   // コインは瓶の動きにつられて動く：瓶が右へ行くと、中のコインは少しおくれて左へ取りのこされる（慣性）
   // 向きが変わるところで、ふわっと少し浮く。上のほうのコインほど大きく動き、底のほうはほとんど動かない
   const coins = [...jar.querySelectorAll(".liquid .coin")];
-  const tops = coins.map((c) => parseFloat(c.style.top) || 50);
-  const minTop = Math.min(...tops), maxTop = Math.max(...tops);
+  // コインの高さ（底に近いコインから、何枚ぶん上にあるか）。少ないときは、みんな底にいるので、みんな同じように動く
+  const jarH = bottle.getBoundingClientRect().height || 270;
+  const tops = coins.map((c) => ((parseFloat(c.style.top) || 50) / 100) * jarH);
+  const floor = Math.max(...tops);
   // 瓶のゆれ（左右の向きと大きさ）と同じリズム。コインは少しおくれて、反対向きに
   const beats = [[0.15, 1], [0.27, -1], [0.39, 0.75], [0.51, -0.6], [0.63, 0.3], [0.76, -0.1]];
   coins.forEach((coin, i) => {
     const size = coin.getBoundingClientRect().width || 16;
-    const up = maxTop > minTop ? (maxTop - tops[i]) / (maxTop - minTop) : 0.5; // 上のほど1に近い
-    const amp = size * (0.08 + up * 0.55) * (0.85 + Math.random() * 0.3);
+    const up = Math.min(1, (floor - tops[i]) / (size * 3)); // 底から3枚ぶん以上の高さで1
+    // 底のコインも瓶の床の上で少しすべる。上に積もったコインほど少し大きく（でも、大きくしすぎない）
+    const amp = size * (0.14 + up * 0.22) * (0.9 + Math.random() * 0.2);
     const kf = [{ transform: "translate(0, 0) rotate(0deg)", offset: 0 }];
     for (const [off, k] of beats) {
       const x = k * amp;                                   // 瓶と反対向きに取りのこされる
-      const y = -Math.abs(k) * amp * (0.25 + Math.random() * 0.35); // 向きが変わるところで少し浮く
-      const r = k * (6 + up * 16) * (0.7 + Math.random() * 0.6);
+      const y = -Math.abs(k) * amp * (0.35 + Math.random() * 0.4); // 向きが変わるところで、ちょこんと浮く
+      const r = k * (4 + up * 8) * (0.7 + Math.random() * 0.6);
       kf.push({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${r.toFixed(0)}deg)`, offset: off });
     }
     kf.push({ transform: "translate(0, 0) rotate(0deg)", offset: 1 });
