@@ -277,22 +277,34 @@ $("savings-more").addEventListener("click", () => {
 
 // ---------- 目標を達成した瓶 ----------
 // data.savings.done = [{ id, date（達成した日）, goal, weekly, deadline, deposits, deco }]
-function drawDoneJars() {
+async function drawDoneJars() {
   const done = savings().done || [];
   $("savings-done-card").hidden = done.length === 0;
   const box = $("done-jars");
   box.replaceChildren();
   if (!done.length || typeof bigBottleById !== "function") return;
   const bottle = bigBottleById(SAVINGS_BOTTLE_ID);
+  const g = await loadMaskGrid();
+  box.replaceChildren();
   for (const j of [...done].reverse()) {
+    // 中身は、そのときと同じように丸いコインを積む
+    let coins = "";
+    if (g) {
+      const deps = [...j.deposits].sort((a, b) => a.ts - b.ts);
+      const r = pickCoinRadius(Math.max(deps.length, 8, j.coinPlan || 0));
+      const slots = coinSlots(r);
+      deps.forEach((d, i) => { if (i < slots.length) coins += coinHtml(d, slots[i], r, g, false); });
+    }
     const deco = j.deco || { charms: [] };
     const ch = charmsHtml(bottle, charmsOf(deco), ribbonOf(deco), hangsOf(deco), chainAtOf(deco));
     const mask = `url(big/${bottle.id}-mask.webp)`;
     const item = document.createElement("button");
     item.type = "button";
     item.className = "done-jar";
-    item.innerHTML = `<div class="done-jar-art"><div class="bottle big-bottle" style="aspect-ratio:${bottle.w}/${bottle.h}">
-        <div class="liquid done-coins" style="-webkit-mask-image:${mask};mask-image:${mask}"></div>
+    // 車輪（台）をつけているときは、その分だけ下をあけて、金額の文字にかぶらないように
+    const drop = ch.baseDrop > 0 ? `;margin-bottom:${Math.ceil((110 * ch.baseDrop) / 100) + 2}px` : "";
+    item.innerHTML = `<div class="done-jar-art"><div class="bottle big-bottle" style="aspect-ratio:${bottle.w}/${bottle.h}${drop}">
+        <div class="liquid" style="-webkit-mask-image:${mask};mask-image:${mask}">${coins}</div>
         <img class="glass" src="big/${bottle.id}.webp" alt=""${ch.hasTop ? ` style="clip-path:inset(${ch.topClip ?? bottle.cap}% 0 0 0)"` : ""}>${ch.html}</div></div>
       <b>${yen(j.deposits.reduce((t, d) => t + d.amount, 0))}</b><small>${j.date.replace(/-/g, "/").replace(/\/0/g, "/")} 達成</small>`;
     item.addEventListener("click", () => openDoneJar(j));
@@ -330,7 +342,7 @@ $("savings-new").addEventListener("click", () => {
   btn.textContent = "🎉 新しい瓶ではじめる";
   const s = savings();
   if (!s.done) s.done = [];
-  s.done.push({ id: "done-" + Date.now().toString(36), date: dateKey(), goal: s.goal, weekly: s.weekly, deadline: s.deadline, deposits: s.deposits, deco: JSON.parse(JSON.stringify(s.deco || { charms: [] })) });
+  s.done.push({ id: "done-" + Date.now().toString(36), date: dateKey(), goal: s.goal, weekly: s.weekly, deadline: s.deadline, deposits: s.deposits, coinPlan: s.coinPlan, deco: JSON.parse(JSON.stringify(s.deco || { charms: [] })) });
   s.deposits = [];
   s.goal = null;
   s.weekly = null;
