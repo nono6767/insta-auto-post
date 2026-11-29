@@ -2367,3 +2367,20 @@ body.gacha-open { overflow: hidden; }
 #jar .bottle { height: 118px; }
 #jar .bottle { height: 112px; }
 #page-home .today.card { padding-top: 6px; padding-bottom: 6px; }
+/* からだ：体調・気分・お通じを、1行ずつ（見出しの横にボタン）にして小さく。生理のカードまで見えるように */
+#page-body .meal-card:first-of-type, #page-body .week-strip + .month-link-row + .card { gap: 0; }
+#page-body #condition-row, #page-body #mood-row, #page-body #poop-row { gap: 6px; }
+#page-body .card.meal-card:has(#condition-row) { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 6px 8px; padding-top: 10px; padding-bottom: 10px; }
+#page-body .card.meal-card:has(#condition-row) .meal-title { font-size: 14px; margin: 0; }
+#page-body .card.meal-card:has(#condition-row) .choice-btn { min-height: 38px; padding: 0 8px; font-size: 14px; }
+#page-body .week-strip { padding-top: 6px; padding-bottom: 6px; }
+/* ごはん・からだ：上のほうを少しつめる（生理のカードやおやつまで見えるように） */
+#page-body .day-nav, #page-meals .day-nav { padding-top: 2px; padding-bottom: 2px; }
+#page-body .icon-btn.nav-arrow, #page-meals .icon-btn.nav-arrow { width: 36px; height: 36px; font-size: 20px; }
+#page-body .day-nav-title, #page-meals .day-nav-title { font-size: 16px; }
+#page-body .week-cell, #page-meals .week-cell { min-height: 56px; padding: 4px 0; gap: 0; }
+#page-body .week-cell .mark, #page-meals .week-cell .mark { width: 20px; height: 20px; }
+#page-body .month-link-row, #page-meals .month-link-row { margin: -6px 0 4px; }
+#page-body .month-link, #page-meals .month-link { padding: 4px 10px; font-size: 11px; }
+#page-body .card.meal-card:has(#condition-row) .choice-btn { min-height: 34px; }
+#page-body .talk-strip, #page-meals .talk-strip { margin-bottom: 2px; }
