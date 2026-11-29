@@ -421,3 +421,15 @@ $("temp-stop").addEventListener("click", () => {
   renderBody();
 });
 $("temp-graph").addEventListener("click", () => openMonth("body", bodyDay));
+
+// 「月のカレンダーを見る」の帯に、見ている日の月を入れる（例：11月のカレンダーを見る）
+function labelMonthBars() {
+  const m = (k) => `${Number(k.slice(5, 7))}月のカレンダーを見る`;
+  document.querySelectorAll(".month-bar[data-month-tab]").forEach((b) => {
+    const tab = b.dataset.monthTab;
+    const day = tab === "meals" ? mealDay : tab === "body" ? bodyDay : dateKey();
+    b.querySelector(".month-bar-label").textContent = m(day);
+  });
+}
+labelMonthBars();
+document.addEventListener("click", () => setTimeout(labelMonthBars, 0), true);

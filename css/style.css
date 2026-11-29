@@ -2435,3 +2435,12 @@ body.gacha-open { overflow: hidden; }
 #page-body .temp-start-btn .ts-ico { font-size: 14px; }
 #page-body .temp-start-btn b { font-size: 12px; }
 #page-body .temp-start-btn .ts-go { font-size: 16px; }
+/* 「月のカレンダーを見る」：週のカレンダーの下にくっつけた、ピンクの帯（大きさはひかえめ） */
+.week-strip:has(+ .month-bar) { border-radius: 16px 16px 0 0; margin-bottom: 0; }
+.month-bar { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 10px; padding: 6px 14px; border: 0; border-top: 1px solid #f6dbe6; border-radius: 0 0 16px 16px; background: linear-gradient(90deg, #ffe3ee, #fff0f6); color: var(--rose); font-size: 13px; box-shadow: 0 2px 0 var(--line); }
+.month-bar b { flex: 1; text-align: left; }
+.month-bar .go { font-size: 18px; font-weight: 700; line-height: 1; }
+/* ホームの「月で見る」も、同じピンクにそろえる */
+.section-row .month-link { background: linear-gradient(90deg, #ffe3ee, #fff0f6); color: var(--rose); box-shadow: 0 2px 0 var(--line); }
+.month-link .go { font-weight: 700; }
+#page-body .week-strip:has(+ .month-bar), #page-meals .week-strip:has(+ .month-bar) { margin-bottom: 0; }
