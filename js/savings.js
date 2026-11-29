@@ -141,9 +141,9 @@ async function renderSavingsJar() {
   // チャームとリボン（大瓶と同じしくみ。記録は data.savings.deco）
   const deco = savingsDeco();
   const ch = typeof charmsHtml === "function" ? charmsHtml(bottle, charmsOf(deco), ribbonOf(deco), hangsOf(deco), chainAtOf(deco)) : { html: "", hasTop: false };
-  $("savings-jar").innerHTML = `<div class="bottle big-bottle savings-bottle" style="aspect-ratio:${bottle.w}/${bottle.h};width:${jarWidth}px" role="img" aria-label="貯金瓶（コイン${deps.length}枚）">
+  $("savings-jar").innerHTML = `<div class="bottle big-bottle savings-bottle" style="aspect-ratio:${bottle.w}/${bottle.h};width:${jarWidth}px${ch.baseDrop > 0 ? `;margin-bottom:${((270 * ch.baseDrop) / 100 + 4).toFixed(0)}px` : ""}" role="img" aria-label="貯金瓶（コイン${deps.length}枚）">
     <div class="liquid" style="-webkit-mask-image:${mask};mask-image:${mask}">${coins}</div>
-    <img class="glass" src="big/${bottle.id}.webp" alt="" width="${bottle.w}" height="${bottle.h}"${ch.hasTop ? ` style="clip-path:inset(${bottle.cap}% 0 0 0)"` : ""}>
+    <img class="glass" src="big/${bottle.id}.webp" alt="" width="${bottle.w}" height="${bottle.h}"${ch.hasTop ? ` style="clip-path:inset(${ch.topClip ?? bottle.cap}% 0 0 0)"` : ""}>
     ${ch.html}
   </div>`;
 }
