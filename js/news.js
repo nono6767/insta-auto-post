@@ -409,8 +409,8 @@ TOURS.charm = [
   { keep: true, before: charmTabTo("charm"), sel: "#charm-preview", up: ".charm-stage", text: "ここに瓶が出るよ。<br>つけたチャームやリボンが、<b>すぐ見られる</b>よ" },
   { keep: true, before: charmTabTo("charm"), sel: "#charm-grid", text: "持っているチャームから選んでね。<br><b>タップでつける、もう一度タップではずす</b>よ。<br>ぜんぶで5個までつけられるよ" },
   { keep: true, before: charmTabTo("charm"), sel: "#chain-rows", text: "チャームは、首のチェーンの<b>左・真ん中・右</b>に下げられるよ。<br>場所を選んでから、チャームを押してね。1か所に3個まで縦につなげて、<b>順番やチェーンの長さ</b>も変えられるよ" },
-  { keep: true, before: charmTabTo("ribbon"), sel: "#charm-grid", text: "「<b>リボン</b>」を押すと、<b>リボンのページ</b>になるよ。<br>タップで首にリボンを結べるよ（1つだけ）。<br>リボンはリボンガチャで集めてね" },
-  { keep: true, before: charmTabTo("look"), sel: "#charm-grid", look: true, text: "「<b>中身</b>」を押すと、<b>中身の見た目</b>を選べるよ。<br>層のまま・まぜる・色図鑑の色から選べるよ<br>（運動の記録は消えないよ）" },
+  { keep: true, before: charmTabTo("ribbon"), sel: "#charm-grid", with: ".charm-tabs", bottom: true, text: "「<b>リボン</b>」を押すと、<b>リボンのページ</b>になるよ。<br>タップで首にリボンを結べるよ（1つだけ）。<br>リボンはリボンガチャで集めてね" },
+  { keep: true, before: charmTabTo("look"), sel: "#charm-grid", with: ".charm-tabs", bottom: true, look: true, text: "「<b>中身</b>」を押すと、<b>中身の見た目</b>を選べるよ。<br>層のまま・まぜる・色図鑑の色から選べるよ<br>（運動の記録は消えないよ）" },
   { keep: true, before: charmTabTo("charm"), sel: "#charm-save", text: "決まったら「<b>これにする</b>」。<br>あとから<b>何度でも付け替え</b>られるよ" },
 ];
 // 内容を作り直したチュートリアルは、名前をかえて、もう一度だけ出す
@@ -518,8 +518,18 @@ function tourPlace() {
     bub.style.top = `${Math.max(8, (innerHeight - bub.offsetHeight) / 2)}px`;
     return;
   }
-  const r = el.getBoundingClientRect();
+  let r = el.getBoundingClientRect();
+  // with：いっしょに光らせるところ（タブとページを、ひとつの枠で）
+  if (st.with) {
+    const w = document.querySelector(st.with);
+    if (w) {
+      const q = w.getBoundingClientRect();
+      const L = Math.min(r.left, q.left), T = Math.min(r.top, q.top), R = Math.max(r.right, q.right), B = Math.max(r.bottom, q.bottom);
+      r = { left: L, top: T, right: R, bottom: B, width: R - L, height: B - T };
+    }
+  }
   const pad = 8;
+  bub.classList.toggle("compact", !!st.bottom);
   hole.style.left = `${r.left - pad}px`;
   hole.style.top = `${r.top - pad}px`;
   hole.style.width = `${r.width + pad * 2}px`;
@@ -527,7 +537,8 @@ function tourPlace() {
   // ふきだしは、光らせたところの下（下に場所がなければ上）
   const bh = bub.offsetHeight;
   const below = r.bottom + pad + 14;
-  const top = below + bh < innerHeight - 8 ? below : Math.max(8, r.top - pad - 14 - bh);
+  // bottom：ふきだしは画面のいちばん下に（光らせたところをかくさないように）
+  const top = st.bottom ? innerHeight - bh - 8 : below + bh < innerHeight - 8 ? below : Math.max(8, r.top - pad - 14 - bh);
   bub.style.top = `${top}px`;
   bub.classList.toggle("up", top < r.top);
 }
