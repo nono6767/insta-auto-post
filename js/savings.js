@@ -29,6 +29,37 @@ const yen = (n) => `${Number(n).toLocaleString("ja-JP")}円`;
 
 // ---------- コインの置き場所（瓶の形の中に、下から順に） ----------
 
+// コインが動ける場所（ガラスの内側の線。11/29 ユーザーが青い線で描いた形に合わせた。ドーム瓶 251×400 の絵の座標）
+// 上はしの肩から、左右の内側の線、底の内側のだ円（手前のふち）まで。コインはこの外に出ない
+const SAVINGS_MAX_TOP = 0.36; // たまるのは、ここ（肩のはじまり＝黄色の線）まで
+const COIN_SIDE = [ // [y, 左, 右]
+  [104, 73, 180], [150, 31, 217], [200, 26, 222], [300, 25, 225], [400, 25, 225],
+];
+function coinWalls(y, W, H) {
+  const yy = (y / H) * 400;
+  let i = 0;
+  while (i < COIN_SIDE.length - 2 && yy > COIN_SIDE[i + 1][0]) i++;
+  const [y0, l0, r0] = COIN_SIDE[i], [y1, l1, r1] = COIN_SIDE[i + 1];
+  const t = Math.max(0, Math.min(1, (yy - y0) / (y1 - y0)));
+  return [((l0 + (l1 - l0) * t) / 251) * W, ((r0 + (r1 - r0) * t) / 251) * W];
+}
+function coinFront(x, W, H) {
+  const t = ((x / W) * 251 - 125) / 100;
+  const f = 352 + (Math.abs(t) >= 1 ? 0 : 24 * Math.sqrt(1 - t * t));
+  return (f / 400) * H;
+}
+// 上の形で、コインの層を切りぬく（計算が少しずれても、線の外には絶対に描かない）
+function coinClipPath() {
+  const pts = [];
+  const P = (x, y) => pts.push(`${((x / 251) * 100).toFixed(1)}% ${((y / 400) * 100).toFixed(1)}%`);
+  P(73, 98); // 上は落ちてくるコインのために、肩の線まで
+  for (const [y, l] of COIN_SIDE.slice(1, 4)) P(l - 1.5, y);
+  for (let x = 25; x <= 225; x += 10) P(x, coinFront((x / 251) * 251, 251, 400) + 2);
+  for (const [y, , r] of COIN_SIDE.slice(1, 4).reverse()) P(r + 1.5, y);
+  P(180, 98);
+  return `polygon(${pts.join(",")})`;
+}
+
 let maskGrid = null; // { w, h, inside(x, y) }
 function loadMaskGrid() {
   if (maskGrid) return Promise.resolve(maskGrid);
@@ -53,16 +84,11 @@ function loadMaskGrid() {
         for (let x = 0; x < c.width; x++) if (px[(y * c.width + x) * 4 + 3] > 140) { if (l < 0) l = x; r = x; }
         edgeL.push(l); edgeR.push(r);
       }
-      // コインを入れてよいのは、ガラスの内側の線の中だけ（ガラスの厚みのぶん内側）。
-      // 上は「いっぱい」の線（肩のはじまり）まで、下は底の内側のだ円（手前のふち）まで
       const W = c.width, H = c.height;
-      const wall = W * 0.064, maxTop = H * 0.36;
-      const floorCx = W * 0.5, floorRx = W * 0.41, floorCy = H * 0.888, floorRy = H * 0.062;
-      const front = (x) => { const t = (x - floorCx) / floorRx; return t >= 1 || t <= -1 ? floorCy : floorCy + floorRy * Math.sqrt(1 - t * t); };
       const innerInside = (x, y) => {
-        const yi = Math.round(y);
-        if (yi < maxTop || yi >= H || y > front(x)) return false;
-        return edgeL[yi] >= 0 && x >= edgeL[yi] + wall && x <= edgeR[yi] - wall;
+        if (y < SAVINGS_MAX_TOP * H || y > coinFront(x, W, H)) return false;
+        const [l, r] = coinWalls(y, W, H);
+        return x >= l && x <= r;
       };
       maskGrid = { w: W, h: H, inside, innerInside };
       resolve(maskGrid);
@@ -176,7 +202,8 @@ async function renderSavingsJar() {
   const ch = typeof charmsHtml === "function" ? charmsHtml(bottle, charmsOf(deco), ribbonOf(deco), hangsOf(deco), chainAtOf(deco)) : { html: "", hasTop: false };
   $("savings-jar").innerHTML = `<div class="bottle big-bottle savings-bottle" style="aspect-ratio:${bottle.w}/${bottle.h};width:${jarWidth}px${ch.baseDrop > 0 ? `;margin-bottom:${((270 * ch.baseDrop) / 100 + 4).toFixed(0)}px` : ""}" role="img" aria-label="貯金瓶（コイン${deps.length}枚）">
     <img class="glass" src="big/${bottle.id}.webp" alt="" width="${bottle.w}" height="${bottle.h}"${ch.hasTop ? ` style="clip-path:inset(${ch.topClip ?? bottle.cap}% 0 0 0)"` : ""}>
-    <div class="liquid coin-layer" style="-webkit-mask-image:${mask};mask-image:${mask}">${coins}</div>
+    <div class="liquid coin-layer" style="-webkit-mask-image:${mask};mask-image:${mask};clip-path:${coinClipPath()}">${coins}</div>
+    <img class="glass glass-front" src="big/${bottle.id}.webp" alt="" width="${bottle.w}" height="${bottle.h}"${ch.hasTop ? ` style="clip-path:inset(${ch.topClip ?? bottle.cap}% 0 0 0)"` : ""}>
     ${ch.html}
   </div>`;
 }
@@ -228,20 +255,27 @@ function bounceCoins(e) {
   info.forEach((o) => (rows[Math.round((floor - o.y) / (rx * 0.62))] ||= []).push(o));
   Object.entries(rows).forEach(([rowNo, list]) => {
     list.sort((a, b) => (b.x - a.x) * dir);
-    let wallX = null;
+    // この段の道すじ：横へ進みながら、底のだ円にそって少し奥（上）へ上がっていける（まるい床をすべる）
+    const o0 = list[0];
+    const path = [[o0.x, 0]];
+    for (let step = 1, dy = 0; step < g.w; step++) {
+      const nx = o0.x + dir * step;
+      while (dy < rx * 1.2 && !coinFits(nx, o0.y - dy, o0.rx, o0.ry)) dy += 0.5;
+      if (!coinFits(nx, o0.y - dy, o0.rx, o0.ry)) break;
+      path.push([nx, dy]);
+    }
+    const lift = (x) => { let best = 0; for (const [px, dy] of path) if ((px - x) * dir <= 0) best = dy; return best; };
+    const wallX = path[path.length - 1][0];
     list.forEach((o, k) => {
-      // この段で、コインが入れるいちばん壁ぎわの位置
-      if (wallX === null) {
-        wallX = o.x;
-        for (let step = 1; step < g.w; step++) { const nx = o.x + dir * step; if (!coinFits(nx, o.y, o.rx, o.ry)) break; wallX = nx; }
-      }
       const target = wallX - dir * k * rx * 1.5;
       o.slide = Math.max(0, (target - o.x) * dir) * dir;
+      o.rise = o.slide ? lift(o.x + o.slide) - lift(o.x) : 0;
       o.up = Math.min(1, +rowNo / 3);
     });
   });
   info.forEach((o) => {
     const slide = o.slide * scale;
+    const rise = -(o.rise || 0) * scale; // 床のカーブにそって、奥へ上がるぶん
     const dist = Math.abs(slide) / ((box.width || 180) * 0.5);          // 流れる長さ（0〜1くらい）
     const start = 0.1 + (1 - o.up) * 0.05 + Math.random() * 0.04;      // 上のコインから先に
     const arrive = Math.min(0.46, start + 0.16 + dist * 0.18);         // 遠いコインほど、着くのが少しおそい
@@ -252,10 +286,10 @@ function bounceCoins(e) {
       [
         { transform: "translate(0, 0) rotate(0deg)", offset: 0 },
         { transform: "translate(0, 0) rotate(0deg)", offset: start, easing: "cubic-bezier(.45,0,.75,.6)" },
-        { transform: `translate(${(slide * 0.55).toFixed(1)}px, ${hop.toFixed(1)}px) rotate(${(spin * 0.6).toFixed(0)}deg)`, offset: (start + arrive) / 2, easing: "cubic-bezier(.2,.5,.4,1)" },
-        { transform: `translate(${slide.toFixed(1)}px, 0px) rotate(${spin.toFixed(0)}deg)`, offset: arrive },
-        { transform: `translate(${(slide - (slide ? bump : 0)).toFixed(1)}px, 0px) rotate(${(spin * 0.9).toFixed(0)}deg)`, offset: Math.min(0.55, arrive + 0.05), easing: "cubic-bezier(.45,0,.75,.6)" },
-        { transform: `translate(${(slide * 0.5).toFixed(1)}px, ${(hop * 0.6).toFixed(1)}px) rotate(${(spin * 0.4).toFixed(0)}deg)`, offset: 0.7, easing: "cubic-bezier(.2,.5,.4,1)" },
+        { transform: `translate(${(slide * 0.55).toFixed(1)}px, ${(rise * 0.4 + hop).toFixed(1)}px) rotate(${(spin * 0.6).toFixed(0)}deg)`, offset: (start + arrive) / 2, easing: "cubic-bezier(.2,.5,.4,1)" },
+        { transform: `translate(${slide.toFixed(1)}px, ${rise.toFixed(1)}px) rotate(${spin.toFixed(0)}deg)`, offset: arrive },
+        { transform: `translate(${(slide - (slide ? bump : 0)).toFixed(1)}px, ${(rise * 0.9).toFixed(1)}px) rotate(${(spin * 0.9).toFixed(0)}deg)`, offset: Math.min(0.55, arrive + 0.05), easing: "cubic-bezier(.45,0,.75,.6)" },
+        { transform: `translate(${(slide * 0.5).toFixed(1)}px, ${(rise * 0.4 + hop * 0.6).toFixed(1)}px) rotate(${(spin * 0.4).toFixed(0)}deg)`, offset: 0.7, easing: "cubic-bezier(.2,.5,.4,1)" },
         { transform: `translate(${(-slide * 0.08).toFixed(1)}px, 0px) rotate(${(-spin * 0.1).toFixed(0)}deg)`, offset: 0.86, easing: "ease-in-out" },
         { transform: "translate(0, 0) rotate(0deg)", offset: 1 },
       ],
@@ -376,7 +410,8 @@ async function drawDoneJars() {
     const drop = ch.baseDrop > 0 ? `;margin-bottom:${Math.ceil((110 * ch.baseDrop) / 100) + 2}px` : "";
     item.innerHTML = `<div class="done-jar-art"><div class="bottle big-bottle" style="aspect-ratio:${bottle.w}/${bottle.h}${drop}">
         <img class="glass" src="big/${bottle.id}.webp" alt=""${ch.hasTop ? ` style="clip-path:inset(${ch.topClip ?? bottle.cap}% 0 0 0)"` : ""}>
-        <div class="liquid coin-layer" style="-webkit-mask-image:${mask};mask-image:${mask}">${coins}</div>${ch.html}</div></div>
+        <div class="liquid coin-layer" style="-webkit-mask-image:${mask};mask-image:${mask};clip-path:${coinClipPath()}">${coins}</div>
+        <img class="glass glass-front" src="big/${bottle.id}.webp" alt="">${ch.html}</div></div>
       <b>${yen(j.deposits.reduce((t, d) => t + d.amount, 0))}</b><small>${j.date.replace(/-/g, "/").replace(/\/0/g, "/")} 達成</small>`;
     item.addEventListener("click", () => openDoneJar(j));
     box.append(item);

@@ -612,6 +612,14 @@ main {
 /* コイン：絵本に出てくるような、不透明でマットな手描き風の金貨（ハニーイエロー＋細い金の縁＋星の刻印）
    ガラスの絵の上にのせて、瓶の形で切りぬく（ガラスごしにかすまないように） */
 .bottle .coin-layer { z-index: 1; pointer-events: none; }
+/* 奥行き：ガラスの手前側（ふち・底の線・映りこみ）を、コインの上にうすく重ねて「瓶の中に入っている」ように見せる。
+   上半分は重ねない（コインがガラスごしにかすみすぎないように） */
+.bottle .glass-front {
+  z-index: 2; pointer-events: none; opacity: .6;
+  /* 左右の壁ぎわと、底のふちは濃く（ガラスの厚みごしに見える）、まん中はうすく */
+  -webkit-mask-image: linear-gradient(to right, #000 0 11%, rgb(0 0 0 / .3) 22% 78%, #000 89%), linear-gradient(to bottom, transparent 80%, #000 92%);
+          mask-image: linear-gradient(to right, #000 0 11%, rgb(0 0 0 / .3) 22% 78%, #000 89%), linear-gradient(to bottom, transparent 80%, #000 92%);
+}
 .coin {
   position: absolute;
   translate: -50% -50%;
@@ -626,7 +634,8 @@ main {
     inset 0 0 0 1px #a97c2c,
     inset 0 1.5px 0 rgb(255 246 210 / .75),
     0 var(--th, 3px) 0 #b78530,
-    0 calc(var(--th, 3px) + 1px) 0 #9c6f24;
+    0 calc(var(--th, 3px) + 1px) 0 #9c6f24,
+    0 calc(var(--th, 3px) + 2px) 4px rgb(110 80 30 / .35); /* 下に落ちるやわらかい影（底にのっている感じ） */
 }
 .coin.face { box-shadow: inset 0 0 0 1px #a97c2c, inset 1.5px 1.5px 0 rgb(255 246 210 / .7), 1px 1px 0 #b78530; }
 .coin::before { content: none; }
