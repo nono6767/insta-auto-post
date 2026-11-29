@@ -211,7 +211,7 @@ function renderSavings() {
   if (!ready) $("savings-setup-n").innerHTML = nCharacterHtml("wave");
 
   const left = ready ? timesLeft() : null;
-  $("savings-tap-hint").hidden = savings().deposits.length === 0 || reduceMotion();
+  $("savings-tap-hint").hidden = reduceMotion(); // 瓶をタップするとゆれる（動きを減らす設定のときは出さない）
   const goalN = $("savings-goal-n");
   goalN.hidden = left !== 0;
   if (left === 0) goalN.innerHTML = nCharacterHtml("love");

@@ -2461,3 +2461,4 @@ body.gacha-open { overflow: hidden; }
 .tour-bubble.compact .tour-char { width: 54px; height: 70px; }
 .tour-bubble.compact .tour-text { font-size: 12.5px; line-height: 1.5; margin-bottom: 6px; min-height: 0; }
 .tour-bubble.compact .tour-foot .primary-btn, .tour-bubble.compact .tour-foot .tour-back { min-height: 34px; }
+#savings-tap-hint { opacity: .6; font-size: 11px; margin-top: 2px; }
