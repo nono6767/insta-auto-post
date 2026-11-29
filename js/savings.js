@@ -109,6 +109,7 @@ function coinFits(x, y, rx, ry) {
 }
 
 const slotCache = {};
+const COIN_BACK = 0.84; // 奥のコインの大きさ（手前に対して）
 // コインの置き場所：寝ているコイン（細いだ円）を中心に、ななめ・正面向きを少しまぜて、底から平たく重ねる
 // 1つの場所 = { x, y, ry（たて÷よこ）, rot（かたむき）, kind: "flat"｜"tilt"｜"face" }
 const coinRnd = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -131,6 +132,12 @@ function coinSlots(r) {
     }
     // まん中から外へ向かって積む
     rs.sort((a, b) => Math.abs(a.x - g.w / 2) - Math.abs(b.x - g.w / 2));
+    // 手前と奥：1枚おきに「奥」にして、少し上（奥）にずらし、少し小さくする（入るときだけ）
+    [...rs].sort((a, b) => a.x - b.x).forEach((o, j) => { // 左から順に1枚おき（左右にかたよらない）
+      if ((j + row) % 2 !== 1) return;
+      const by = o.y - r * 0.32;
+      if (fits(o.x, by, r * COIN_BACK, r * COIN_BACK * o.ry)) { o.y = by; o.back = true; }
+    });
     slots.push(...rs);
   }
   slotCache[r] = slots;
@@ -148,13 +155,13 @@ function pickCoinRadius(needed) {
 function coinHtml(dep, slot, r, g, isNew) {
   const left = (slot.x / g.w) * 100;
   const top = (slot.y / g.h) * 100;
-  const size = ((r * 2) / g.w) * 100;
+  const size = ((r * 2 * (slot.back ? COIN_BACK : 1)) / g.w) * 100;
   const th = slot.kind === "face" ? 0 : Math.round(2 + (1 - slot.ry) * 3); // 側面の厚み（寝ているほど見える）
   // ところどころ（5枚に1枚くらい）のコインが、時間をずらしてキラッと光る
   const k = coinRnd(slot.x * 0.13, slot.y * 0.17);
   const glint = k < 0.2 ? ` glint" data-g="1` : "";
   const gl = glint ? `;--gd:${(k * 18).toFixed(2)}s;--gt:${(3.2 + k * 6).toFixed(2)}s` : "";
-  return `<span class="coin ${slot.kind}${dep.type === "extra" ? " special" : ""}${isNew ? " drop" : ""}${glint}"
+  return `<span class="coin ${slot.kind}${slot.back ? " back" : ""}${dep.type === "extra" ? " special" : ""}${isNew ? " drop" : ""}${glint}"
     style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${size.toFixed(2)}%;aspect-ratio:${(1 / slot.ry).toFixed(3)};--tilt:${slot.rot.toFixed(1)}deg;--th:${th}px${gl}"></span>`;
 }
 
@@ -252,11 +259,13 @@ function bounceCoins(e) {
   const floor = Math.max(...info.map((o) => o.y));
   // 段ごとに分けて、低い側の壁に近い順に並べる
   const rows = {};
-  info.forEach((o) => (rows[Math.round((floor - o.y) / (rx * 0.62))] ||= []).push(o));
+  // 奥のコインは少し上にずらしてあるので、もとの段にもどして数える（同じ段の手前のコインと、重ならずに並ぶ）
+  info.forEach((o) => { o.back = o.c.classList.contains("back"); });
+  info.forEach((o) => (rows[Math.round((floor - (o.back ? o.y + rx * 0.32 : o.y)) / (rx * 0.62))] ||= []).push(o));
   Object.entries(rows).forEach(([rowNo, list]) => {
     list.sort((a, b) => (b.x - a.x) * dir);
     // この段の道すじ：横へ進みながら、底のだ円にそって少し奥（上）へ上がっていける（まるい床をすべる）
-    const o0 = list[0];
+    const o0 = list.find((o) => !o.back) || list[0];
     const path = [[o0.x, 0]];
     for (let step = 1, dy = 0; step < g.w; step++) {
       const nx = o0.x + dir * step;
