@@ -46,12 +46,40 @@ function loadMaskGrid() {
         if (xi < 0 || yi < 0 || xi >= c.width || yi >= c.height) return false;
         return px[(yi * c.width + xi) * 4 + 3] > 140;
       };
-      maskGrid = { w: c.width, h: c.height, inside };
+      // 瓶の外形（行ごとの左はし・右はし）
+      const edgeL = [], edgeR = [];
+      for (let y = 0; y < c.height; y++) {
+        let l = -1, r = -1;
+        for (let x = 0; x < c.width; x++) if (px[(y * c.width + x) * 4 + 3] > 140) { if (l < 0) l = x; r = x; }
+        edgeL.push(l); edgeR.push(r);
+      }
+      // コインを入れてよいのは、ガラスの内側の線の中だけ（ガラスの厚みのぶん内側）。
+      // 上は「いっぱい」の線（肩のはじまり）まで、下は底の内側のだ円（手前のふち）まで
+      const W = c.width, H = c.height;
+      const wall = W * 0.064, maxTop = H * 0.36;
+      const floorCx = W * 0.5, floorRx = W * 0.41, floorCy = H * 0.888, floorRy = H * 0.062;
+      const front = (x) => { const t = (x - floorCx) / floorRx; return t >= 1 || t <= -1 ? floorCy : floorCy + floorRy * Math.sqrt(1 - t * t); };
+      const innerInside = (x, y) => {
+        const yi = Math.round(y);
+        if (yi < maxTop || yi >= H || y > front(x)) return false;
+        return edgeL[yi] >= 0 && x >= edgeL[yi] + wall && x <= edgeR[yi] - wall;
+      };
+      maskGrid = { w: W, h: H, inside, innerInside };
       resolve(maskGrid);
     };
     img.onerror = () => resolve(null);
     img.src = `big/${SAVINGS_BOTTLE_ID}-mask.webp`;
   });
+}
+
+// だ円（コイン）がまるごと、ガラスの内側に入るか（下は厚みのぶんも見る）
+function coinFits(x, y, rx, ry) {
+  const g = maskGrid;
+  for (let a = 0; a < 16; a++) {
+    const t = (a / 16) * Math.PI * 2;
+    if (!g.innerInside(x + Math.cos(t) * rx * 1.04, y + Math.sin(t) * ry * 1.04 + (Math.sin(t) > 0 ? 2 : 0))) return false;
+  }
+  return true;
 }
 
 const slotCache = {};
@@ -61,14 +89,7 @@ const coinRnd = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758
 function coinSlots(r) {
   if (slotCache[r]) return slotCache[r];
   const g = maskGrid;
-  // だ円がまるごと瓶の中に入るか（下は厚みのぶんも見る）
-  const fits = (x, y, rx, ry) => {
-    for (let a = 0; a < 16; a++) {
-      const t = (a / 16) * Math.PI * 2;
-      if (!g.inside(x + Math.cos(t) * rx * 1.08, y + Math.sin(t) * ry * 1.08 + (Math.sin(t) > 0 ? 3 : 0))) return false;
-    }
-    return true;
-  };
+  const fits = coinFits;
   const slots = [];
   let row = 0;
   for (let y = g.h - r * 0.7; y > r; y -= r * 0.62, row++) {
@@ -92,10 +113,10 @@ function coinSlots(r) {
 
 // 目標の回数ぶんのコインがちょうど瓶に入るくらいの大きさを選ぶ
 function pickCoinRadius(needed) {
-  for (let r = 30; r >= 8; r--) {
+  for (let r = 22; r >= 7; r--) { // 大きすぎると動けるすきまがないので、少し小さめまで
     if (coinSlots(r).length >= needed) return r;
   }
-  return 8;
+  return 7;
 }
 
 function coinHtml(dep, slot, r, g, isNew) {
@@ -189,31 +210,53 @@ function bounceCoins(e) {
     { duration: dur }
   );
 
-  // 中のコインは、低くなった側へ「ざざーっ」とすべる。上に積もったコインほど先に、大きくすべり、
-  // 傾いた瓶の中でも水平に近い向きを保とうとする。壁ぎわのコインは、それ以上は行けないので、あまり動かない
+  // 中のコインは、低くなった側へ「ざざーっ」と流れる。同じ段のコインは、低い側の壁から順につめて並ぶ
+  // （壁ぎわのコインはすぐ止まり、遠いコインほど長く流れる）。上に積もったコインほど先に動きだす
   const coins = [...jar.querySelectorAll(".liquid .coin")];
-  if (!coins.length) return;
-  const jarW = box.width || 180, jarH = box.height || 270;
-  const tops = coins.map((c) => ((parseFloat(c.style.top) || 50) / 100) * jarH);
-  const lefts = coins.map((c) => ((parseFloat(c.style.left) || 50) / 100) * jarW);
-  const floor = Math.max(...tops);
-  const edge = dir > 0 ? Math.max(...lefts) : Math.min(...lefts); // いちばん端のコイン（ここが壁の近く）
-  coins.forEach((coin, i) => {
-    const size = coin.getBoundingClientRect().width || 16;
-    const up = Math.min(1, (floor - tops[i]) / (size * 3)); // 底から3枚ぶん以上の高さで1
-    const room = Math.abs(edge - lefts[i]) + size * 0.35;    // 壁までのすきま
-    const want = size * (0.5 + up * 1.1) * (0.85 + Math.random() * 0.3);
-    const slide = Math.min(room, want) * dir;
-    const drop = up * size * 0.35;                         // 上のコインは、すべりながら少し下がる
-    const spin = -deg * (0.35 + up * 0.4) + dir * Math.random() * 6; // 傾きを打ち消して、水平に近づく
-    const delay = 0.08 + (1 - up) * 0.06 + Math.random() * 0.04;     // 上のコインから先に動きだす
-    coin.animate(
+  const g = maskGrid;
+  if (!coins.length || !g) return;
+  const scale = (box.width || 180) / g.w; // 絵の1ピクセル → 画面のピクセル
+  const info = coins.map((c) => {
+    const w = ((parseFloat(c.style.width) || 10) / 100) * g.w;
+    const ar = parseFloat(c.style.aspectRatio) || 2;
+    return { c, x: ((parseFloat(c.style.left) || 50) / 100) * g.w, y: ((parseFloat(c.style.top) || 50) / 100) * g.h, rx: w / 2, ry: w / 2 / ar };
+  });
+  const rx = info[0].rx;
+  const floor = Math.max(...info.map((o) => o.y));
+  // 段ごとに分けて、低い側の壁に近い順に並べる
+  const rows = {};
+  info.forEach((o) => (rows[Math.round((floor - o.y) / (rx * 0.62))] ||= []).push(o));
+  Object.entries(rows).forEach(([rowNo, list]) => {
+    list.sort((a, b) => (b.x - a.x) * dir);
+    let wallX = null;
+    list.forEach((o, k) => {
+      // この段で、コインが入れるいちばん壁ぎわの位置
+      if (wallX === null) {
+        wallX = o.x;
+        for (let step = 1; step < g.w; step++) { const nx = o.x + dir * step; if (!coinFits(nx, o.y, o.rx, o.ry)) break; wallX = nx; }
+      }
+      const target = wallX - dir * k * rx * 1.5;
+      o.slide = Math.max(0, (target - o.x) * dir) * dir;
+      o.up = Math.min(1, +rowNo / 3);
+    });
+  });
+  info.forEach((o) => {
+    const slide = o.slide * scale;
+    const dist = Math.abs(slide) / ((box.width || 180) * 0.5);          // 流れる長さ（0〜1くらい）
+    const start = 0.1 + (1 - o.up) * 0.05 + Math.random() * 0.04;      // 上のコインから先に
+    const arrive = Math.min(0.46, start + 0.16 + dist * 0.18);         // 遠いコインほど、着くのが少しおそい
+    const spin = -deg * (0.3 + o.up * 0.35) + dir * Math.random() * 8; // 傾いた瓶の中で、水平に近づく
+    const hop = -o.ry * scale * (0.3 + Math.random() * 0.4);           // 流れながら、少しはねる
+    const bump = dir * o.rx * scale * 0.12;                             // 壁や前のコインにぶつかって、少しもどる
+    o.c.animate(
       [
         { transform: "translate(0, 0) rotate(0deg)", offset: 0 },
-        { transform: "translate(0, 0) rotate(0deg)", offset: delay, easing: "cubic-bezier(.5,0,.2,1)" },
-        { transform: `translate(${(slide * 1.06).toFixed(1)}px, ${drop.toFixed(1)}px) rotate(${spin.toFixed(0)}deg)`, offset: 0.4 },
-        { transform: `translate(${slide.toFixed(1)}px, ${drop.toFixed(1)}px) rotate(${(spin * 0.9).toFixed(0)}deg)`, offset: 0.54, easing: "cubic-bezier(.5,0,.3,1)" },
-        { transform: `translate(${(-slide * 0.12).toFixed(1)}px, ${(-size * 0.08).toFixed(1)}px) rotate(${(-spin * 0.15).toFixed(0)}deg)`, offset: 0.82 },
+        { transform: "translate(0, 0) rotate(0deg)", offset: start, easing: "cubic-bezier(.45,0,.75,.6)" },
+        { transform: `translate(${(slide * 0.55).toFixed(1)}px, ${hop.toFixed(1)}px) rotate(${(spin * 0.6).toFixed(0)}deg)`, offset: (start + arrive) / 2, easing: "cubic-bezier(.2,.5,.4,1)" },
+        { transform: `translate(${slide.toFixed(1)}px, 0px) rotate(${spin.toFixed(0)}deg)`, offset: arrive },
+        { transform: `translate(${(slide - (slide ? bump : 0)).toFixed(1)}px, 0px) rotate(${(spin * 0.9).toFixed(0)}deg)`, offset: Math.min(0.55, arrive + 0.05), easing: "cubic-bezier(.45,0,.75,.6)" },
+        { transform: `translate(${(slide * 0.5).toFixed(1)}px, ${(hop * 0.6).toFixed(1)}px) rotate(${(spin * 0.4).toFixed(0)}deg)`, offset: 0.7, easing: "cubic-bezier(.2,.5,.4,1)" },
+        { transform: `translate(${(-slide * 0.08).toFixed(1)}px, 0px) rotate(${(-spin * 0.1).toFixed(0)}deg)`, offset: 0.86, easing: "ease-in-out" },
         { transform: "translate(0, 0) rotate(0deg)", offset: 1 },
       ],
       { duration: dur }
