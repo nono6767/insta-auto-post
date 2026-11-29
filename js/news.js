@@ -403,13 +403,15 @@ TOURS.firstShake = [
   { keep: true, sel: '.shelf-switch-btn[data-shelf="color"]', text: `シェイクで出た色は「<b>色図鑑</b>」に集まるよ。<br>ぜんぶで${typeof DAY_COLORS !== "undefined" ? DAY_COLORS.length : 74}色！ 集めてみてね` },
 ];
 // はじめて大瓶に合成して「チャームを選ぶ」を押したとき：着せ替えの説明
+// 着せ替え：タブを本当に切りかえて、そのページを見せながら説明する（もどるで前のタブにもどる）
+const charmTabTo = (tab) => () => { const t = $(`charm-tab-${tab}`); if (t && !t.hidden && t.getAttribute("aria-selected") !== "true") t.click(); };
 TOURS.charm = [
-  { sel: "#charm-preview", up: ".charm-stage", text: "ここに瓶が出るよ。<br>つけたチャームやリボンが、<b>すぐ見られる</b>よ" },
-  { sel: "#charm-grid", text: "持っているチャームから選んでね。<br><b>タップでつける、もう一度タップではずす</b>よ。<br>ぜんぶで5個までつけられるよ" },
-  { sel: "#chain-rows", text: "チャームは、首のチェーンの<b>左・真ん中・右</b>に下げられるよ。<br>場所を選んでから、チャームを押してね。1か所に3個まで縦につなげて、<b>順番やチェーンの長さ</b>も変えられるよ" },
-  { sel: "#charm-tab-ribbon", text: "「<b>リボン</b>」で、首にリボンを結べるよ。<br>リボンは1つだけ。ガチャで集めてね" },
-  { sel: "#charm-tab-look", text: "「<b>中身</b>」で、見た目を変えられるよ。<br>層のまま・まぜる・色図鑑の色から選べるよ（運動の記録は消えないよ）" },
-  { sel: "#charm-save", text: "決まったら「<b>これにする</b>」。<br>あとから<b>何度でも付け替え</b>られるよ" },
+  { keep: true, before: charmTabTo("charm"), sel: "#charm-preview", up: ".charm-stage", text: "ここに瓶が出るよ。<br>つけたチャームやリボンが、<b>すぐ見られる</b>よ" },
+  { keep: true, before: charmTabTo("charm"), sel: "#charm-grid", text: "持っているチャームから選んでね。<br><b>タップでつける、もう一度タップではずす</b>よ。<br>ぜんぶで5個までつけられるよ" },
+  { keep: true, before: charmTabTo("charm"), sel: "#chain-rows", text: "チャームは、首のチェーンの<b>左・真ん中・右</b>に下げられるよ。<br>場所を選んでから、チャームを押してね。1か所に3個まで縦につなげて、<b>順番やチェーンの長さ</b>も変えられるよ" },
+  { keep: true, before: charmTabTo("ribbon"), sel: "#charm-grid", text: "「<b>リボン</b>」を押すと、<b>リボンのページ</b>になるよ。<br>タップで首にリボンを結べるよ（1つだけ）。<br>リボンはリボンガチャで集めてね" },
+  { keep: true, before: charmTabTo("look"), sel: "#charm-grid", look: true, text: "「<b>中身</b>」を押すと、<b>中身の見た目</b>を選べるよ。<br>層のまま・まぜる・色図鑑の色から選べるよ<br>（運動の記録は消えないよ）" },
+  { keep: true, before: charmTabTo("charm"), sel: "#charm-save", text: "決まったら「<b>これにする</b>」。<br>あとから<b>何度でも付け替え</b>られるよ" },
 ];
 // 内容を作り直したチュートリアルは、名前をかえて、もう一度だけ出す
 const TOUR_SEEN_KEY = { clothes: "clothes2" };
@@ -459,7 +461,8 @@ function startTour_(name = "home") {
   }
   tourBuild();
   // 今の画面で見えているところだけで説明する（数字がとばないように。最後の1つで「わかった！」）
-  const steps = TOURS[name].filter((st) => st.keep || tourTarget(st));
+  const lookHidden = !$("charm-tab-look") || $("charm-tab-look").hidden; // 貯金瓶には「中身」がない
+  const steps = TOURS[name].filter((st) => !(st.look && lookHidden) && (st.keep || tourTarget(st)));
   if (!steps.length) return;
   TOUR_STEPS = steps.map((st, i) => ({ ...st, last: i === steps.length - 1 }));
   tourStep = 0;
