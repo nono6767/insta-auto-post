@@ -191,7 +191,7 @@
 
       <div id="savings-done-box" hidden>
         <button class="primary-btn wide savings-new-btn" type="button" id="savings-new">🎉 新しい瓶ではじめる</button>
-        <p class="hint center savings-new-note">この瓶は「達成した瓶」として残るよ（記録は消えないよ）</p>
+        <p class="hint center savings-new-note">この瓶は「達成した瓶」として残るよ（あとから、もとに戻すこともできるよ）</p>
       </div>
 
       <div class="card meal-card" id="savings-history-card" hidden>
@@ -529,7 +529,11 @@
       <h3 id="donejar-title"></h3>
       <p id="donejar-info"></p>
       <ul class="period-list" id="donejar-list"></ul>
-      <div class="modal-actions"><button class="primary-btn" type="button" id="donejar-close">とじる</button></div>
+      <p class="soft-note" id="donejar-note" hidden></p>
+      <div class="modal-actions donejar-actions">
+        <button class="text-btn small" type="button" id="donejar-restore" hidden>いまの瓶にもどす</button>
+        <button class="primary-btn" type="button" id="donejar-close">とじる</button>
+      </div>
     </div>
   </div>
 

@@ -2494,3 +2494,9 @@ body.gacha-open { overflow: hidden; }
 .done-jar b { display: block; font-size: 12px; color: var(--ink); }
 .donejar { max-height: calc(100dvh - 32px); overflow-y: auto; }
 #donejar-info { font-size: 13px; line-height: 1.7; }
+.donejar-actions { justify-content: space-between !important; }
+.donejar-actions #donejar-restore[hidden] + .primary-btn { margin-left: auto; }
+#donejar-restore.armed { color: #fff; background: var(--rose); border-radius: 999px; padding: 6px 12px; }
+#donejar-list { max-height: 42dvh; overflow-y: auto; margin: 8px 0; }
+#donejar-restore { padding: 8px 14px; border: 1.5px solid #f3b9cc; border-radius: 999px; color: var(--rose); font-weight: 700; }
+#donejar-restore:disabled { opacity: .4; }

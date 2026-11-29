@@ -338,20 +338,50 @@ function openDoneJar(j) {
     li.querySelector(".period-meta").textContent = `${d.type === "extra" ? "追加" : "毎週の分"}　${yen(d.amount)}`;
     ul.append(li);
   }
+  // いちばん新しい達成した瓶だけ、「いまの瓶にもどす」ができる（まちがえて新しい瓶にしたとき用）
+  const done = savings().done || [];
+  const latest = done[done.length - 1] === j;
+  const busy = savings().deposits.length > 0;
+  const rb = $("donejar-restore");
+  rb.hidden = !latest;
+  rb.disabled = busy;
+  rb.classList.remove("armed");
+  rb.textContent = "いまの瓶にもどす";
+  $("donejar-note").hidden = !(latest && busy);
+  $("donejar-note").textContent = "新しい瓶にもう入れた記録があるので、もどせないよ（新しい瓶の記録を取り消すと、もどせるよ）";
+  donejarOpen = j;
   $("donejar-modal").hidden = false;
 }
+let donejarOpen = null;
+$("donejar-restore").addEventListener("click", () => {
+  const btn = $("donejar-restore");
+  const s = savings();
+  const j = donejarOpen;
+  if (!j || s.deposits.length) return;
+  if (!btn.classList.contains("armed")) {
+    btn.classList.add("armed");
+    btn.textContent = "もう一度押すと、もどすよ";
+    setTimeout(() => { btn.classList.remove("armed"); btn.textContent = "いまの瓶にもどす"; }, 4000);
+    return;
+  }
+  s.done = (s.done || []).filter((x) => x !== j);
+  s.deposits = j.deposits;
+  s.goal = j.goal;
+  s.weekly = j.weekly;
+  s.deadline = j.deadline;
+  s.coinPlan = j.coinPlan || 0;
+  if (j.deco) s.deco = j.deco;
+  lastCoinCount = null;
+  saveData();
+  $("donejar-modal").hidden = true;
+  renderSavings();
+  window.scrollTo({ top: 0 });
+  showToast("いまの瓶にもどしたよ");
+});
 $("donejar-close").addEventListener("click", () => ($("donejar-modal").hidden = true));
 // 「新しい瓶ではじめる」：今の瓶をそのまま「達成した瓶」にしまって、からっぽの瓶で次の目標へ
 $("savings-new").addEventListener("click", () => {
-  const btn = $("savings-new");
-  if (!btn.classList.contains("armed")) {
-    btn.classList.add("armed");
-    btn.textContent = "もう一度押すと、新しい瓶になるよ";
-    setTimeout(() => { btn.classList.remove("armed"); btn.textContent = "🎉 新しい瓶ではじめる"; }, 4000);
-    return;
-  }
-  btn.classList.remove("armed");
-  btn.textContent = "🎉 新しい瓶ではじめる";
+  // 1回押すだけで新しい瓶に（まちがえても、達成した瓶から「いまの瓶にもどす」ができる）
   const s = savings();
   if (!s.done) s.done = [];
   s.done.push({ id: "done-" + Date.now().toString(36), date: dateKey(), goal: s.goal, weekly: s.weekly, deadline: s.deadline, deposits: s.deposits, coinPlan: s.coinPlan, deco: JSON.parse(JSON.stringify(s.deco || { charms: [] })) });
@@ -364,7 +394,7 @@ $("savings-new").addEventListener("click", () => {
   saveData();
   renderSavings();
   window.scrollTo({ top: 0 });
-  showToast("新しい瓶になったよ！次の目標を決めよう");
+  showToast("新しい瓶になったよ！次の目標を決めよう", { label: "もとに戻す", run: () => { const d = savings().done || []; if (d.length && !savings().deposits.length) { donejarOpen = d[d.length - 1]; const b = $("donejar-restore"); b.classList.add("armed"); b.click(); } } });
 });
 
 function addDeposit(type, amount) {
