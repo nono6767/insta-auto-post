@@ -6,8 +6,41 @@
 
 const NEWS = [
   {
+    id: "2026-11-running-month",
+    auto: true, // アプリを開いたときに1回だけ出す（もう使っている人だけ）
+    title: "新しくなったよ！",
+    hero: "run", // 見本：ランニングの色の小瓶
+    items: [
+      {
+        icon: `<span class="news-dot" style="--c:#9fcb3f">🏃</span>`,
+        head: "運動に「ランニング」が仲間入り",
+        text: "黄緑の小瓶になるよ。走るほど濃い緑になるよ",
+      },
+      {
+        icon: `<span class="news-dot" style="--c:#f6a2bf">📅</span>`,
+        head: "1か月のがんばりが見えるよ",
+        text: "「月で見る」から、1か月のカレンダーとまとめが見られるよ。前の記録もここで直せるよ",
+      },
+      {
+        icon: `<span class="news-dot" style="--c:#f48a8a">💧</span>`,
+        head: "次の生理を予測するよ",
+        text: "からだの画面に、次の生理と排卵日の目安が出るよ",
+      },
+      {
+        icon: `<span class="news-dot" style="--c:#e8668f">🌡</span>`,
+        head: "基礎体温も記録できるよ",
+        text: "やりたい人だけ。からだの画面の「基礎体温もつける」から",
+      },
+      {
+        icon: `<span class="news-dot" style="--c:#c9a8ee">📖</span>`,
+        head: "チュートリアルができたよ",
+        text: "設定の「使い方を見る」から、いつでも見られるよ",
+      },
+    ],
+  },
+  {
     id: "2026-11-tutorial-look",
-    auto: true, // アプリを開いたときに1回だけ出す（もう使っている人だけ。はじめての人には使い方ガイドが出る）
+    auto: false, // 告知は終わり（11/29） // アプリを開いたときに1回だけ出す（もう使っている人だけ。はじめての人には使い方ガイドが出る）
     title: "新しくなったよ！",
     hero: "look", // 見本：色図鑑の色にした大瓶
     items: [
@@ -53,7 +86,10 @@ function showNews(n, auto = false) {
   const box = $("news-modal");
   box.dataset.auto = auto ? "1" : "";
   $("news-title").textContent = n.title;
-  if (n.hero === "look" && typeof bigBottleHtml === "function") {
+  if (n.hero === "run") {
+    // 見本の小瓶：ランニングの黄緑
+    $("news-hero-jar").innerHTML = bottleHtml([{ type: "running", min: 30, ts: 1 }], BOTTLES[1], 0, SMALL_FULL_MIN);
+  } else if (n.hero === "look" && typeof bigBottleHtml === "function") {
     // 見本の大瓶：色図鑑の色（ラベンダー）にして、リボンとチャーム
     const c = (typeof DAY_COLORS !== "undefined" && DAY_COLORS.find((x) => x.name === "ラベンダー")) || { name: "ラベンダー", hex: "#d9c8f0" };
     $("news-hero-jar").innerHTML = bigBottleHtml({ id: "news", bottle: "heart", layers: [{ min: 245, color: c.hex, name: c.name }], look: { mode: "color", name: c.name }, charms: ["c04"], ribbon: "j01" });
