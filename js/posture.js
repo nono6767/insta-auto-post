@@ -495,7 +495,8 @@ async function startCamStream() {
   $("pcam-msg").hidden = true;
   try {
     cam.stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: cam.facing, width: { ideal: 1920 }, height: { ideal: 1920 } },
+      // たて長（3:4）でたのむ：カメラの全部の高さを使えるので、近くに立っても頭から足まで入りやすい
+      video: { facingMode: cam.facing, width: { ideal: 1440 }, height: { ideal: 1920 }, aspectRatio: { ideal: 3 / 4 } },
       audio: false,
     });
     const v = $("pcam-video");
@@ -578,10 +579,17 @@ function camShutter() {
 }
 async function takeCamShot() {
   const v = $("pcam-video");
+  // 画面いっぱいに見えていた部分だけを保存する（カメラの映像は、画面のわくに合わせて上下か左右を少し切って見せている）
+  const vw = v.videoWidth, vh = v.videoHeight;
+  const box = v.getBoundingClientRect();
+  const boxAR = box.width / box.height, vidAR = vw / vh;
+  let sx = 0, sy = 0, sw = vw, sh = vh;
+  if (vidAR > boxAR) { sw = Math.round(vh * boxAR); sx = Math.round((vw - sw) / 2); } // 横が長い映像：左右を切る
+  else { sh = Math.round(vw / boxAR); sy = Math.round((vh - sh) / 2); }            // たてが長い映像：上下を切る
   const c = document.createElement("canvas");
-  c.width = v.videoWidth;
-  c.height = v.videoHeight;
-  c.getContext("2d").drawImage(v, 0, 0); // 鏡写しにしないまま保存
+  c.width = sw;
+  c.height = sh;
+  c.getContext("2d").drawImage(v, sx, sy, sw, sh, 0, 0, sw, sh); // 鏡写しにしないまま保存
   $("pcam").classList.add("flash");
   setTimeout(() => $("pcam").classList.remove("flash"), 260);
   cam.shot = await canvasToBlob(c, "image/jpeg", 0.9);
