@@ -414,8 +414,7 @@ function maybeShowMonthlyCheck() {
   if (data.clothesNoticeMonth === month) return;
   const postureLeft = typeof posturePending === "function" && posturePending();
   if (!postureLeft && clothes().length && !clothesCheckPending()) return;
-  data.clothesNoticeMonth = month;
-  saveData();
+  // 「見た」にするのは、ボタンを押したとき（出た直後にアプリが新しい版に切りかわっても、見のがさないように）
   // 月はじめのお知らせ：姿勢チェック（横から・後ろから）を先に
   $("check-title").textContent = postureLeft ? "今月の姿勢チェックの日だよ！" : "今月の服チェックの日だよ！";
   $("check-text").textContent = postureLeft
@@ -428,9 +427,13 @@ function maybeShowMonthlyCheck() {
 }
 $("check-later").addEventListener("click", () => {
   $("check-modal").hidden = true;
+  data.clothesNoticeMonth = monthKey(dateKey());
+  saveData();
 });
 $("check-go").addEventListener("click", () => {
   $("check-modal").hidden = true;
+  data.clothesNoticeMonth = monthKey(dateKey());
+  saveData();
   document.querySelector('.tabbar-btn[data-page="clothes"]').click();
 });
 
