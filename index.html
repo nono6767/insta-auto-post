@@ -559,6 +559,40 @@
       </div>
     </div>
   </div>
+  <!-- 姿勢チェックのカメラ（タイマーつき） -->
+  <div class="pcam" id="pcam" role="dialog" aria-modal="true" aria-labelledby="pcam-title" hidden>
+    <div class="pcam-top">
+      <button class="pcam-icon" type="button" id="pcam-close" aria-label="閉じる">✕</button>
+      <b id="pcam-title"></b>
+      <button class="pcam-icon" type="button" id="pcam-flip" aria-label="内カメラと外カメラを切りかえる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 13.5a3 3 0 0 1 5.2-2M15 12.5a3 3 0 0 1-5.2 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="m14.6 9.6-.4 1.9-1.9-.4M9.4 16.4l.4-1.9 1.9.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="pcam-view">
+      <video id="pcam-video" playsinline muted autoplay></video>
+      <img id="pcam-shot" alt="撮った写真" hidden>
+      <div class="pcam-guide" id="pcam-guide"></div>
+      <div class="pcam-count" id="pcam-count" aria-live="assertive" hidden></div>
+      <p class="pcam-msg" id="pcam-msg" hidden></p>
+    </div>
+    <p class="pcam-tip" id="pcam-tip"></p>
+    <div class="pcam-bottom">
+      <div id="pcam-controls">
+        <div class="pcam-timer" role="group" aria-label="タイマー">
+          <button type="button" data-sec="0">なし</button>
+          <button type="button" data-sec="5">5秒</button>
+          <button type="button" data-sec="10">10秒</button>
+        </div>
+        <div class="pcam-row">
+          <button class="pcam-side" type="button" id="pcam-file">写真から<br>選ぶ</button>
+          <button class="pcam-shutter" type="button" id="pcam-shutter" aria-label="撮る"></button>
+          <span class="pcam-side"></span>
+        </div>
+      </div>
+      <div class="pcam-after" id="pcam-after" hidden>
+        <button class="choice-btn" type="button" id="pcam-retake">撮りなおす</button>
+        <button class="primary-btn" type="button" id="pcam-use">これで分析する</button>
+      </div>
+    </div>
+  </div>
   <!-- 姿勢をくらべる -->
   <div class="modal-backdrop" id="posture-compare-modal" hidden>
     <div class="modal card posture-modal">

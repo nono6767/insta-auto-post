@@ -408,19 +408,21 @@ $("posture-delete").addEventListener("click", async () => {
 // ---------- 撮る ----------
 
 let shootingView = null;
-document.querySelectorAll(".posture-btn").forEach((btn) =>
-  btn.addEventListener("click", () => {
-    shootingView = btn.dataset.view;
-    const input = $("posture-input");
-    input.value = "";
-    input.click();
-  })
-);
-$("posture-input").addEventListener("change", async () => {
+// 「横から」「後ろから」：アプリの中のカメラ（タイマーつき）を開く。カメラが使えないときは、写真を選ぶ
+document.querySelectorAll(".posture-btn").forEach((btn) => btn.addEventListener("click", () => openPostureCamera(btn.dataset.view)));
+function pickPosturePhoto(view) {
+  shootingView = view;
+  const input = $("posture-input");
+  input.value = "";
+  input.click();
+}
+$("posture-input").addEventListener("change", () => {
   const file = $("posture-input").files[0];
   const view = shootingView;
   shootingView = null;
-  if (!file || !view) return;
+  if (file && view) analyzePosturePhoto(file, view);
+});
+async function analyzePosturePhoto(file, view) {
   postureOpen = null;
   $("posture-title").textContent = `${viewJa(view)}の姿勢`;
   $("posture-canvas").hidden = true;
@@ -457,6 +459,165 @@ $("posture-input").addEventListener("change", async () => {
     console.warn(e);
     showPostureStatus("うまく読みこめなかったよ。通信できる場所で、もう一度ためしてみてね", "error");
   }
+}
+
+// ---------- アプリの中のカメラ（タイマーつき。ひとりでも撮りやすいように） ----------
+// ・スマホを壁や棚に立てかけて、内カメラなら自分を見ながら立ち位置を合わせられる
+// ・タイマー（なし・5秒・10秒）。数字のカウントダウンと「ピッ」の音
+// ・撮ったら確認して「これで分析する」か「撮りなおす」
+// ・保存する写真は鏡写しにしない（後ろからの写真の左右がずれないように）。画面の見た目だけ、内カメラは鏡のように
+const cam = { view: null, stream: null, facing: "user", timer: null, shot: null, audio: null };
+const camTimer = () => (data.postureTimer ?? 10);
+
+async function openPostureCamera(view) {
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return pickPosturePhoto(view); // カメラが使えない
+  cam.view = view;
+  cam.shot = null;
+  $("pcam-title").textContent = view === "side" ? "横から撮る" : "後ろから撮る";
+  $("pcam-guide").innerHTML = camGuideSvg(view);
+  $("pcam-tip").textContent = view === "side"
+    ? "横向きに立って、頭から足まで線の中に入るようにしてね"
+    : "うしろ向きに立って、頭から足まで線の中に入るようにしてね";
+  setCamTimerButtons();
+  showCamShot(false);
+  $("pcam").hidden = false;
+  document.documentElement.classList.add("pcam-open");
+  await startCamStream();
+}
+function camGuideSvg(view) {
+  // 立ち位置の目安（点線の人の形）
+  const side = `<path d="M50 6c7 0 12 6 12 13s-4 12-9 13l1 5c9 2 13 10 12 22-1 13-3 24-5 32l2 24-1 36 2 20h8v6H43l1-26-2-36-4-24c-3-9-4-22-2-35 1-12 5-20 10-21l1-5c-6-2-9-7-9-13 0-7 5-12 12-12z"/>`;
+  const back = `<path d="M50 6c7 0 12 6 12 13 0 6-3 10-6 12v5c12 1 20 4 22 8l3 40c0 4-3 6-5 6l-2-2-1-30-2 22 2 30-1 52 2 15h-11l-2-15-3-50h-2l-3 50-2 15H39l2-15-1-52 2-30-2-22-1 30-2 2c-2 0-5-2-5-6l3-40c2-4 10-7 22-8v-5c-3-2-6-6-6-12 0-7 5-13 12-13z"/>`;
+  return `<svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="rgba(255,255,255,.08)" stroke="#fff" stroke-width="1.3" stroke-dasharray="4 3" stroke-linejoin="round">${view === "side" ? side : back}</g></svg>`;
+}
+async function startCamStream() {
+  stopCamStream();
+  $("pcam-msg").hidden = true;
+  try {
+    cam.stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: cam.facing, width: { ideal: 1920 }, height: { ideal: 1920 } },
+      audio: false,
+    });
+    const v = $("pcam-video");
+    v.srcObject = cam.stream;
+    v.classList.toggle("mirror", cam.facing === "user");
+    await v.play().catch(() => {});
+  } catch (e) {
+    console.warn(e);
+    const msg = $("pcam-msg");
+    msg.hidden = false;
+    msg.textContent = "カメラが使えなかったよ。設定でカメラを許可するか、「写真から選ぶ」から選んでね";
+  }
+}
+function stopCamStream() {
+  if (cam.stream) cam.stream.getTracks().forEach((t) => t.stop());
+  cam.stream = null;
+}
+function closePostureCamera() {
+  clearInterval(cam.timer);
+  cam.timer = null;
+  stopCamStream();
+  $("pcam-count").hidden = true;
+  $("pcam").hidden = true;
+  document.documentElement.classList.remove("pcam-open");
+}
+function setCamTimerButtons() {
+  document.querySelectorAll("#pcam [data-sec]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.sec) === camTimer())));
+}
+function showCamShot(on) {
+  $("pcam-shot").hidden = !on;
+  $("pcam-video").hidden = on;
+  $("pcam-guide").hidden = on;
+  $("pcam-controls").hidden = on;
+  $("pcam-after").hidden = !on;
+  $("pcam-tip").hidden = on;
+}
+// 「ピッ」（音が出せないスマホ・マナーモードでは鳴らないこともある。数字は大きく出す）
+function camBeep(freq = 880, ms = 120) {
+  try {
+    if (!cam.audio) cam.audio = new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = cam.audio;
+    if (ctx.state === "suspended") ctx.resume();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + ms / 1000);
+    o.connect(g).connect(ctx.destination);
+    o.start();
+    o.stop(ctx.currentTime + ms / 1000 + 0.02);
+  } catch (e) {}
+}
+function camShutter() {
+  if (cam.timer) return; // カウントダウン中
+  const v = $("pcam-video");
+  if (!cam.stream || !v.videoWidth) return;
+  camBeep(660, 60); // 音を出せるように（ボタンを押したときに1回鳴らしておく）
+  let n = camTimer();
+  if (!n) return takeCamShot();
+  const count = $("pcam-count");
+  count.hidden = false;
+  count.textContent = n;
+  cam.timer = setInterval(() => {
+    n--;
+    if (n <= 0) {
+      clearInterval(cam.timer);
+      cam.timer = null;
+      count.hidden = true;
+      camBeep(1320, 260);
+      takeCamShot();
+      return;
+    }
+    count.textContent = n;
+    count.classList.remove("tick");
+    void count.offsetWidth;
+    count.classList.add("tick");
+    if (n <= 3) camBeep(880, 120);
+  }, 1000);
+  camBeep(880, 120);
+}
+async function takeCamShot() {
+  const v = $("pcam-video");
+  const c = document.createElement("canvas");
+  c.width = v.videoWidth;
+  c.height = v.videoHeight;
+  c.getContext("2d").drawImage(v, 0, 0); // 鏡写しにしないまま保存
+  $("pcam").classList.add("flash");
+  setTimeout(() => $("pcam").classList.remove("flash"), 260);
+  cam.shot = await canvasToBlob(c, "image/jpeg", 0.9);
+  const img = $("pcam-shot");
+  if (img.src) URL.revokeObjectURL(img.src);
+  img.src = URL.createObjectURL(cam.shot);
+  img.classList.toggle("mirror", false);
+  showCamShot(true);
+}
+$("pcam-shutter").addEventListener("click", camShutter);
+$("pcam-close").addEventListener("click", closePostureCamera);
+$("pcam-flip").addEventListener("click", () => {
+  if (cam.timer) return;
+  cam.facing = cam.facing === "user" ? "environment" : "user";
+  startCamStream();
+});
+document.querySelectorAll("#pcam [data-sec]").forEach((b) =>
+  b.addEventListener("click", () => {
+    data.postureTimer = Number(b.dataset.sec);
+    saveData();
+    setCamTimerButtons();
+  })
+);
+$("pcam-file").addEventListener("click", () => {
+  const view = cam.view;
+  closePostureCamera();
+  pickPosturePhoto(view);
+});
+$("pcam-retake").addEventListener("click", () => {
+  cam.shot = null;
+  showCamShot(false);
+});
+$("pcam-use").addEventListener("click", () => {
+  const blob = cam.shot, view = cam.view;
+  closePostureCamera();
+  if (blob) analyzePosturePhoto(blob, view);
 });
 
 // ---------- 姿勢タブの上のほう（今月のチェック・これまで） ----------
