@@ -476,8 +476,8 @@ async function openPostureCamera(view) {
   $("pcam-title").textContent = view === "side" ? "横から撮る" : "後ろから撮る";
   $("pcam-guide").innerHTML = camGuideSvg(view);
   $("pcam-tip").textContent = view === "side"
-    ? "横向きに立って、頭から足まで線の中に入るようにしてね"
-    : "うしろ向きに立って、頭から足まで線の中に入るようにしてね";
+    ? "横向きに立ってね。点線は目安だよ。頭から足まで写っていれば、ぴったりでなくても大丈夫"
+    : "うしろ向きに立ってね。点線は目安だよ。頭から足まで写っていれば、ぴったりでなくても大丈夫";
   setCamTimerButtons();
   showCamShot(false);
   $("pcam").hidden = false;
