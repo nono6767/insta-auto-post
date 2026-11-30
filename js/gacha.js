@@ -615,7 +615,10 @@ $("trade-ok").addEventListener("click", () => {
   g.owned.push(tradePick.id);
   saveData();
   $("trade-modal").hidden = true;
-  playGacha([{ charm: tradePick, pickup: false, isNew: true, rarity: "rare" }], false, true, null);
+  // 演出の色は、選んだチャームのレア度のまま（SR＝金色の大当たり・R＝むらさき・N＝ピンク）
+  const r = { charm: tradePick, pickup: false, isNew: true };
+  r.rarity = rarityOf(r);
+  playGacha([r], false, true, null);
 });
 
 
@@ -810,7 +813,7 @@ function showGachaResults(results, multi, traded) {
   const newCount = results.filter((r) => r.isNew).length;
   const shards = results.filter((r) => !r.isNew).length * GACHA.shardPerDup;
   const noun = results.every((r) => isRibbon(r.charm)) ? "リボン" : "チャーム";
-  head.textContent = traded ? "交換したよ！" : newCount ? `新しい${noun} ${newCount}個！` : "ぜんぶ持ってたよ";
+  head.textContent = traded ? (results[0] && results[0].rarity === "super" ? "大当たりと交換したよ！" : "交換したよ！") : newCount ? `新しい${noun} ${newCount}個！` : "ぜんぶ持ってたよ";
   out.append(head);
   const grid = document.createElement("div");
   grid.className = "g-result-grid" + (multi ? " multi" : "");
