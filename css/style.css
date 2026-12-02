@@ -1633,7 +1633,8 @@ body.gacha-open { overflow: hidden; }
 .charm-tabs { display: flex; gap: 4px; margin-top: 8px; padding: 4px; border-radius: 999px; background: var(--rose-soft); }
 .charm-tab { flex: 1; min-height: 36px; border: 0; border-radius: 999px; background: none; color: var(--muted); font-size: 13px; font-weight: 700; }
 .charm-tab[aria-selected="true"] { background: var(--surface); color: var(--rose); box-shadow: 0 1px 2px rgb(120 60 80 / .15); }
-.big-bottle .charm.ribbon { z-index: 3; animation: none; filter: drop-shadow(0 1px 1px rgb(90 50 40 / .3)); }
+/* 首のリボン：瓶の水彩っぽい絵になじむように、色とツヤを少しおさえて、ガラスにうすい影を落とす（12/2・全部のリボン） */
+.big-bottle .charm.ribbon { z-index: 3; animation: none; filter: saturate(.8) brightness(1.04) contrast(.92) drop-shadow(0 3px 2px rgb(90 60 80 / .35)); }
 
 /* ---------- ホームの小さな天気 ---------- */
 .hero { position: relative; }
