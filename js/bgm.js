@@ -146,31 +146,34 @@ const SONGS = [
     ] },
   // 12/2 追加：ガチャの画面だけで流す曲（設定の曲えらびには出さない）。同じオルゴールとハープで、速く・はずむように
   // I-vi-IV-V のわくわくする進行。メロディーは8分音符で上へ上へとかけ上がって、「なにが出るかな？」の気持ちに
-  { name: "わくわく宝石箱", key: "ヘ長調", bpm: 96, tr: 5, gacha: true, noIntro: true, melInst: "kalimba", noChime: true,
-    desc: "ガチャの画面の曲。メロディーはカリンバの「ポコポコ」。高い音はひかえめで、はずむリズム。",
-    // 12/2 作りなおし：メロディーは、まるくてかわいいカリンバ（ホームの曲はハープなので、変わったとわかる）
-    // 音の高さはおさえめ（キンキンしないように、いちばん高い音もホームより低い）。ドミソ・ミソラの「ぴょこぴょこ」
-    progA: [[[0,"Cmaj7"]], [[0,"Am7"]], [[0,"Fmaj7"]], [[0,"G"]], [[0,"Cmaj7"]], [[0,"Am7"]], [[0,"Dm7"],[2,"G7"]], [[0,"Cmaj7"],[2,"G"]]],
-    progB: [[[0,"Fmaj7"]], [[0,"G"]], [[0,"Em7"]], [[0,"Am7"]], [[0,"Fmaj7"]], [[0,"G"]], [[0,"E7"]], [[0,"Am7"],[2,"G7"]]],
+  { name: "ひみつの宝石箱", key: "ニ長調", bpm: 84, tr: 2, gacha: true, noIntro: true, melInst: "vibe", noChime: true, straight: true, flow: true,
+    desc: "ガチャの画面の曲。がんばったごほうびに、宝石箱をあけるときの魔法の曲。",
+    // 12/2 作りなおし：魔法のコンセプト。自分のがんばりから生まれた、キラキラの魔法
+    // ・メロディーは、ゆらゆら光るヴィブラフォン（ホームはハープ）。はねないまっすぐなリズムで、上品に
+    // ・ハープが小節じゅうさらさら流れて、魔法の光がこぼれるように
+    // ・和音は「魔法がかかる」ときの進行（IV→III7→vi、ほんのり切なくて、きらめく）
+    // ・高い音はおさえめ（キンキンしない）。ギター・カリンバ・チャイムは使わない
+    progA: [[[0,"Fmaj7"]], [[0,"E7"]], [[0,"Am7"]], [[0,"C7"]], [[0,"Fmaj7"]], [[0,"G"]], [[0,"Em7"],[2,"Am7"]], [[0,"Dm7"],[2,"G7"]]],
+    progB: [[[0,"Fmaj7"]], [[0,"G"]], [[0,"Em7"]], [[0,"Am7"]], [[0,"Dm7"]], [[0,"E7"]], [[0,"Fmaj7"],[2,"G"]], [[0,"Cmaj7"]]],
     melA: [
-      [[0,72,.5],[.5,76,.5],[1,79,1],[2,76,.5],[2.5,79,.5],[3,81,1]],
-      [[0,79,1],[1,76,.5],[1.5,72,.5],[2,76,2]],
-      [[0,77,.5],[.5,81,.5],[1,84,1],[2,81,.5],[2.5,77,.5],[3,79,1]],
-      [[0,79,2],[2,74,.5],[2.5,77,.5],[3,79,1]],
-      [[0,84,.5],[.5,83,.5],[1,84,1],[2,79,.5],[2.5,76,.5],[3,79,1]],
-      [[0,81,1],[1,79,.5],[1.5,76,.5],[2,72,2]],
-      [[0,74,.5],[.5,77,.5],[1,81,1],[2,79,.5],[2.5,77,.5],[3,74,1]],
-      [[0,72,2],[2,79,.5],[2.5,81,.5],[3,83,1]]
+      [[0,81,1.5],[1.5,79,.5],[2,77,.5],[2.5,79,.5],[3,81,1]],
+      [[0,80,2],[2,76,.5],[2.5,80,.5],[3,83,1]],
+      [[0,84,1.5],[1.5,83,.5],[2,81,1],[3,76,1]],
+      [[0,79,2],[2,82,1],[3,79,1]],
+      [[0,77,.5],[.5,81,.5],[1,84,1.5],[2.5,83,.5],[3,84,1]],
+      [[0,86,2],[2,83,1],[3,79,1]],
+      [[0,79,1],[1,83,1],[2,84,1],[3,81,1]],
+      [[0,77,1.5],[1.5,79,.5],[2,74,2]]
     ],
     melB: [
-      [[0,81,1],[1,84,.5],[1.5,81,.5],[2,77,1],[3,81,1]],
-      [[0,79,1],[1,83,.5],[1.5,79,.5],[2,74,2]],
-      [[0,76,.5],[.5,79,.5],[1,83,1],[2,79,.5],[2.5,76,.5],[3,79,1]],
-      [[0,81,2],[2,84,1],[3,81,1]],
-      [[0,77,.5],[.5,81,.5],[1,84,1],[2,86,.5],[2.5,84,.5],[3,81,1]],
-      [[0,79,.5],[.5,83,.5],[1,86,1],[2,83,1],[3,79,1]],
-      [[0,80,1],[1,83,.5],[1.5,80,.5],[2,76,2]],
-      [[0,81,1.5],[1.5,79,.5],[2,77,1],[3,74,1]]
+      [[0,72,.5],[.5,77,.5],[1,81,.5],[1.5,84,.5],[2,86,2]],
+      [[0,83,1.5],[1.5,81,.5],[2,79,2]],
+      [[0,71,.5],[.5,76,.5],[1,79,.5],[1.5,83,.5],[2,84,2]],
+      [[0,81,3],[3,76,1]],
+      [[0,77,1],[1,81,1],[2,84,1],[3,86,1]],
+      [[0,83,1.5],[1.5,80,.5],[2,76,2]],
+      [[0,81,1],[1,77,1],[2,79,1],[3,83,1]],
+      [[0,84,4]]
     ] }
 ];
 let song = 0, TR = 0, boxOct = 12;
@@ -296,7 +299,8 @@ function scheduleBar(i, T) {
   const M = MODES[mode];
   const jit = () => M.human ? (Math.random() - .5) * .03 : 0;
   const h = v => M.human ? v * (.82 + Math.random() * .3) : v;
-  const at = p => T + swing(p) * BEAT + jit();
+  const SG = SONGS[song];
+  const at = p => T + (SG.straight ? p : swing(p)) * BEAT + jit();
   // イントロ：ハープのコロコロとオルゴールのキラキラだけ
   const introN = SONGS[song].noIntro || skipIntro ? 0 : M.intro;
   if (i < introN) {
@@ -322,7 +326,7 @@ function scheduleBar(i, T) {
     const chimeBar = on.chime && !S.noChime && bar % 4 === 3;
     if (on.harp && chimeBar) {
       voice.forEach((n, jj) => harp(n + 12, at(pos) + jj * .085, h(.17 - jj * .015)));
-    } else if (on.harp) {
+    } else if (on.harp && !S.flow) {
       // ハープがメロディーのときは、コロコロは低めで小さくして、メロディーをじゃましない
       const harpMel = melodyInst !== "box";
       const up = harpMel ? voice.map(n => n + 12) : [...voice.map(n => n + 12), ...voice.map(n => n + 24)];
@@ -330,18 +334,24 @@ function scheduleBar(i, T) {
       if (span === 4 && !harpMel) [...voice].reverse().forEach((n, jj) => harp(n + 24, at(2.5) + jj * .1, h(.1)));
     }
     if (on.bass && !quiet) { bass(root + M.bassUp, at(pos), h(M.bassV), BEAT*1.8); if (span === 4) bass(root + M.bassUp + 7, at(2), h(M.bassV * .75), BEAT*1.8); }
-    if (on.guitar && !quiet) {
+    // さらさら流れるハープ（魔法の光がこぼれるように）：和音の音を、下から上へ、上から下へ
+    if (S.flow && on.harp) {
+      const up = [...voice.map(n => n + 12), ...voice.map(n => n + 24)];
+      const run = [...up, ...up.slice(1, -1).reverse()];
+      for (let e = 0; e < span * 4; e++) harp(run[e % run.length], at(pos + e * .25), h((quiet ? .05 : .07) * (e % 4 === 0 ? 1.4 : 1)));
+    }
+    if (on.guitar && !quiet && !S.flow) {
       if (M.guitarAll && guitarStyle === "picking") { const P = [0, 2, 1, 3, 2, 1, 3, 2]; for (let e = 0; e < span * 2; e++) guitar(voice[P[e]] + 12, at(pos + e * .5), h(e % 2 ? .06 : .08)); }
       else if (M.guitarAll) voice.forEach((n, jj) => guitar(n + 12, at(pos) + jj*.04, h(.04)));
       else if (pass && (bar % 2 === 1 || span === 2)) voice.forEach((n, jj) => guitar(n + 12, at(pos + .5) + jj*.06, .13));
     }
   });
   mel[bar].forEach(([p, m, len]) => {
-    // カリンバがメロディーの曲（ガチャの曲）：まるい「ポコポコ」に、ハープを1オクターブ下でうすく重ねる
-    if (S.melInst === "kalimba") {
-      if (on.kalimba) kalimba(m, at(p), h(quiet ? .22 : .28));
-      if (on.harp) harp(m - 12, at(p) + .01, h(.09));
-      if (on.piano && !quiet) piano(m - 12, at(p), h(.025), Math.max(1, len * BEAT + .6));
+    // ヴィブラフォンがメロディーの曲（ガチャの曲）：ゆらゆら光る音に、オルゴールをうすく同じ高さで重ねて「キラッ」
+    if (S.melInst === "vibe") {
+      if (on.vibe) vibe(m, at(p), h(quiet ? .12 : .15));
+      if (on.box) musicBox(m - 12, at(p) + .008, h(.045));
+      if (on.piano && !quiet) piano(m - 12, at(p), h(.02), Math.max(1, len * BEAT + .6));
       return;
     }
     // ふたりで：ハープが主役。オルゴールは小節の頭とのびる音だけ、小さく重ねて「かわいさ」を添える
@@ -354,7 +364,7 @@ function scheduleBar(i, T) {
   PROG[bar].forEach(([pos, name], k) => {
     const voice = CH[name][0], span = (PROG[bar][k+1]?.[0] ?? 4) - pos;
     if (on.vibe && !quiet) [voice[1], voice[3]].forEach((n, jj) => vibe(n + 12, at(pos) + jj * .02, h(.04)));
-    if (on.kalimba) {
+    if (on.kalimba && !S.flow) {
       kalimba(voice[3] + 12, at(pos + 1.5), h(.09));
       if (span === 4) { kalimba(voice[2] + 12, at(pos + 3), h(.07)); kalimba(voice[1] + 12, at(pos + 3.5), h(.06)); }
     }
@@ -368,7 +378,7 @@ function scheduleBar(i, T) {
     });
   }
   // ギターの副旋律：前半はメロディーが伸びているところに合いの手、後半の頭はメロディーの3度下でハモる
-  if (on.guitar && M.guitarAll && !quiet) {
+  if (on.guitar && M.guitarAll && !quiet && !S.flow) {
     const chordAt = q => { let c = PROG[bar][0][1]; PROG[bar].forEach(([ps, nm]) => { if (ps <= q) c = nm; }); return CH[c][0]; };
     const SC = [0, 2, 4, 5, 7, 9, 11];
     const third = m => { const pc = m % 12, k = SC.indexOf(pc); if (k < 0) return m - 4; return m - ((pc - SC[(k + 5) % 7] + 12) % 12); };
