@@ -17,7 +17,7 @@ const HONKI_METS = {
   pilates: [2.5, 3.0, 3.8],
   strength: [3.0, 3.5, 6.0],
   walking: [2.8, 3.5, 4.3],
-  stepper: [3.3, 4.0, 5.0],
+  stepper: [3.3, 4.0, 8.0], // しっかり＝手も大きく動かして息が上がるくらい（12/3 Apple Watch とくらべて合わせた）
   stretch: [2.0, 2.3, 2.8],
   dance: [4.0, 5.0, 7.0],
   running: [6.0, 7.0, 9.8],
