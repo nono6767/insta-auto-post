@@ -24,6 +24,12 @@ const HONKI_METS = {
   chores: [2.5, 3.3, 4.0],
 };
 const HONKI_LEVELS = [["light", "軽め"], ["normal", "ふつう"], ["hard", "しっかり"]];
+// 強さの目安（どの種目でも同じ。息のはずみ方と心拍数で決める）
+const HONKI_LV_HINT = {
+  light: "軽め：おしゃべりがらくらくできる（心拍数 〜100くらい）",
+  normal: "ふつう：息がはずむけど、会話はできる（心拍数 100〜130くらい）",
+  hard: "しっかり：息が上がって、しゃべりにくい（心拍数 130〜くらい）",
+};
 const levelIdx = (lv) => Math.max(0, HONKI_LEVELS.findIndex(([k]) => k === (lv || "normal")));
 
 function honki() {
@@ -135,6 +141,7 @@ function honkiBox() {
   box.innerHTML = `
     <div class="honki-rec-row"><span class="honki-rec-label">強さ</span>
       <div class="honki-lv" role="group" aria-label="強さ">${HONKI_LEVELS.map(([k, t]) => `<button type="button" data-lv="${k}">${t}</button>`).join("")}</div></div>
+    <p class="honki-lv-hint" id="honki-lv-hint"></p>
     <label class="honki-rec-row"><span class="honki-rec-label">Apple Watch</span>
       <span class="honki-akcal"><input type="number" inputmode="numeric" min="0" max="3000" step="1" id="honki-akcal" placeholder="なくてもOK"> kcal</span></label>`;
   box.querySelectorAll("[data-lv]").forEach((b) =>
@@ -159,6 +166,8 @@ function honkiBox() {
 }
 function paintHonkiBox() {
   honkiBox().querySelectorAll("[data-lv]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lv === hs.lv)));
+  const hint = $("honki-lv-hint");
+  if (hint) hint.textContent = HONKI_LV_HINT[hs.lv] || "";
 }
 // 記録画面を開いたとき（強さは「ふつう」から）
 {

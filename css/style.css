@@ -2745,3 +2745,4 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 .honki-today-now { font-size: 12px; color: var(--muted); }
 .honki-today-now em { font-style: normal; font-weight: 800; color: var(--rose); }
 .honki-today-box { display: grid; gap: 6px; margin-bottom: 12px; padding: 10px 12px; border-radius: 14px; background: #fff4f8; }
+.honki-lv-hint { margin: -2px 0 0; padding-left: 92px; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
