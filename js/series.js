@@ -205,7 +205,7 @@ const SERIES_LIST = [
       { id: "kr0", name: "そらいろサテンのおめかしリボン", w: 160, h: 155, place: "neck", pw: 56, pa: 0.22, kind: "ribbon" },
       { id: "kr1", name: "いちごミルクのほそリボン", w: 160, h: 155, place: "neck", pw: 56, pa: 0.2, kind: "ribbon" },
       // 12/3 追加
-      { id: "kr4", name: "ミルクティーの肉球ししゅうリボン", w: 200, h: 171, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon", grade: "rare" },
+      { id: "kr4", name: "ミルクティーの肉球ししゅうリボン", w: 200, h: 171, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon", grade: "super" },
       { id: "kr3", name: "隠れ猫のいちごギンガム", w: 200, h: 160, place: "neck", pw: 56, pa: 0.32, pc: 0.5, kind: "ribbon" },
       { id: "kr6", name: "隠れ猫のミントギンガム", w: 200, h: 180, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon" },
       { id: "kr7", name: "隠れ猫のレモンギンガム", w: 200, h: 176, place: "neck", pw: 56, pa: 0.36, pc: 0.32, kind: "ribbon" },

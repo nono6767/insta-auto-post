@@ -10,7 +10,7 @@
 // ・体重・体脂肪率の記録とグラフ、長期の体重目標
 // =========================================================
 
-const HONKI_PASS_HASH = "5d016a8eb2bd5ee14ffaaa2eec3a869b400a7e48d901d85b4cd4dc59d991ea83";
+const HONKI_PASS_HASH = "f3b6d2e85dff3a83d78cbd6eb9f3c5948fe5bcd88a32b24e9cf454e4411b0470";
 const HONKI_MONTH_KCAL = 7200; // 月の目標（脂肪1kg分）
 // 強さごとの METs（運動の強さ）。左から 軽め・ふつう・しっかり
 const HONKI_METS = {
