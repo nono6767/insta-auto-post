@@ -146,7 +146,7 @@ const SONGS = [
     ] },
   // 12/2 追加：ガチャの画面だけで流す曲（設定の曲えらびには出さない）。同じオルゴールとハープで、速く・はずむように
   // I-vi-IV-V のわくわくする進行。メロディーは8分音符で上へ上へとかけ上がって、「なにが出るかな？」の気持ちに
-  { name: "わくわく宝石箱", key: "ホ長調", bpm: 100, tr: 4, gacha: true, desc: "ガチャの画面の曲。はずむリズムで、引きたくなる曲。",
+  { name: "わくわく宝石箱", key: "ホ長調", bpm: 100, tr: 4, gacha: true, noIntro: true, desc: "ガチャの画面の曲。はずむリズムで、引きたくなる曲。",
     progA: [[[0,"Cmaj7"]], [[0,"Am7"]], [[0,"Fmaj7"]], [[0,"G"]], [[0,"Cmaj7"]], [[0,"Am7"]], [[0,"Dm7"],[2,"G7"]], [[0,"Cmaj7"],[2,"G"]]],
     progB: [[[0,"Fmaj7"]], [[0,"G"]], [[0,"Em7"]], [[0,"Am7"]], [[0,"Fmaj7"]], [[0,"G"]], [[0,"E7"]], [[0,"Am7"],[2,"G7"]]],
     melA: [
@@ -173,6 +173,9 @@ const SONGS = [
 let song = 0, TR = 0, boxOct = 12;
 let ctx, master, rev, noise, ks = {}, on = {piano:1, box:1, guitar:1, bass:1, harp:1, kalimba:1, vibe:1, chime:1}, harpKs = {};
 let playing = false, nextBar = 0, barIdx = 0, timer;
+// 12/2：イントロ（ハープのコロコロ）は、止まっているところから流しはじめたときだけ。
+// 曲を切りかえたとき（ガチャの画面との行き来）と、noIntro の曲は、いきなりメロディーから
+let skipIntro = false;
 
 function setup() {
   ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -292,13 +295,14 @@ function scheduleBar(i, T) {
   const h = v => M.human ? v * (.82 + Math.random() * .3) : v;
   const at = p => T + swing(p) * BEAT + jit();
   // イントロ：ハープのコロコロとオルゴールのキラキラだけ
-  if (i < M.intro) {
+  const introN = SONGS[song].noIntro || skipIntro ? 0 : M.intro;
+  if (i < introN) {
     const voice = CH[i === 0 ? "Fmaj7" : "G"][0];
     if (on.harp) [...voice.map(n => n + 12), ...voice.map(n => n + 24), voice[0] + 36].forEach((n, j) => harp(n, T + j * .11, h(.2)));
     if (on.box) [voice[3] + 12, voice[2] + 24, voice[3] + 24].forEach((n, j) => musicBox(n, at(2 + j * .5), h(.07)));
     return;
   }
-  const j = i - M.intro, secs = M.quiet ? 3 : 2, sec = Math.floor(j / 8) % secs;
+  const j = i - introN, secs = M.quiet ? 3 : 2, sec = Math.floor(j / 8) % secs;
   const bar = j % 8, pass = sec === 1 ? 1 : 0, quiet = sec === 2;
   const S = SONGS[song];
   const mel = pass ? S.melB : S.melA, PROG = pass ? S.progB : (M.brightA && S.progBright ? S.progBright : S.progA);
@@ -403,6 +407,7 @@ async function play(i) {
   if (playing) return;
   master.gain.cancelScheduledValues(ctx.currentTime);
   master.gain.setTargetAtTime(vol(), ctx.currentTime, .4);
+  skipIntro = false;
   nextBar = ctx.currentTime + .15; barIdx = 0; tick(); timer = setInterval(tick, 100);
   playing = true;
 }
@@ -412,7 +417,7 @@ function stop() {
   master.gain.setTargetAtTime(0.0001, ctx.currentTime, .25);
   setTimeout(() => { if (!playing) ctx.suspend(); }, 1200);
 }
-function setSong(i) { useSong(i); }
+function setSong(i) { useSong(i); if (playing) skipIntro = true; }
 function setVolume(v) { volume = Math.max(0, Math.min(1, +v || 0)); if (ctx && playing) master.gain.setTargetAtTime(vol(), ctx.currentTime, .1); }
 
 window.BGM = {
