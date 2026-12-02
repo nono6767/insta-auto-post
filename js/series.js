@@ -206,11 +206,11 @@ const SERIES_LIST = [
       { id: "kr1", name: "いちごミルクのほそリボン", w: 160, h: 155, place: "neck", pw: 56, pa: 0.2, kind: "ribbon" },
       // 12/3 追加
       { id: "kr8", name: "ゆめかわ星くずリボン", w: 200, h: 196, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon", grade: "super" },
-      { id: "kr4", name: "ミルクティーの肉球リボン", w: 200, h: 171, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon", grade: "rare" },
-      { id: "kr3", name: "いちごギンガムのねこリボン", w: 200, h: 160, place: "neck", pw: 56, pa: 0.32, pc: 0.5, kind: "ribbon" },
-      { id: "kr6", name: "ミントギンガムのねこリボン", w: 200, h: 180, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon" },
-      { id: "kr7", name: "レモンギンガムのねこリボン", w: 200, h: 176, place: "neck", pw: 56, pa: 0.36, pc: 0.32, kind: "ribbon" },
-      { id: "kr5", name: "そらいろ肉球のほそリボン", w: 177, h: 200, place: "neck", pw: 56, pa: 0.38, pc: 0.3, kind: "ribbon" },
+      { id: "kr4", name: "ミルクティーの肉球ししゅうリボン", w: 200, h: 171, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon", grade: "rare" },
+      { id: "kr3", name: "ねこがかくれたいちごギンガム", w: 200, h: 160, place: "neck", pw: 56, pa: 0.32, pc: 0.5, kind: "ribbon" },
+      { id: "kr6", name: "ねこがかくれたミントギンガム", w: 200, h: 180, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon" },
+      { id: "kr7", name: "ねこがかくれたレモンギンガム", w: 200, h: 176, place: "neck", pw: 56, pa: 0.36, pc: 0.32, kind: "ribbon" },
+      { id: "kr5", name: "そらいろ肉球スタンプのほそリボン", w: 177, h: 200, place: "neck", pw: 56, pa: 0.38, pc: 0.3, kind: "ribbon" },
     ],
   },
   {
