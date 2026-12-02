@@ -425,18 +425,28 @@
   </div>
 
   <!-- 天気の地域 -->
-  <!-- くわしい天気（天気をタップ） -->
-  <div class="modal-backdrop" id="wx-detail" hidden>
-    <div class="modal card wx-detail" role="dialog" aria-modal="true" aria-labelledby="wx-detail-title">
-      <h3 id="wx-detail-title"></h3>
-      <p class="wx-detail-rain" id="wx-detail-rain"></p>
-      <div class="wx-days" id="wx-detail-days"></div>
-      <div class="wx-hours" id="wx-detail-hours"></div>
-      <p class="hint" id="wx-detail-note"></p>
-      <div class="modal-actions">
-        <button class="text-btn" type="button" id="wx-detail-pref">地域を変える</button>
-        <button class="primary-btn" type="button" id="wx-detail-close">閉じる</button>
-      </div>
+  <!-- 天気のページ（ホームの天気をタップ） -->
+  <div class="wx-page" id="wx-detail" role="dialog" aria-modal="true" aria-labelledby="wx-detail-title" hidden>
+    <div class="wx-page-top">
+      <button class="wx-back" type="button" id="wx-detail-close">‹ もどる</button>
+      <h2 id="wx-detail-title"></h2>
+      <button class="wx-pref-btn" type="button" id="wx-detail-pref">地域を変える</button>
+    </div>
+    <div class="wx-page-body">
+      <section class="card wx-sec">
+        <h3>このあとの雨</h3>
+        <p class="wx-detail-rain" id="wx-detail-rain"></p>
+      </section>
+      <section class="card wx-sec">
+        <h3>1時間ごと</h3>
+        <div class="wx-hours" id="wx-detail-hours"></div>
+        <p class="hint">横にスクロールすると、明日の夜まで見られるよ</p>
+      </section>
+      <section class="card wx-sec">
+        <h3>今日と明日</h3>
+        <div class="wx-days" id="wx-detail-days"></div>
+      </section>
+      <p class="hint wx-note" id="wx-detail-note"></p>
     </div>
   </div>
   <div class="modal-backdrop" id="weather-modal" hidden>

@@ -283,6 +283,7 @@ function openWeatherDetail() {
   const age = Math.round((Date.now() - w.ts) / 60000);
   $("wx-detail-note").textContent = `☂ は雨の降る確率。${age < 60 ? `${Math.max(1, age)}分前` : `${Math.round(age / 60)}時間前`}の予報だよ`;
   $("wx-detail").hidden = false;
+  $("wx-detail").scrollTop = 0;
 }
 $("weather").addEventListener("click", () => {
   updateWeather(); // 古ければ、うしろで取り直す
@@ -290,7 +291,6 @@ $("weather").addEventListener("click", () => {
 });
 $("weather").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openWeatherDetail(); } });
 $("wx-detail-close").addEventListener("click", () => ($("wx-detail").hidden = true));
-$("wx-detail").addEventListener("click", (e) => { if (e.target === $("wx-detail")) $("wx-detail").hidden = true; });
 $("wx-detail-pref").addEventListener("click", () => {
   $("wx-detail").hidden = true;
   openWeatherPref();

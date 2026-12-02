@@ -2648,8 +2648,24 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 /* ---------- くわしい天気（天気をタップ） ---------- */
 .weather-chip { cursor: pointer; }
 .weather-chip:active { transform: scale(.96); }
-.wx-detail { text-align: left; max-height: calc(100dvh - 32px); overflow-y: auto; }
-.wx-detail h3 { text-align: center; }
+/* 天気のページ（ガチャと同じように、画面いっぱいに開く） */
+.wx-page { position: fixed; inset: 0; z-index: 18; overflow-y: auto; background: linear-gradient(#eaf4fc, #fdf0f3 45%); padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px calc(env(safe-area-inset-bottom, 0px) + 24px); }
+.wx-page[hidden] { display: none; }
+.wx-page-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-bottom: 10px; }
+.wx-page-top h2 { margin: 0; font-size: 18px; text-align: center; }
+.wx-back { justify-self: start; min-height: 44px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; }
+.wx-pref-btn { justify-self: end; min-height: 36px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; color: var(--muted); font: inherit; font-size: 12px; font-weight: 700; }
+.wx-page-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-width: 520px; margin: 0 auto; }
+.wx-sec { min-width: 0; }
+.wx-sec { padding: 14px; }
+.wx-sec h3 { margin: 0 0 8px; font-size: 15px; }
+.wx-page .wx-detail-rain { margin: 0; font-size: 16px; }
+.wx-page .wx-hours { margin: 0 -6px; }
+.wx-page .wx-hour { width: 46px; font-size: 12.5px; }
+.wx-page .wx-hp { height: 48px; }
+.wx-page .wx-day { font-size: 13.5px; padding: 10px 12px; }
+.wx-page .wx-day-icon { font-size: 32px; }
+.wx-note { text-align: center; }
 .wx-detail-rain { margin: 6px 0 10px; padding: 10px 12px; border-radius: 14px; background: #eef5fc; color: #3c6a96; font-size: 14px; font-weight: 700; line-height: 1.5; }
 .wx-days { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .wx-day { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 8px; padding: 8px 10px; border-radius: 14px; background: var(--rose-soft); font-size: 12.5px; }

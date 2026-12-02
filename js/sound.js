@@ -29,7 +29,7 @@ document.addEventListener("click", (e) => {
 
 // 画面（モーダル・下から出る画面・ガチャ・カメラ）が開く・閉じる：ひらり
 {
-  const watch = [...document.querySelectorAll(".modal-backdrop, #sheet, #gacha-screen, #pcam, #merge-overlay")];
+  const watch = [...document.querySelectorAll(".modal-backdrop, #sheet, #gacha-screen, #pcam, #merge-overlay, #wx-detail")];
   const mo = new MutationObserver((list) => {
     // 進化・ガチャの演出の画面は、それぞれの音があるので「ひらり」は鳴らさない
     if (list.some((m) => m.target.id !== "merge-overlay")) sfx("hirari", { soft: true });
