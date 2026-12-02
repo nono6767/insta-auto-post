@@ -83,11 +83,17 @@ const bgmPrefs = () => ({
 });
 let bgmDuckTimer = null, bgmDucked = false;
 function bgmVolumeNow() { return bgmPrefs().volume * (bgmDucked ? 0.4 : 1); }
+// ガチャの画面を開いているあいだは、ガチャの曲（BGM.gachaSong）。閉じたら、えらんだ曲にもどる
+const gachaShown = () => { const g = $("gacha-screen"); return !!g && !g.hidden; };
+const bgmSongNow = () => (gachaShown() && BGM.gachaSong >= 0 ? BGM.gachaSong : bgmPrefs().song);
 function startBgm() {
   if (!window.BGM || !bgmPrefs().on || document.hidden) return;
   BGM.setVolume(bgmVolumeNow());
-  if (!BGM.isPlaying()) BGM.play(bgmPrefs().song).catch(() => {});
+  if (!BGM.isPlaying()) BGM.play(bgmSongNow()).catch(() => {});
 }
+new MutationObserver(() => {
+  if (window.BGM && BGM.isPlaying() && BGM.currentSong() !== bgmSongNow()) BGM.setSong(bgmSongNow()); // 次の小節から切りかわる
+}).observe($("gacha-screen"), { attributes: true, attributeFilter: ["hidden"] });
 // 最初のタップで流す（オンのとき）。止まっていたら、タップでまた流す
 ["pointerup", "touchend", "click"].forEach((ev) => document.addEventListener(ev, () => { if (bgmPrefs().on && window.BGM && !BGM.isPlaying()) startBgm(); }, true));
 document.addEventListener("visibilitychange", () => {
@@ -134,7 +140,7 @@ $("bgm-toggle").addEventListener("click", () => {
 });
 $("bgm-song").addEventListener("change", (e) => {
   saveBgmPrefs({ song: Number(e.target.value) });
-  if (BGM.isPlaying()) BGM.setSong(bgmPrefs().song); // 次の小節から切りかわる
+  if (BGM.isPlaying()) BGM.setSong(bgmSongNow()); // 次の小節から切りかわる
   else startBgm();
 });
 $("bgm-volume").addEventListener("input", (e) => {
