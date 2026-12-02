@@ -401,3 +401,49 @@ $("honki-goal-form").addEventListener("submit", (e) => {
   };
 }
 renderHonkiCard();
+
+// ---------- 月で見る（本気モードのときだけ）：その日の運動の強さ・カロリー、体重、月のまとめ ----------
+const lvName = (lv) => (HONKI_LEVELS.find(([k]) => k === (lv || "normal")) || HONKI_LEVELS[1])[1];
+{
+  const baseDay = drawMonthDay;
+  drawMonthDay = function () {
+    baseDay();
+    if (!honkiOn() || !monthPick || monthPick > dateKey()) return;
+    const box = $("month-day"), key = monthPick;
+    if (box.hidden) return;
+    // 運動の1つずつに、強さとカロリー
+    const logs = [...dayLogs(key)].sort((a, b) => a.ts - b.ts);
+    box.querySelector(".md-logs")?.classList.add("honki");
+    box.querySelectorAll(".md-logs li").forEach((li, i) => {
+      const log = logs[i];
+      if (!log) return;
+      const tag = document.createElement("span");
+      tag.className = "md-honki";
+      tag.textContent = `${lvName(log.lv)}・${Math.round(honkiKcalOf(log))}kcal${log.akcal > 0 ? "⌚" : ""}`;
+      li.querySelector(".md-min").after(tag);
+    });
+    // その日の本気の合計と、体重
+    const kc = logs.reduce((t, l) => t + honkiKcalOf(l), 0);
+    const w = honki().body.find((r) => r.date === key);
+    if (!kc && !w) return;
+    const div = document.createElement("div");
+    div.className = "md-honki-day";
+    div.innerHTML = `<span class="honki-card-tag">本気</span>${kc ? `<span>運動 <b>${Math.round(kc)}</b>kcal（脂肪 ${(kc / KCAL_PER_FAT_G).toFixed(1)}g）</span>` : ""}${w ? `<span>体重 <b>${w.kg}</b>kg${w.fat ? `・体脂肪 ${w.fat}%` : ""}</span>` : ""}`;
+    box.querySelector("h3").after(div);
+  };
+  const baseSum = drawMonthSummary;
+  drawMonthSummary = function () {
+    baseSum();
+    if (!honkiOn() || !(monthTab === "all" || monthTab === "exercise" || monthTab === "body")) return;
+    const m = honkiMonth(monthOf);
+    const ws = honki().body.filter((r) => r.date.startsWith(monthOf) && r.kg > 0).sort((a, b) => (a.date < b.date ? -1 : 1));
+    const diff = ws.length >= 2 ? ws.at(-1).kg - ws[0].kg : null;
+    const pct = Math.min(100, (m.kcal / HONKI_MONTH_KCAL) * 100);
+    const el = document.createElement("div");
+    el.className = "ms-honki";
+    el.innerHTML = `<div class="ms-honki-head"><span class="honki-card-tag">本気モード</span><span>${Math.round(m.kcal).toLocaleString()} / ${HONKI_MONTH_KCAL.toLocaleString()}kcal</span></div>
+      <span class="honki-bar"><i style="width:${pct.toFixed(1)}%"></i></span>
+      <div class="ms-honki-row"><span>燃えた脂肪 <b>${Math.round(m.fat)}</b>g</span>${ws.length ? `<span>体重 <b>${ws.at(-1).kg}</b>kg${diff != null ? `（${diff <= 0 ? "" : "+"}${diff.toFixed(1)}kg）` : ""}</span>` : ""}</div>`;
+    $("month-summary").append(el);
+  };
+}
