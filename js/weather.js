@@ -164,14 +164,14 @@ async function updateWeather(force = false) {
   const pref = weatherPref();
   const cache = readWeatherCache();
   // 前の版で保存した天気（傘・明日のデータがない）は、1回だけ取り直す
-  const fresh = cache && cache.pref === pref && cache.v === 2 && Date.now() - cache.ts < WEATHER_HOURS * 3600 * 1000;
+  const fresh = cache && cache.pref === pref && cache.v === 3 && Date.now() - cache.ts < WEATHER_HOURS * 3600 * 1000;
   // 前に取った天気があれば、まずそれを出す（古くても、取り直すまでのあいだ）
   drawWeather(cache && cache.pref === pref ? cache : null);
   if ((fresh && !force) || weatherLoading || !navigator.onLine) return;
   weatherLoading = true;
   try {
     const [, lat, lon] = PREFS.find((p) => p[0] === pref);
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day&hourly=precipitation_probability&daily=weather_code,temperature_2m_max,precipitation_probability_max&past_days=1&forecast_days=2&timezone=Asia%2FTokyo`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day&hourly=precipitation_probability,temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,precipitation_probability_max&past_days=1&forecast_days=2&timezone=Asia%2FTokyo`;
     const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) throw new Error("weather " + res.status);
     const j = await res.json();
@@ -180,8 +180,8 @@ async function updateWeather(force = false) {
     // 今の天気・今日と明日の1時間ごとの降水確率・明日の天気（1回の通信でまとめて取る）
     const d = j.daily || {};
     const w = {
-      v: 2, pref, ts: Date.now(), temp: cur.temperature_2m, code: cur.weather_code, isDay: cur.is_day !== 0,
-      hourly: { time: j.hourly?.time || [], prob: j.hourly?.precipitation_probability || [] },
+      v: 3, pref, ts: Date.now(), temp: cur.temperature_2m, code: cur.weather_code, isDay: cur.is_day !== 0,
+      hourly: { time: j.hourly?.time || [], prob: j.hourly?.precipitation_probability || [], temp: j.hourly?.temperature_2m || [], code: j.hourly?.weather_code || [], isDay: j.hourly?.is_day || [] },
       daily: { time: d.time || [], code: d.weather_code || [], tmax: d.temperature_2m_max || [], pmax: d.precipitation_probability_max || [] },
     };
     try {
@@ -222,7 +222,76 @@ $("settings-btn").addEventListener("click", () => {
 // アプリを開いたとき・戻ってきたときに（数時間に1回だけ取りに行く）
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) updateWeather();
-setInterval(() => drawWeather(readWeatherCache()?.pref === weatherPref() ? readWeatherCache() : null), 10 * 60 * 1000); // 21時になったら明日の表示に（通信はしない）
 });
 updateWeather();
 setInterval(() => drawWeather(readWeatherCache()?.pref === weatherPref() ? readWeatherCache() : null), 10 * 60 * 1000); // 21時になったら明日の表示に（通信はしない）
+
+// ---------- 天気をタップ：くわしい天気（1時間ごと・何時から雨か） ----------
+const isRainCode = (c) => (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95;
+const isSnowCode = (c) => (c >= 71 && c <= 77) || c === 85 || c === 86;
+// これからの雨：「15時ごろから雨が降りそう（70%）」「19時ごろまで」など
+function rainSummary(hours) {
+  const wet = (h) => h.prob >= UMBRELLA.big || isRainCode(h.code);
+  const s = hours.findIndex(wet);
+  if (s < 0) {
+    const maxP = Math.max(0, ...hours.map((h) => h.prob));
+    return maxP >= UMBRELLA.small ? `雨はたぶん大丈夫。でも、ところにより降るかも（最大${maxP}%）` : "このあと雨の心配はなさそう";
+  }
+  let e = s;
+  while (e + 1 < hours.length && (wet(hours[e + 1]) || hours[e + 1].prob >= UMBRELLA.small)) e++;
+  const peak = Math.max(...hours.slice(s, e + 1).map((h) => h.prob));
+  const snow = hours.slice(s, e + 1).some((h) => isSnowCode(h.code));
+  const what = snow ? "雪" : "雨";
+  const startLabel = s === 0 ? "今" : `${hours[s].dayLabel}${hours[s].hour}時ごろ`;
+  const endLabel = e + 1 < hours.length ? `、${hours[e + 1].dayLabel === hours[s].dayLabel ? "" : hours[e + 1].dayLabel}${hours[e + 1].hour}時ごろにはやみそう` : "";
+  return `${startLabel}から${what}が降りそう（最大${peak}%）${endLabel}`;
+}
+function openWeatherDetail() {
+  const w = readWeatherCache();
+  if (!w || w.pref !== weatherPref() || !w.hourly || !w.hourly.time) return;
+  const now = new Date(), from = hourKey(now), today = dateKey(), tmr = addDaysKey(today, 1);
+  // 今から、明日の夜まで（いちばん長くて明日の23時まで）
+  const hours = [];
+  w.hourly.time.forEach((t, i) => {
+    if (t < from || hours.length >= 30) return;
+    const day = t.slice(0, 10);
+    if (day !== today && day !== tmr) return;
+    hours.push({ t, day, hour: Number(t.slice(11, 13)), dayLabel: day === today ? "" : "明日", prob: w.hourly.prob[i] ?? 0, temp: w.hourly.temp?.[i], code: w.hourly.code?.[i], isDay: (w.hourly.isDay?.[i] ?? 1) !== 0 });
+  });
+  $("wx-detail-title").textContent = `${w.pref}の天気`;
+  $("wx-detail-rain").textContent = hours.length ? rainSummary(hours) : "";
+  // 今日・明日の最高気温と、服
+  const di = (k) => w.daily.time.indexOf(k);
+  const dayBox = (k, label) => {
+    const i = di(k);
+    if (i < 0) return "";
+    const t = Math.round(w.daily.tmax[i]), c = clothesFor(t);
+    return `<div class="wx-day"><b>${label}</b><span class="wx-day-icon">${weatherIcon(w.daily.code[i], true)}</span><span>最高 ${t}°</span><span class="wx-day-rain">☂ ${w.daily.pmax[i] ?? 0}%</span><span class="wx-day-clothes">${clothesSvg(c.icon)}${c.label}</span></div>`;
+  };
+  $("wx-detail-days").innerHTML = dayBox(today, "今日") + dayBox(tmr, "明日");
+  // 1時間ごと（横にスクロール）
+  $("wx-detail-hours").innerHTML = hours.map((h, k) => {
+    const newDay = k > 0 && h.hour === 0;
+    return `${newDay ? `<div class="wx-sep">明日</div>` : ""}<div class="wx-hour${h.prob >= UMBRELLA.big ? " wet" : h.prob >= UMBRELLA.small ? " maybe" : ""}">
+      <span class="wx-h">${k === 0 ? "今" : `${h.hour}時`}</span>
+      <span class="wx-hi">${h.code != null ? weatherIcon(h.code, h.isDay) : ""}</span>
+      <span class="wx-ht">${h.temp != null ? Math.round(h.temp) + "°" : ""}</span>
+      <span class="wx-hp"><i style="height:${Math.max(4, h.prob)}%"></i></span>
+      <span class="wx-hpn">${h.prob}%</span></div>`;
+  }).join("");
+  $("wx-detail-hours").scrollLeft = 0;
+  const age = Math.round((Date.now() - w.ts) / 60000);
+  $("wx-detail-note").textContent = `☂ は雨の降る確率。${age < 60 ? `${Math.max(1, age)}分前` : `${Math.round(age / 60)}時間前`}の予報だよ`;
+  $("wx-detail").hidden = false;
+}
+$("weather").addEventListener("click", () => {
+  updateWeather(); // 古ければ、うしろで取り直す
+  openWeatherDetail();
+});
+$("weather").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openWeatherDetail(); } });
+$("wx-detail-close").addEventListener("click", () => ($("wx-detail").hidden = true));
+$("wx-detail").addEventListener("click", (e) => { if (e.target === $("wx-detail")) $("wx-detail").hidden = true; });
+$("wx-detail-pref").addEventListener("click", () => {
+  $("wx-detail").hidden = true;
+  openWeatherPref();
+});

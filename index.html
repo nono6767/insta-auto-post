@@ -40,7 +40,7 @@
     <!-- ホーム -->
     <section id="page-home" class="page">
       <div class="hero">
-        <div class="weather-chip" id="weather" role="img" hidden></div>
+        <div class="weather-chip" id="weather" role="button" tabindex="0" hidden></div>
         <!-- 左：キャラと、その下にピラティスクイズ（ホームを1画面におさめるため） -->
         <div class="hero-left">
           <div class="n-wrap" id="n-figure"></div>
@@ -425,6 +425,20 @@
   </div>
 
   <!-- 天気の地域 -->
+  <!-- くわしい天気（天気をタップ） -->
+  <div class="modal-backdrop" id="wx-detail" hidden>
+    <div class="modal card wx-detail" role="dialog" aria-modal="true" aria-labelledby="wx-detail-title">
+      <h3 id="wx-detail-title"></h3>
+      <p class="wx-detail-rain" id="wx-detail-rain"></p>
+      <div class="wx-days" id="wx-detail-days"></div>
+      <div class="wx-hours" id="wx-detail-hours"></div>
+      <p class="hint" id="wx-detail-note"></p>
+      <div class="modal-actions">
+        <button class="text-btn" type="button" id="wx-detail-pref">地域を変える</button>
+        <button class="primary-btn" type="button" id="wx-detail-close">閉じる</button>
+      </div>
+    </div>
+  </div>
   <div class="modal-backdrop" id="weather-modal" hidden>
     <div class="modal card" role="dialog" aria-modal="true" aria-labelledby="weather-title">
       <h3 id="weather-title">天気の地域</h3>
