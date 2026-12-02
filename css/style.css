@@ -2756,3 +2756,8 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 #month-day .md-logs.honki li { display: grid !important; grid-template-columns: 12px auto auto 1fr auto; gap: 6px; }
 #month-day .md-logs.honki .md-name { max-width: none; overflow: visible; }
 #month-day .md-logs.honki .fix-btn { writing-mode: horizontal-tb; }
+.honki-fix-list { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.honki-fix-list > div { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 12px; background: #fff7fa; font-size: 12.5px; }
+.honki-fix-list .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.honki-fix-list b { margin-left: auto; color: var(--rose); }
+.honki-fix-list small { color: var(--muted); font-size: 11px; white-space: nowrap; }

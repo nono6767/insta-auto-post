@@ -81,18 +81,42 @@ function honki() {
 }
 const honkiOn = () => !!(data.honki && data.honki.on);
 
-// 体重：本気モードで記録したいちばん新しい体重（なければ最初に入れた体重）
-function honkiWeight() {
-  const b = honki().body.filter((r) => r.kg > 0).sort((a, c) => (a.date < c.date ? 1 : -1))[0];
-  return b ? b.kg : data.weight || 50;
+// 体重：記録した体重のうち、いちばん新しいもの（なければ最初に入れた体重）
+// date を渡すと、その日までに記録した体重のうち、いちばん新しいもの（それより前の記録がなければ、いちばん古い記録）
+function honkiWeight(date) {
+  const list = honki().body.filter((r) => r.kg > 0).sort((a, c) => (a.date < c.date ? -1 : 1));
+  if (!list.length) return data.weight || 50;
+  if (!date) return list.at(-1).kg;
+  const before = list.filter((r) => r.date <= date);
+  return (before.at(-1) || list[0]).kg;
+}
+// ふつうの自動計算（METs）：(METs − 1) × その日の体重 × 時間
+function honkiRawKcal(log) {
+  const mets = HONKI_METS[log.type];
+  const sport = sportById(log.type);
+  const met = mets ? mets[levelIdx(log.lv)] : sport ? sport.met : 3;
+  return Math.max(0, met - 1) * honkiWeight(log.date) * (log.min / 60);
+}
+// Apple Watch の補正：Apple Watch を入れた記録の「Apple Watch ÷ 自動計算」を、種目ごとに直近5回まで
+// （記録から毎回計算しなおすので、記録を直したり消したりしても、ずれない）
+const HONKI_RATIO_N = 5;
+const HONKI_RATIO_MIN = 0.4, HONKI_RATIO_MAX = 3.5; // 打ちまちがいで、とんでもない数字にならないように
+function honkiRatios(type) {
+  return data.logs
+    .filter((l) => l.type === type && l.akcal > 0 && l.min > 0)
+    .sort((a, b) => b.ts - a.ts)
+    .slice(0, HONKI_RATIO_N)
+    .map((l) => { const raw = honkiRawKcal(l); return raw > 0 ? Math.min(HONKI_RATIO_MAX, Math.max(HONKI_RATIO_MIN, l.akcal / raw)) : null; })
+    .filter((r) => r != null);
+}
+function honkiRatio(type) {
+  const rs = honkiRatios(type);
+  return rs.length ? rs.reduce((t, r) => t + r, 0) / rs.length : 1; // まだデータがない種目は、今までどおり（×1）
 }
 // 運動でふえたカロリー（アクティブカロリー）
 function honkiKcalOf(log) {
   if (log.akcal > 0) return log.akcal;
-  const mets = HONKI_METS[log.type];
-  const sport = sportById(log.type);
-  const met = mets ? mets[levelIdx(log.lv)] : sport ? sport.met : 3;
-  return Math.max(0, met - 1) * honkiWeight() * (log.min / 60);
+  return honkiRawKcal(log) * honkiRatio(log.type);
 }
 // 本気モードのときは、アプリのカロリー表示も同じ計算にそろえる（ほかの人は今まで通り）
 {
@@ -306,8 +330,12 @@ function renderHonkiPage() {
     </div>
     <p class="honki-line">今月 ${Math.round(m.kcal).toLocaleString()} / ${HONKI_MONTH_KCAL.toLocaleString()}kcal（脂肪1kg分）・のこり${daysLeft}日${m.left > 0 ? `・1日あたり約${Math.round(m.left / daysLeft)}kcal` : ""}</p>`;
   // 2. 目安：あと何分
-  const per = (type, lv = 1) => Math.max(0.1, HONKI_METS[type][lv] - 1) * kg / 60;
+  const per = (type, lv = 1) => Math.max(0.1, HONKI_METS[type][lv] - 1) * kg / 60 * honkiRatio(type); // Apple Watch の補正もかける
   const ex = [["walking", "ウォーキング"], ["running", "ランニング"], ["pilates", "ピラティス"], ["dance", "ダンス"]];
+  const fix = SPORTS.map((sp) => [sp, honkiRatios(sp.id)]).filter(([, rs]) => rs.length);
+  $("honki-fix").innerHTML = fix.length
+    ? `<div class="honki-fix-list">${fix.map(([sp, rs]) => `<div><span class="dot" style="--c:${sp.color}"></span>${sp.name}<b>×${(rs.reduce((t, r) => t + r, 0) / rs.length).toFixed(2)}</b><small>${rs.length}回分</small></div>`).join("")}</div>`
+    : `<p class="honki-line">Apple Watch のカロリーを入れた種目から、自動計算を合わせていくよ</p>`;
   $("honki-guide").innerHTML = m.left > 0
     ? `<p class="honki-hint">今月のこりを、それだけでやるなら（ふつうの強さ）</p><div class="honki-guide-grid">${ex.map(([t, n]) => {
         const all = Math.round(m.left / per(t));
@@ -447,3 +475,13 @@ const lvName = (lv) => (HONKI_LEVELS.find(([k]) => k === (lv || "normal")) || HO
     $("month-summary").append(el);
   };
 }
+
+// 設定で体重を変えたとき（本気モード）：今日の体重として記録する（自動計算は、いつも記録した最新の体重で）
+$("weight-form").addEventListener("submit", () => {
+  if (!honkiOn() || !(data.weight > 0)) return;
+  const h = honki(), d = dateKey();
+  const old = h.body.find((r) => r.date === d);
+  if (old) old.kg = data.weight; else h.body.push({ date: d, kg: data.weight });
+  saveData();
+  renderHonkiCard();
+});
