@@ -647,6 +647,7 @@ function playJewelBox(results, { multi, traded }) {
   gachaTimers.forEach(clearTimeout);
   gachaTimers = [];
   stage.replaceChildren();
+  stage.classList.remove("sr-charge", "sr-burst");
   stage.onclick = null;
   out.replaceChildren();
   out.hidden = true;
@@ -677,17 +678,36 @@ function playJewelBox(results, { multi, traded }) {
     stage.onclick = null;
     $("gacha-skip").hidden = true;
     stage.replaceChildren();
+    stage.classList.remove("sr-charge", "sr-burst");
     showGachaResults(results, multi, traded);
   };
   $("gacha-skip").onclick = finish;
   if (reduceMotionGacha()) return finish();
 
   // 箱が少しゆれる → リボンがほどける → ふたがゆっくり開く → 光があふれて、チャームがふわっと浮かぶ
+  // 1回ガチャは、レア度で演出を変える（ノーマル＝かわいく控えめ／レア＝むらさきの光／SR＝ためてから金色に大爆発）
+  const rar = results[0].rarity;
+  const SR = !multi && rar === "super";
+  const OPEN_AT = SR ? 2300 : 1200; // SRは、ためてから開く
   const openBox = (box, single) => {
     box.classList.add("wobble");
-    later(single ? 700 : 300, () => box.classList.add("untie"));
-    later(single ? 1200 : 560, () => box.classList.add("open"));
-    if (single) later(1700, () => { for (let k = 0; k < 8; k++) gachaSpark(stage, box); });
+    if (single && SR) {
+      later(700, () => { box.classList.add("charge"); stage.classList.add("sr-charge"); }); // 金色の光がもれて、ガタガタふるえる
+      later(1900, () => box.classList.add("untie"));
+    } else later(single ? 700 : 300, () => box.classList.add("untie"));
+    later(single ? OPEN_AT : 560, () => {
+      box.classList.add("open");
+      if (single && SR) {
+        box.classList.remove("charge");
+        stage.classList.remove("sr-charge");
+        stage.classList.add("sr-burst"); // 画面が金色にパッと光る
+      }
+    });
+    if (single) {
+      const n = rar === "super" ? 22 : rar === "rare" ? 10 : 4;
+      later(OPEN_AT + 500, () => { for (let k = 0; k < n; k++) gachaSpark(stage, box, rar === "super"); });
+      if (SR) later(OPEN_AT + 1300, () => { for (let k = 0; k < 14; k++) gachaSpark(stage, box, true); });
+    }
   };
   stage.onclick = () => {
     if (opened) return finish(); // 開けている途中のタップは、スキップ
@@ -700,8 +720,9 @@ function playJewelBox(results, { multi, traded }) {
       later(boxes.length * 130 + 1700, finish);
     } else {
       openBox(boxes[0], true);
-      later(1200, () => sfx(results[0].rarity === "super" ? "gachaRare" : "gachaOpen")); // フタが開く
-      later(4400, finish);
+      if (SR) later(700, () => sfx("gachaCharge")); // ためる
+      later(OPEN_AT, () => sfx(SR ? "gachaRare" : rar === "rare" ? "gachaOpen" : "gachaOpenN")); // フタが開く
+      later(SR ? 5600 : rar === "rare" ? 4400 : 3500, finish);
     }
   };
 }
@@ -799,12 +820,14 @@ function jewelBoxHtml(inner = "") {
 }
 
 // 小さな星のキラキラ（宝石箱のまわり）
-function gachaSpark(stage, box) {
+function gachaSpark(stage, box, gold = false) {
   const r = box.getBoundingClientRect(), s0 = stage.getBoundingClientRect();
   const s = document.createElement("span");
-  s.className = "g-spark";
-  s.style.left = r.left - s0.left + r.width * (0.1 + Math.random() * 0.8) + "px";
-  s.style.top = r.top - s0.top - r.height * (0.6 + Math.random() * 0.6) + "px";
+  s.className = "g-spark" + (gold ? " gold" : "");
+  // 金色（SR）は、箱のまわりいっぱいに広がる
+  s.style.left = r.left - s0.left + r.width * (gold ? -0.25 + Math.random() * 1.5 : 0.1 + Math.random() * 0.8) + "px";
+  s.style.top = r.top - s0.top - r.height * (gold ? -0.4 + Math.random() * 1.5 : 0.6 + Math.random() * 0.6) + "px";
+  if (gold) s.style.setProperty("--sz", `${14 + Math.random() * 16}px`);
   stage.append(s);
   setTimeout(() => s.remove(), 1200);
 }
@@ -818,8 +841,9 @@ function showGachaResults(results, multi, traded) {
   const shards = results.filter((r) => !r.isNew).length * GACHA.shardPerDup;
   const noun = results.every((r) => isRibbon(r.charm)) ? "リボン" : "チャーム";
   // 景品が並ぶ瞬間の「じゃじゃーん」（SRがあれば、もっと豪華に）
-  sfx(results.some((r) => r.rarity === "super") ? "fanfareBig" : "fanfare");
-  head.textContent = traded ? (results[0] && results[0].rarity === "super" ? "大当たりと交換したよ！" : "交換したよ！") : newCount ? `新しい${noun} ${newCount}個！` : "ぜんぶ持ってたよ";
+  // 1回ガチャは、レア度で音を変える（ノーマル＝ポロン♪・レア＝パーン♪・SR＝パパーン♪）
+  sfx(results.some((r) => r.rarity === "super") ? "fanfareBig" : multi || results.some((r) => r.rarity === "rare") ? "fanfare" : "getN");
+  head.textContent = traded ? (results[0] && results[0].rarity === "super" ? "大当たりと交換したよ！" : "交換したよ！") : !multi && results[0].rarity === "super" ? "大当たり！" : newCount ? `新しい${noun} ${newCount}個！` : "ぜんぶ持ってたよ";
   out.append(head);
   const grid = document.createElement("div");
   grid.className = "g-result-grid" + (multi ? " multi" : "");
