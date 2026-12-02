@@ -371,7 +371,7 @@ function renderHonkiPage() {
 // 体重（線）と体脂肪率（点線）のグラフ（最近の20件）
 function honkiGraph(list) {
   const rows = list.filter((r) => r.kg > 0).slice(-20);
-  if (rows.length < 2) return `<p class="honki-line">2回以上記録すると、グラフが出るよ</p>`;
+  if (rows.length < 2) { const lm = [...list].reverse().find((r) => r.muscle); return `<p class="honki-line">2回以上記録すると、グラフが出るよ</p>${lm ? `<p class="honki-line">骨格筋量 <b>${lm.muscle}</b>kg（InBody）</p>` : ""}`; }
   const W = 320, H = 150, L = 34, R = 34, T = 12, B = 24;
   const kgs = rows.map((r) => r.kg), fats = rows.filter((r) => r.fat > 0).map((r) => r.fat);
   const kmin = Math.floor(Math.min(...kgs) - 0.5), kmax = Math.ceil(Math.max(...kgs) + 0.5);
@@ -389,26 +389,85 @@ function honkiGraph(list) {
   const fp = rows.map((r, i) => (r.fat > 0 ? `${x(i).toFixed(1)},${yf(r.fat).toFixed(1)}` : null)).filter(Boolean);
   if (fp.length > 1) s += `<polyline points="${fp.join(" ")}" fill="none" stroke="#a991e3" stroke-width="2" stroke-dasharray="4 3"/>`;
   s += `<polyline points="${rows.map((r, i) => `${x(i).toFixed(1)},${yk(r.kg).toFixed(1)}`).join(" ")}" fill="none" stroke="#e8668f" stroke-width="2.4" stroke-linejoin="round"/>`;
-  rows.forEach((r, i) => { s += `<circle cx="${x(i).toFixed(1)}" cy="${yk(r.kg).toFixed(1)}" r="3" fill="#fff" stroke="#e8668f" stroke-width="2"/>`; });
+  rows.forEach((r, i) => {
+    const cx = x(i), cy = yk(r.kg);
+    // InBody で測った日：小さなひし形の印（ふだんは白い丸）
+    if (r.inbody) s += `<path d="M${cx.toFixed(1)} ${(cy - 5).toFixed(1)} l4.5 5 -4.5 5 -4.5 -5Z" fill="#8a6fcf" stroke="#fff" stroke-width="1.2"/>`;
+    else s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3" fill="#fff" stroke="#e8668f" stroke-width="2"/>`;
+  });
   [0, rows.length - 1].forEach((i) => { const d = rows[i].date; s += `<text x="${x(i)}" y="${H - 6}" text-anchor="${i ? "end" : "start"}" font-size="9" fill="#9a7584">${Number(d.slice(5, 7))}/${Number(d.slice(8))}</text>`; });
-  return s + `</svg><div class="honki-legend"><span class="k">— 体重</span>${fats.length ? `<span class="f">┄ 体脂肪率</span>` : ""}</div>`;
+  const ib = rows.filter((r) => r.inbody);
+  const lastMus = [...list].reverse().find((r) => r.muscle);
+  return s + `</svg><div class="honki-legend"><span class="k">— 体重</span>${fats.length ? `<span class="f">┄ 体脂肪率</span>` : ""}${ib.length ? `<span class="ib">◆ InBody</span>` : ""}</div>${lastMus ? `<p class="honki-line">骨格筋量 <b>${lastMus.muscle}</b>kg（${Number(lastMus.date.slice(5, 7))}/${Number(lastMus.date.slice(8))} InBody）</p>` : ""}`;
 }
 
 $("honki-body-form").addEventListener("submit", (e) => {
   e.preventDefault();
-  const kg = Number($("honki-kg").value), fat = Number($("honki-fatp").value);
+  const kg = Number($("honki-kg").value), fat = Number($("honki-fatp").value), mus = Number($("honki-muscle").value);
   if (!(kg >= 25 && kg <= 200)) return showToast("体重を入れてね");
   const h = honki(), d = dateKey();
+  const inbody = honkiInbodyOn;
+  const coinsBefore = data.gacha ? data.gacha.coins : 0;
+  const prev = h.body.find((r) => r.date === d);
   h.body = h.body.filter((r) => r.date !== d);
-  h.body.push({ date: d, kg: Math.round(kg * 10) / 10, ...(fat > 0 && fat < 70 ? { fat: Math.round(fat * 10) / 10 } : {}) });
+  const rec = { date: d, kg: Math.round(kg * 10) / 10 };
+  if (fat > 0 && fat < 70) rec.fat = Math.round(fat * 10) / 10;
+  // InBody：ふだんの記録で上書きしても、その日に InBody で測ったことは消さない
+  if (inbody || (prev && prev.inbody)) rec.inbody = true;
+  if (inbody && mus > 5 && mus < 80) rec.muscle = Math.round(mus * 10) / 10;
+  else if (prev && prev.muscle) rec.muscle = prev.muscle;
+  h.body.push(rec);
   data.weight = Math.round(kg * 10) / 10; // カロリー計算にも使う
   if (!h.goal) h.goal = { startKg: data.weight, lossKg: 0 };
   saveData();
   renderHonkiPage();
   renderHonkiCard();
   renderAll();
-  showToast("記録したよ");
+  if (inbody) praiseInbody(coinsBefore); else showToast("記録したよ");
+  setInbodyMode(false);
 });
+
+// ---------- InBody で測った ----------
+const INBODY_COIN = 3, INBODY_COIN_MONTH = 2; // 1回3コイン、月2回まで
+let honkiInbodyOn = false;
+function setInbodyMode(on) {
+  honkiInbodyOn = on;
+  $("honki-inbody-btn").setAttribute("aria-pressed", String(on));
+  $("honki-muscle-row").hidden = !on;
+  $("honki-body-save").textContent = on ? "InBody の結果を記録" : "今日の分を記録";
+}
+$("honki-inbody-btn").addEventListener("click", () => setInbodyMode(!honkiInbodyOn));
+// コイン：InBody の記録の日ごとに3コイン。月に2回まで（消して入れなおしても、ふえない）
+{
+  const baseRewards = rewardList;
+  rewardList = function () {
+    const out = baseRewards();
+    const g = data.gacha || { given: {} };
+    const days = [...new Set(honki().body.filter((r) => r.inbody).map((r) => r.date))].sort();
+    const byMonth = {};
+    for (const d of days) (byMonth[d.slice(0, 7)] ||= []).push(d);
+    for (const [m, list] of Object.entries(byMonth)) {
+      const given = Object.keys(g.given || {}).filter((k) => k.startsWith("ib:" + m));
+      let room = Math.max(0, INBODY_COIN_MONTH - given.length);
+      for (const d of list) {
+        const key = "ib:" + d;
+        if (g.given && g.given[key]) { out.push({ key, amount: INBODY_COIN, label: "InBodyで測った", day: d }); continue; }
+        if (room > 0) { out.push({ key, amount: INBODY_COIN, label: "InBodyで測った", day: d }); room--; }
+      }
+    }
+    return out;
+  };
+}
+function praiseInbody(before) {
+  if (typeof checkCoinRewards === "function") checkCoinRewards();
+  const got = (data.gacha ? data.gacha.coins : 0) - before;
+  $("inbody-n").innerHTML = nCharacterHtml("jump");
+  const todayGiven = got <= 0 && data.gacha && data.gacha.given && data.gacha.given["ib:" + dateKey()];
+  $("inbody-text").textContent = got > 0 ? `コイン+${got}！` : todayGiven ? "今日の InBody のコインは、もうもらったよ。記録はばっちり！" : `今月の InBody のコインは、もう${INBODY_COIN_MONTH}回もらったよ。記録はばっちり！`;
+  $("inbody-modal").hidden = false;
+  if (got > 0) sfx("kiran");
+}
+$("inbody-ok").addEventListener("click", () => ($("inbody-modal").hidden = true));
 $("honki-goal-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const startKg = Number($("honki-goal-start").value), lossKg = Number($("honki-goal-loss").value);

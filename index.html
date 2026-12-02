@@ -437,6 +437,15 @@
       </div>
     </form>
   </div>
+  <!-- InBody をほめる -->
+  <div class="modal-backdrop" id="inbody-modal" hidden>
+    <div class="modal card">
+      <div class="modal-n" id="inbody-n"></div>
+      <h3>測りに行ってえらい！</h3>
+      <p id="inbody-text"></p>
+      <div class="modal-actions"><button class="primary-btn" type="button" id="inbody-ok">やったね！</button></div>
+    </div>
+  </div>
   <!-- 本気モードのページ -->
   <div class="wx-page honki-page" id="honki-page" role="dialog" aria-modal="true" aria-labelledby="honki-page-title" hidden>
     <div class="wx-page-top">
@@ -452,7 +461,11 @@
         <form class="honki-body-form" id="honki-body-form">
           <label><span>体重</span><input type="number" inputmode="decimal" step="0.1" min="25" max="200" id="honki-kg" placeholder="52.0"><small>kg</small></label>
           <label><span>体脂肪率</span><input type="number" inputmode="decimal" step="0.1" min="3" max="70" id="honki-fatp" placeholder="なくてもOK"><small>%</small></label>
-          <button class="primary-btn small" type="submit">今日の分を記録</button>
+          <label id="honki-muscle-row" hidden><span>骨格筋量</span><input type="number" inputmode="decimal" step="0.1" min="5" max="80" id="honki-muscle" placeholder="なくてもOK"><small>kg</small></label>
+          <div class="honki-body-btns">
+            <button class="honki-inbody-btn" type="button" id="honki-inbody-btn" aria-pressed="false">InBody で測った</button>
+            <button class="primary-btn small" type="submit" id="honki-body-save">今日の分を記録</button>
+          </div>
         </form>
         <div id="honki-graph"></div>
       </section>

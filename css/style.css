@@ -2731,7 +2731,7 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 .honki-body-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 8px; }
 .honki-body-form label { display: flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--muted); }
 .honki-body-form input { width: 78px; min-height: 38px; border: 1.5px solid var(--line); border-radius: 10px; padding: 0 8px; font: inherit; font-size: 16px; }
-.honki-body-form button { margin-left: auto; }
+.honki-body-form > button { margin-left: auto; }
 .honki-svg { display: block; width: 100%; height: auto; }
 .honki-legend { display: flex; gap: 14px; justify-content: center; font-size: 11.5px; }
 .honki-legend .k { color: #e8668f; } .honki-legend .f { color: #8a6fcf; }
@@ -2761,3 +2761,9 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 .honki-fix-list .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
 .honki-fix-list b { margin-left: auto; color: var(--rose); }
 .honki-fix-list small { color: var(--muted); font-size: 11px; white-space: nowrap; }
+#honki-muscle-row[hidden] { display: none; }
+.honki-body-btns { display: flex; align-items: center; gap: 8px; width: 100%; }
+.honki-body-btns .primary-btn { margin-left: auto; }
+.honki-inbody-btn { min-height: 36px; padding: 0 12px; border: 1.5px solid #c9b8ef; border-radius: 999px; background: #fff; color: #7a5cc9; font: inherit; font-size: 12.5px; font-weight: 700; }
+.honki-inbody-btn[aria-pressed="true"] { background: #8a6fcf; border-color: #8a6fcf; color: #fff; }
+.honki-legend .ib { color: #8a6fcf; }
