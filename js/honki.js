@@ -60,6 +60,18 @@ function honkiMonth(month = monthKeyOf(dateKey())) {
   const kcal = logs.reduce((t, l) => t + honkiKcalOf(l), 0);
   return { kcal, left: Math.max(0, HONKI_MONTH_KCAL - kcal), fat: kcal / KCAL_PER_FAT_G, logs };
 }
+// 今日の目標：きのうまでの分をひいた「今月ののこり」を、今日をふくめたのこりの日数でわる
+// （今日の運動で、今日の目標そのものは変わらない。1日がおわると、次の日の目標が決まりなおす）
+function honkiToday() {
+  const today = dateKey(), now = new Date();
+  const daysLeft = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
+  const m = honkiMonth();
+  const done = m.logs.filter((l) => l.date === today).reduce((t, l) => t + honkiKcalOf(l), 0);
+  const before = m.kcal - done;
+  const goal = Math.max(0, Math.ceil((HONKI_MONTH_KCAL - before) / daysLeft));
+  return { goal, done, left: Math.max(0, goal - done) };
+}
+const honkiTodayHtml = (t) => `<span class="honki-today">今日の目標 <b>${t.goal.toLocaleString()}</b>kcal${t.goal ? `<span class="honki-today-now">${t.left > 0 ? `いま ${Math.round(t.done)} ・あと <em>${Math.round(t.left)}</em>kcal` : `<em>今日の分クリア！</em>`}</span>` : ""}</span>`;
 
 // ---------- 合言葉（設定の「アプリの版」を5回タップ） ----------
 async function sha256(text) {
@@ -206,6 +218,7 @@ function renderHonkiCard() {
   card.hidden = false;
   card.innerHTML = `<span class="honki-card-tag">本気モード</span>
     <span class="honki-card-main">${m.left > 0 ? `今月あと <b>${Math.round(m.left).toLocaleString()}</b>kcal` : `<b>今月の目標クリア！</b>`}</span>
+    ${honkiTodayHtml(honkiToday())}
     <span class="honki-card-sub">脂肪 ${Math.round(m.fat)}g 燃えたよ</span>
     <span class="honki-bar"><i style="width:${pct.toFixed(1)}%"></i></span><span class="honki-card-go">›</span>`;
 }
@@ -228,7 +241,8 @@ function renderHonkiPage() {
   // 1. 今月：あと何kcal（残りがへっていく）・燃えた脂肪
   const leftPct = (m.left / HONKI_MONTH_KCAL) * 100;
   const fatLeft = Math.max(0, 1000 - m.fat);
-  $("honki-month").innerHTML = `
+  const td = honkiToday();
+  $("honki-month").innerHTML = `<div class="honki-today-box">${honkiTodayHtml(td)}<span class="honki-bar"><i style="width:${td.goal ? Math.min(100, (td.done / td.goal) * 100).toFixed(1) : 100}%"></i></span></div>
     <div class="honki-big">
       <div class="honki-ring" style="--p:${(100 - leftPct).toFixed(1)}">
         <div class="honki-ring-in">${m.left > 0 ? `<small>${month}月 あと</small><b>${Math.round(m.left).toLocaleString()}</b><small>kcal</small>` : `<b class="clear">クリア！</b><small>${month}月の目標</small>`}</div>
