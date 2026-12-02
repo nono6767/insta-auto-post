@@ -1,0 +1,337 @@
+// =========================================================
+// 本気モード（自分専用）
+// ・設定画面の「アプリの版」を5回つづけてタップすると、合言葉の入力が出る（ほかの人には見えない）
+// ・合言葉そのものはコードに書かない（ハッシュだけ）。オン・オフは data.honki.on
+// ・オンのときだけ：記録画面に「強さ」「Apple Watch のカロリー」／ホームに本気モードのカード
+// ・カロリーは「運動でふえた分」（安静時の分をのぞく＝Apple Watch のアクティブカロリーと同じ考え）
+//     Apple Watch の数字があればそれを使う。なければ (METs − 1) × 体重 × 時間
+// ・ピラティスは、レッスン全体の時間で計算する（記録の分数＝レッスンの時間）
+// ・目標：毎月、脂肪1kg分（7,200kcal）を運動で使う。毎月1日に自動でリセット
+// ・体重・体脂肪率の記録とグラフ、長期の体重目標
+// =========================================================
+
+const HONKI_PASS_HASH = "5d016a8eb2bd5ee14ffaaa2eec3a869b400a7e48d901d85b4cd4dc59d991ea83";
+const HONKI_MONTH_KCAL = 7200; // 月の目標（脂肪1kg分）
+// 強さごとの METs（運動の強さ）。左から 軽め・ふつう・しっかり
+const HONKI_METS = {
+  pilates: [2.5, 3.0, 3.8],
+  strength: [3.0, 3.5, 6.0],
+  walking: [2.8, 3.5, 4.3],
+  stepper: [3.3, 4.0, 5.0],
+  stretch: [2.0, 2.3, 2.8],
+  dance: [4.0, 5.0, 7.0],
+  running: [6.0, 7.0, 9.8],
+  chores: [2.5, 3.3, 4.0],
+};
+const HONKI_LEVELS = [["light", "軽め"], ["normal", "ふつう"], ["hard", "しっかり"]];
+const levelIdx = (lv) => Math.max(0, HONKI_LEVELS.findIndex(([k]) => k === (lv || "normal")));
+
+function honki() {
+  if (!data.honki) data.honki = { on: false, body: [], goal: null };
+  if (!Array.isArray(data.honki.body)) data.honki.body = [];
+  return data.honki;
+}
+const honkiOn = () => !!(data.honki && data.honki.on);
+
+// 体重：本気モードで記録したいちばん新しい体重（なければ最初に入れた体重）
+function honkiWeight() {
+  const b = honki().body.filter((r) => r.kg > 0).sort((a, c) => (a.date < c.date ? 1 : -1))[0];
+  return b ? b.kg : data.weight || 50;
+}
+// 運動でふえたカロリー（アクティブカロリー）
+function honkiKcalOf(log) {
+  if (log.akcal > 0) return log.akcal;
+  const mets = HONKI_METS[log.type];
+  const sport = sportById(log.type);
+  const met = mets ? mets[levelIdx(log.lv)] : sport ? sport.met : 3;
+  return Math.max(0, met - 1) * honkiWeight() * (log.min / 60);
+}
+// 本気モードのときは、アプリのカロリー表示も同じ計算にそろえる（ほかの人は今まで通り）
+{
+  const baseKcalOf = kcalOf;
+  kcalOf = function (log) {
+    return honkiOn() ? honkiKcalOf(log) : baseKcalOf(log);
+  };
+}
+
+const monthKeyOf = (k) => k.slice(0, 7);
+function honkiMonth(month = monthKeyOf(dateKey())) {
+  const logs = data.logs.filter((l) => monthKeyOf(l.date) === month);
+  const kcal = logs.reduce((t, l) => t + honkiKcalOf(l), 0);
+  return { kcal, left: Math.max(0, HONKI_MONTH_KCAL - kcal), fat: kcal / KCAL_PER_FAT_G, logs };
+}
+
+// ---------- 合言葉（設定の「アプリの版」を5回タップ） ----------
+async function sha256(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+{
+  let taps = [];
+  $("app-version").addEventListener("click", () => {
+    const now = Date.now();
+    taps = taps.filter((t) => now - t < 3000);
+    taps.push(now);
+    if (taps.length < 5) return;
+    taps = [];
+    $("settings-modal").hidden = true;
+    openHonkiPass();
+  });
+}
+function openHonkiPass() {
+  const on = honkiOn();
+  $("honki-pass-title").textContent = on ? "本気モードをオフにする？" : "合言葉";
+  $("honki-pass-text").textContent = on ? "記録はそのまま残るよ。合言葉でいつでもまたオンにできるよ。" : "";
+  $("honki-pass-input").hidden = on;
+  $("honki-pass-input").value = "";
+  $("honki-pass-ok").textContent = on ? "オフにする" : "OK";
+  $("honki-pass").hidden = false;
+  if (!on) setTimeout(() => $("honki-pass-input").focus(), 50);
+}
+$("honki-pass-cancel").addEventListener("click", () => ($("honki-pass").hidden = true));
+$("honki-pass-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (honkiOn()) {
+    honki().on = false;
+    saveData();
+    $("honki-pass").hidden = true;
+    renderHonkiCard();
+    renderAll();
+    return showToast("本気モードをオフにしたよ");
+  }
+  const v = $("honki-pass-input").value.trim();
+  if (!v) return;
+  let ok = false;
+  try { ok = (await sha256("n-app:" + v)) === HONKI_PASS_HASH; } catch (err) {}
+  if (!ok) { $("honki-pass-text").textContent = "ちがうみたい"; return; }
+  honki().on = true;
+  saveData();
+  $("honki-pass").hidden = true;
+  renderHonkiCard();
+  renderAll();
+  showToast("本気モード、オン！いっしょにがんばろう");
+});
+
+// ---------- 記録画面：強さと Apple Watch のカロリー ----------
+const hs = { lv: "normal" }; // 次に記録するときの強さ
+function honkiBox() {
+  let box = $("honki-rec");
+  if (box) return box;
+  box = document.createElement("div");
+  box.id = "honki-rec";
+  box.className = "honki-rec";
+  box.innerHTML = `
+    <div class="honki-rec-row"><span class="honki-rec-label">強さ</span>
+      <div class="honki-lv" role="group" aria-label="強さ">${HONKI_LEVELS.map(([k, t]) => `<button type="button" data-lv="${k}">${t}</button>`).join("")}</div></div>
+    <label class="honki-rec-row"><span class="honki-rec-label">Apple Watch</span>
+      <span class="honki-akcal"><input type="number" inputmode="numeric" min="0" max="3000" step="1" id="honki-akcal" placeholder="なくてもOK"> kcal</span></label>`;
+  box.querySelectorAll("[data-lv]").forEach((b) =>
+    b.addEventListener("click", () => {
+      hs.lv = b.dataset.lv;
+      const e = currentEntry && currentEntry();
+      if (e && !$("sheet-done").hidden) { e.lv = hs.lv; saveData(); updateDone(); renderAll(); }
+      paintHonkiBox();
+    })
+  );
+  box.querySelector("#honki-akcal").addEventListener("input", (ev) => {
+    const e = currentEntry && currentEntry();
+    if (e && !$("sheet-done").hidden) {
+      const v = Math.round(Number(ev.target.value));
+      if (v > 0) e.akcal = v; else delete e.akcal;
+      saveData();
+      $("done-burn").textContent = burnText(kcalOf(e));
+      renderHonkiCard();
+    }
+  });
+  return box;
+}
+function paintHonkiBox() {
+  honkiBox().querySelectorAll("[data-lv]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lv === hs.lv)));
+}
+// 記録画面を開いたとき（強さは「ふつう」から）
+{
+  const baseOpen = openSheet;
+  openSheet = function (sport) {
+    baseOpen(sport);
+    const box = honkiBox();
+    box.hidden = !honkiOn();
+    if (!honkiOn()) return;
+    hs.lv = "normal";
+    box.querySelector("#honki-akcal").value = "";
+    $("preset-row").before(box);
+    paintHonkiBox();
+  };
+  const baseEdit = openEditSheet;
+  openEditSheet = function (log) {
+    baseEdit(log);
+    const box = honkiBox();
+    box.hidden = !honkiOn();
+    if (!honkiOn()) return;
+    hs.lv = log.lv || "normal";
+    box.querySelector("#honki-akcal").value = log.akcal || "";
+    $("done-burn").after(box);
+    paintHonkiBox();
+  };
+  // 時間をタップして記録したとき：強さと Apple Watch の数字を記録に入れる
+  const baseRecord = record;
+  record = function (min) {
+    baseRecord(min);
+    if (!honkiOn()) return;
+    const e = currentEntry();
+    if (!e) return;
+    e.lv = hs.lv;
+    const v = Math.round(Number($("honki-akcal").value));
+    if (v > 0) e.akcal = v;
+    saveData();
+    $("done-burn").after(honkiBox());
+    updateDone();
+    renderHonkiCard();
+  };
+}
+
+// ---------- ホームのカード ----------
+function renderHonkiCard() {
+  let card = $("honki-card");
+  if (!honkiOn()) { if (card) card.hidden = true; return; }
+  if (!card) {
+    card = document.createElement("button");
+    card.type = "button";
+    card.id = "honki-card";
+    card.className = "card honki-card";
+    card.addEventListener("click", openHonkiPage);
+    document.querySelector("#page-home .today.card").after(card);
+  }
+  const m = honkiMonth();
+  const pct = Math.min(100, (m.kcal / HONKI_MONTH_KCAL) * 100);
+  card.hidden = false;
+  card.innerHTML = `<span class="honki-card-tag">本気モード</span>
+    <span class="honki-card-main">${m.left > 0 ? `今月あと <b>${Math.round(m.left).toLocaleString()}</b>kcal` : `<b>今月の目標クリア！</b>`}</span>
+    <span class="honki-card-sub">脂肪 ${Math.round(m.fat)}g 燃えたよ</span>
+    <span class="honki-bar"><i style="width:${pct.toFixed(1)}%"></i></span><span class="honki-card-go">›</span>`;
+}
+
+// ---------- 本気モードのページ ----------
+function openHonkiPage() {
+  renderHonkiPage();
+  $("honki-page").hidden = false;
+  $("honki-page").scrollTop = 0;
+}
+$("honki-back").addEventListener("click", () => ($("honki-page").hidden = true));
+
+function renderHonkiPage() {
+  const h = honki();
+  const m = honkiMonth();
+  const now = new Date();
+  const month = now.getMonth() + 1;
+  const daysLeft = new Date(now.getFullYear(), month, 0).getDate() - now.getDate() + 1;
+  const kg = honkiWeight();
+  // 1. 今月：あと何kcal（残りがへっていく）・燃えた脂肪
+  const leftPct = (m.left / HONKI_MONTH_KCAL) * 100;
+  const fatLeft = Math.max(0, 1000 - m.fat);
+  $("honki-month").innerHTML = `
+    <div class="honki-big">
+      <div class="honki-ring" style="--p:${(100 - leftPct).toFixed(1)}">
+        <div class="honki-ring-in">${m.left > 0 ? `<small>${month}月 あと</small><b>${Math.round(m.left).toLocaleString()}</b><small>kcal</small>` : `<b class="clear">クリア！</b><small>${month}月の目標</small>`}</div>
+      </div>
+      <div class="honki-fat">
+        <div class="honki-fat-jar"><i style="height:${Math.min(100, m.fat / 10).toFixed(1)}%"></i></div>
+        <div><small>燃えた脂肪</small><b>${Math.round(m.fat)}<small>g</small></b><small>1kgまであと ${Math.round(fatLeft)}g</small></div>
+      </div>
+    </div>
+    <p class="honki-line">今月 ${Math.round(m.kcal).toLocaleString()} / ${HONKI_MONTH_KCAL.toLocaleString()}kcal（脂肪1kg分）・のこり${daysLeft}日${m.left > 0 ? `・1日あたり約${Math.round(m.left / daysLeft)}kcal` : ""}</p>`;
+  // 2. 目安：あと何分
+  const per = (type, lv = 1) => Math.max(0.1, HONKI_METS[type][lv] - 1) * kg / 60;
+  const ex = [["walking", "ウォーキング"], ["running", "ランニング"], ["pilates", "ピラティス"], ["dance", "ダンス"]];
+  $("honki-guide").innerHTML = m.left > 0
+    ? `<p class="honki-hint">今月のこりを、それだけでやるなら（ふつうの強さ）</p><div class="honki-guide-grid">${ex.map(([t, n]) => {
+        const all = Math.round(m.left / per(t));
+        const day = Math.round(m.left / daysLeft / per(t));
+        return `<div class="honki-guide-item"><span class="dot" style="--c:${sportById(t).color}"></span><b>${n}</b><span>あと ${all >= 60 ? `${Math.floor(all / 60)}時間${all % 60 ? `${all % 60}分` : ""}` : `${all}分`}</span><small>1日 約${day}分</small></div>`;
+      }).join("")}</div>`
+    : `<p class="honki-hint">今月の目標はクリア！ここからは、ぜんぶボーナスだよ</p>`;
+  // 3. 体重・体脂肪率
+  const list = [...h.body].sort((a, b) => (a.date < b.date ? -1 : 1));
+  const today = list.find((r) => r.date === dateKey());
+  $("honki-kg").value = today ? today.kg : "";
+  $("honki-fatp").value = today && today.fat ? today.fat : "";
+  $("honki-graph").innerHTML = honkiGraph(list);
+  // 4. 長い目標
+  const g = h.goal;
+  const latest = list.filter((r) => r.kg > 0).at(-1);
+  if (g && g.startKg && g.lossKg) {
+    const done = latest ? Math.max(0, g.startKg - latest.kg) : 0;
+    const p = Math.min(100, (done / g.lossKg) * 100);
+    $("honki-goal-view").innerHTML = `
+      <div class="honki-goal-line"><span>${g.startKg}kg から</span><b>−${g.lossKg}kg</b><span>${(g.startKg - g.lossKg).toFixed(1)}kg まで</span></div>
+      <div class="honki-goal-bar"><i style="width:${p.toFixed(1)}%"></i><span style="left:${p.toFixed(1)}%">${latest ? latest.kg : g.startKg}kg</span></div>
+      <p class="honki-line">${done > 0 ? `いま <b>−${done.toFixed(1)}kg</b>（${Math.round(p)}%）。あと ${Math.max(0, g.lossKg - done).toFixed(1)}kg！` : "体重を記録すると、進み具合が出るよ"}${g.lossKg ? `　脂肪にすると、あと約${Math.round(Math.max(0, g.lossKg - done) * HONKI_MONTH_KCAL).toLocaleString()}kcal` : ""}</p>`;
+    $("honki-goal-loss").value = g.lossKg;
+    $("honki-goal-start").value = g.startKg;
+  } else {
+    $("honki-goal-view").innerHTML = `<p class="honki-line">「何kgへらしたいか」を決めると、どのくらい進んだかが見えるよ</p>`;
+    $("honki-goal-start").value = latest ? latest.kg : data.weight || "";
+    $("honki-goal-loss").value = "";
+  }
+}
+
+// 体重（線）と体脂肪率（点線）のグラフ（最近の20件）
+function honkiGraph(list) {
+  const rows = list.filter((r) => r.kg > 0).slice(-20);
+  if (rows.length < 2) return `<p class="honki-line">2回以上記録すると、グラフが出るよ</p>`;
+  const W = 320, H = 150, L = 34, R = 34, T = 12, B = 24;
+  const kgs = rows.map((r) => r.kg), fats = rows.filter((r) => r.fat > 0).map((r) => r.fat);
+  const kmin = Math.floor(Math.min(...kgs) - 0.5), kmax = Math.ceil(Math.max(...kgs) + 0.5);
+  const fmin = fats.length ? Math.floor(Math.min(...fats) - 1) : 0, fmax = fats.length ? Math.ceil(Math.max(...fats) + 1) : 1;
+  const x = (i) => L + (i / (rows.length - 1)) * (W - L - R);
+  const yk = (v) => T + (1 - (v - kmin) / (kmax - kmin || 1)) * (H - T - B);
+  const yf = (v) => T + (1 - (v - fmin) / (fmax - fmin || 1)) * (H - T - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="honki-svg" role="img" aria-label="体重と体脂肪率のグラフ">`;
+  for (let k = 0; k <= 2; k++) {
+    const y = T + (k / 2) * (H - T - B);
+    s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#f1dbe3"/>`;
+    s += `<text x="${L - 4}" y="${y + 3}" text-anchor="end" font-size="9" fill="#e8668f">${(kmax - (k / 2) * (kmax - kmin)).toFixed(1)}</text>`;
+    if (fats.length) s += `<text x="${W - R + 4}" y="${y + 3}" font-size="9" fill="#8a6fcf">${(fmax - (k / 2) * (fmax - fmin)).toFixed(0)}%</text>`;
+  }
+  const fp = rows.map((r, i) => (r.fat > 0 ? `${x(i).toFixed(1)},${yf(r.fat).toFixed(1)}` : null)).filter(Boolean);
+  if (fp.length > 1) s += `<polyline points="${fp.join(" ")}" fill="none" stroke="#a991e3" stroke-width="2" stroke-dasharray="4 3"/>`;
+  s += `<polyline points="${rows.map((r, i) => `${x(i).toFixed(1)},${yk(r.kg).toFixed(1)}`).join(" ")}" fill="none" stroke="#e8668f" stroke-width="2.4" stroke-linejoin="round"/>`;
+  rows.forEach((r, i) => { s += `<circle cx="${x(i).toFixed(1)}" cy="${yk(r.kg).toFixed(1)}" r="3" fill="#fff" stroke="#e8668f" stroke-width="2"/>`; });
+  [0, rows.length - 1].forEach((i) => { const d = rows[i].date; s += `<text x="${x(i)}" y="${H - 6}" text-anchor="${i ? "end" : "start"}" font-size="9" fill="#9a7584">${Number(d.slice(5, 7))}/${Number(d.slice(8))}</text>`; });
+  return s + `</svg><div class="honki-legend"><span class="k">— 体重</span>${fats.length ? `<span class="f">┄ 体脂肪率</span>` : ""}</div>`;
+}
+
+$("honki-body-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const kg = Number($("honki-kg").value), fat = Number($("honki-fatp").value);
+  if (!(kg >= 25 && kg <= 200)) return showToast("体重を入れてね");
+  const h = honki(), d = dateKey();
+  h.body = h.body.filter((r) => r.date !== d);
+  h.body.push({ date: d, kg: Math.round(kg * 10) / 10, ...(fat > 0 && fat < 70 ? { fat: Math.round(fat * 10) / 10 } : {}) });
+  data.weight = Math.round(kg * 10) / 10; // カロリー計算にも使う
+  if (!h.goal) h.goal = { startKg: data.weight, lossKg: 0 };
+  saveData();
+  renderHonkiPage();
+  renderHonkiCard();
+  renderAll();
+  showToast("記録したよ");
+});
+$("honki-goal-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const startKg = Number($("honki-goal-start").value), lossKg = Number($("honki-goal-loss").value);
+  if (!(startKg >= 25 && lossKg > 0 && lossKg < 50)) return showToast("はじめの体重と、へらしたい分を入れてね");
+  honki().goal = { startKg: Math.round(startKg * 10) / 10, lossKg: Math.round(lossKg * 10) / 10 };
+  saveData();
+  renderHonkiPage();
+  showToast("目標を決めたよ！");
+});
+
+// 記録がかわったら、カードも描き直す
+{
+  const baseRender = renderAll;
+  renderAll = function () {
+    baseRender();
+    renderHonkiCard();
+    if (!$("honki-page").hidden) renderHonkiPage();
+  };
+}
+renderHonkiCard();

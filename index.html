@@ -425,6 +425,47 @@
   </div>
 
   <!-- 天気の地域 -->
+  <!-- 合言葉（設定の「アプリの版」を5回タップ） -->
+  <div class="modal-backdrop" id="honki-pass" hidden>
+    <form class="modal card" id="honki-pass-form" autocomplete="off">
+      <h3 id="honki-pass-title">合言葉</h3>
+      <p id="honki-pass-text"></p>
+      <input class="honki-pass-input" type="password" id="honki-pass-input" aria-label="合言葉" autocomplete="off">
+      <div class="modal-actions">
+        <button class="text-btn" type="button" id="honki-pass-cancel">やめる</button>
+        <button class="primary-btn" type="submit" id="honki-pass-ok">OK</button>
+      </div>
+    </form>
+  </div>
+  <!-- 本気モードのページ -->
+  <div class="wx-page honki-page" id="honki-page" role="dialog" aria-modal="true" aria-labelledby="honki-page-title" hidden>
+    <div class="wx-page-top">
+      <button class="wx-back" type="button" id="honki-back">‹ もどる</button>
+      <h2 id="honki-page-title">本気モード</h2>
+      <span></span>
+    </div>
+    <div class="wx-page-body">
+      <section class="card wx-sec"><h3>今月の目標：脂肪1kg分</h3><div id="honki-month"></div></section>
+      <section class="card wx-sec"><h3>のこりの目安</h3><div id="honki-guide"></div></section>
+      <section class="card wx-sec"><h3>体重・体脂肪率</h3>
+        <form class="honki-body-form" id="honki-body-form">
+          <label><span>体重</span><input type="number" inputmode="decimal" step="0.1" min="25" max="200" id="honki-kg" placeholder="52.0"><small>kg</small></label>
+          <label><span>体脂肪率</span><input type="number" inputmode="decimal" step="0.1" min="3" max="70" id="honki-fatp" placeholder="なくてもOK"><small>%</small></label>
+          <button class="primary-btn small" type="submit">今日の分を記録</button>
+        </form>
+        <div id="honki-graph"></div>
+      </section>
+      <section class="card wx-sec"><h3>長い目標</h3>
+        <div id="honki-goal-view"></div>
+        <form class="honki-body-form" id="honki-goal-form">
+          <label><span>はじめ</span><input type="number" inputmode="decimal" step="0.1" min="25" max="200" id="honki-goal-start"><small>kg</small></label>
+          <label><span>へらしたい</span><input type="number" inputmode="decimal" step="0.5" min="0.5" max="50" id="honki-goal-loss" placeholder="5"><small>kg</small></label>
+          <button class="choice-btn" type="submit">目標にする</button>
+        </form>
+      </section>
+      <p class="hint wx-note">カロリーは「運動でふえた分」（Apple Watch のアクティブカロリーと同じ考え）。脂肪1g＝7.2kcal で計算しているよ</p>
+    </div>
+  </div>
   <!-- 天気のページ（ホームの天気をタップ） -->
   <div class="wx-page" id="wx-detail" role="dialog" aria-modal="true" aria-labelledby="wx-detail-title" hidden>
     <div class="wx-page-top">
@@ -946,5 +987,6 @@
   <script src="js/month.js"></script>
   <script src="js/news.js"></script>
   <script src="js/sound.js"></script>
+  <script src="js/honki.js"></script>
 </body>
 </html>

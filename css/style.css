@@ -2686,3 +2686,57 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 .wx-hp i { display: block; width: 100%; background: #7fb0e0; border-radius: 5px; }
 .wx-hpn { color: #3c6a96; font-variant-numeric: tabular-nums; }
 .wx-sep { flex: none; writing-mode: vertical-rl; align-self: stretch; display: grid; place-items: center; padding: 0 2px; border-left: 1.5px dashed var(--line); color: var(--rose); font-size: 11px; font-weight: 700; }
+
+/* ---------- 本気モード ---------- */
+.honki-pass-input { width: 100%; min-height: 46px; margin-top: 6px; border: 2px solid var(--line); border-radius: 12px; padding: 0 12px; font: inherit; font-size: 16px; }
+.honki-pass-input[hidden] { display: none; }
+.honki-rec { display: grid; gap: 8px; margin: 4px 0 12px; padding: 10px 12px; border-radius: 14px; background: #fff4f8; border: 1.5px dashed #f0bcd0; }
+.honki-rec[hidden] { display: none; }
+.honki-rec-row { display: flex; align-items: center; gap: 10px; }
+.honki-rec-label { flex: none; width: 82px; font-size: 12.5px; font-weight: 700; color: var(--rose); }
+.honki-lv { display: flex; gap: 6px; flex: 1; }
+.honki-lv button { flex: 1; min-height: 36px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; }
+.honki-lv button[aria-pressed="true"] { background: var(--rose); border-color: var(--rose); color: #fff; }
+.honki-akcal { display: flex; align-items: center; gap: 6px; flex: 1; font-size: 13px; color: var(--muted); }
+.honki-akcal input { flex: 1; min-width: 0; min-height: 36px; border: 1.5px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; font-size: 16px; }
+.honki-card { position: relative; display: grid; gap: 4px; width: 100%; margin-top: 10px; padding: 12px 34px 12px 14px; border: 0; text-align: left; background: linear-gradient(135deg, #fff, #fff1f6); color: var(--ink); font: inherit; }
+.honki-card[hidden] { display: none; }
+.honki-card-tag { justify-self: start; padding: 1px 8px; border-radius: 999px; background: var(--rose); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .05em; }
+.honki-card-main { font-size: 15px; }
+.honki-card-main b { font-size: 22px; color: var(--rose); font-variant-numeric: tabular-nums; }
+.honki-card-sub { font-size: 12px; color: var(--muted); }
+.honki-bar { height: 8px; border-radius: 999px; background: #f6dfe8; overflow: hidden; }
+.honki-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f6a2bf, #e8668f); }
+.honki-card-go { position: absolute; right: 14px; top: 50%; translate: 0 -50%; font-size: 22px; color: var(--rose); }
+.honki-page { background: linear-gradient(#fff0f5, #fdf0f3 45%); }
+.honki-big { display: flex; align-items: center; justify-content: space-around; gap: 10px; }
+.honki-ring { --p: 0; width: 150px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#f6dfe8 calc(var(--p) * 1%), #e8668f 0); }
+.honki-ring-in { width: 118px; aspect-ratio: 1; border-radius: 50%; background: #fff; display: grid; place-content: center; text-align: center; line-height: 1.15; }
+.honki-ring-in b { font-size: 28px; color: var(--rose); font-variant-numeric: tabular-nums; }
+.honki-ring-in b.clear { font-size: 24px; }
+.honki-ring-in small { font-size: 11.5px; color: var(--muted); }
+.honki-fat { display: flex; align-items: center; gap: 8px; }
+.honki-fat > div:last-child { display: grid; line-height: 1.25; }
+.honki-fat b { font-size: 24px; color: #d79a2b; font-variant-numeric: tabular-nums; }
+.honki-fat small { font-size: 11px; color: var(--muted); }
+.honki-fat-jar { position: relative; width: 34px; height: 64px; border: 2.5px solid #e6c98a; border-radius: 10px 10px 14px 14px; background: #fffaf0; overflow: hidden; }
+.honki-fat-jar i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(#ffe7a8, #f3c64f); }
+.honki-line { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.honki-line b { color: var(--rose); }
+.honki-hint { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); }
+.honki-guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.honki-guide-item { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 6px; padding: 8px 10px; border-radius: 12px; background: #fff7fa; font-size: 13px; }
+.honki-guide-item .dot { grid-row: span 3; width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+.honki-guide-item small { color: var(--muted); }
+.honki-body-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 8px; }
+.honki-body-form label { display: flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--muted); }
+.honki-body-form input { width: 78px; min-height: 38px; border: 1.5px solid var(--line); border-radius: 10px; padding: 0 8px; font: inherit; font-size: 16px; }
+.honki-body-form button { margin-left: auto; }
+.honki-svg { display: block; width: 100%; height: auto; }
+.honki-legend { display: flex; gap: 14px; justify-content: center; font-size: 11.5px; }
+.honki-legend .k { color: #e8668f; } .honki-legend .f { color: #8a6fcf; }
+.honki-goal-line { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; color: var(--muted); }
+.honki-goal-line b { font-size: 20px; color: var(--rose); }
+.honki-goal-bar { position: relative; height: 14px; margin: 8px 0 18px; border-radius: 999px; background: #f6dfe8; }
+.honki-goal-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffd1e3, #e8668f); }
+.honki-goal-bar span { position: absolute; top: 16px; translate: -50% 0; font-size: 11px; font-weight: 700; color: var(--rose); white-space: nowrap; }
