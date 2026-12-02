@@ -24,11 +24,53 @@ const HONKI_METS = {
   chores: [2.5, 3.3, 4.0],
 };
 const HONKI_LEVELS = [["light", "軽め"], ["normal", "ふつう"], ["hard", "しっかり"]];
-// 強さの目安（どの種目でも同じ。息のはずみ方と心拍数で決める）
+// 強さの目安：種目ごとの説明（ないときは、息のはずみ方と心拍数）
 const HONKI_LV_HINT = {
   light: "軽め：おしゃべりがらくらくできる（心拍数 〜100くらい）",
   normal: "ふつう：息がはずむけど、会話はできる（心拍数 100〜130くらい）",
   hard: "しっかり：息が上がって、しゃべりにくい（心拍数 130〜くらい）",
+};
+const HONKI_LV_HINTS = {
+  pilates: { // 心拍数は上がりにくいので、筋肉のきつさで
+    light: "軽め：ストレッチ多め。呼吸しながら、らくに動ける",
+    normal: "ふつう：おなかがプルプルする。少し汗ばむ",
+    hard: "しっかり：汗をかいて、つらい。休みたくなるくらい",
+  },
+  strength: {
+    light: "軽め：自分の体重だけでゆっくり。休みも長め（心拍数 〜100）",
+    normal: "ふつう：少し息がはずむ。ダンベルなど軽い重さも使う（100〜130）",
+    hard: "しっかり：休みを短くして、つづけて動く。息が上がる（130〜）",
+  },
+  walking: {
+    light: "軽め：おさんぽ・お買いもの。のんびり歩く",
+    normal: "ふつう：少し早歩き。会話はできる（心拍数 100〜120）",
+    hard: "しっかり：大また・腕をふって早歩き、坂道。息がはずむ（120〜）",
+  },
+  stepper: {
+    light: "軽め：ゆっくり踏むだけ。テレビを見ながらでもできる",
+    normal: "ふつう：リズムよく踏む。少し汗ばむ（心拍数 100〜130）",
+    hard: "しっかり：手も大きく動かす・歌うなど。息が上がる（130〜）",
+  },
+  stretch: {
+    light: "軽め：寝ころんで、ゆったりのばす",
+    normal: "ふつう：立って・座って、全身をしっかりのばす",
+    hard: "しっかり：ヨガのように、ポーズをキープ。じんわり汗ばむ",
+  },
+  dance: {
+    light: "軽め：ゆったりした曲で、体をゆらすくらい",
+    normal: "ふつう：ふりつけを楽しく。息がはずむ（心拍数 110〜140）",
+    hard: "しっかり：ジャンプ・大きな動き。汗だく、しゃべれない（140〜）",
+  },
+  running: {
+    light: "軽め：ゆっくりジョギング。おしゃべりしながら走れる",
+    normal: "ふつう：いつものペース。息がはずむ（心拍数 140〜160）",
+    hard: "しっかり：速いペース・坂道。しゃべれない（160〜）",
+  },
+  chores: {
+    light: "軽め：かたづけ・洗たくものをたたむなど",
+    normal: "ふつう：掃除機・床ふき。少し汗ばむ",
+    hard: "しっかり：大そうじ・布団干し・重いものを運ぶ。汗をかく",
+  },
 };
 const levelIdx = (lv) => Math.max(0, HONKI_LEVELS.findIndex(([k]) => k === (lv || "normal")));
 
@@ -167,7 +209,8 @@ function honkiBox() {
 function paintHonkiBox() {
   honkiBox().querySelectorAll("[data-lv]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lv === hs.lv)));
   const hint = $("honki-lv-hint");
-  if (hint) hint.textContent = HONKI_LV_HINT[hs.lv] || "";
+  const sp = (typeof sheet !== "undefined" && sheet.sport && sheet.sport.id) || "";
+  if (hint) hint.textContent = (HONKI_LV_HINTS[sp] || HONKI_LV_HINT)[hs.lv] || "";
 }
 // 記録画面を開いたとき（強さは「ふつう」から）
 {
