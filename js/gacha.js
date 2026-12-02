@@ -817,6 +817,8 @@ function showGachaResults(results, multi, traded) {
   const newCount = results.filter((r) => r.isNew).length;
   const shards = results.filter((r) => !r.isNew).length * GACHA.shardPerDup;
   const noun = results.every((r) => isRibbon(r.charm)) ? "リボン" : "チャーム";
+  // 景品が並ぶ瞬間の「じゃじゃーん」（SRがあれば、もっと豪華に）
+  sfx(results.some((r) => r.rarity === "super") ? "fanfareBig" : "fanfare");
   head.textContent = traded ? (results[0] && results[0].rarity === "super" ? "大当たりと交換したよ！" : "交換したよ！") : newCount ? `新しい${noun} ${newCount}個！` : "ぜんぶ持ってたよ";
   out.append(head);
   const grid = document.createElement("div");
