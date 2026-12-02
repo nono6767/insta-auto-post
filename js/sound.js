@@ -69,3 +69,78 @@ $("sfx-volume").addEventListener("change", () => {
 });
 $("settings-btn").addEventListener("click", renderSfxSettings);
 renderSfxSettings();
+
+// =========================================================
+// BGM（曲そのものは js/bgm.js）。設定は data.bgm = { on, volume, song }（バックアップにも入る）
+// ・オンのときは、アプリを開いて最初にタップしたときに流しはじめる（スマホは、操作の前に音を出せない）
+// ・アプリを閉じる・ほかのアプリに切りかえると止めて、もどってきたら再開する
+// ・効果音が鳴るあいだは、BGMを少し小さくする（duckBgm）
+// =========================================================
+const bgmPrefs = () => ({
+  on: data.bgm?.on ?? BGM_DEFAULT_ON,
+  volume: data.bgm?.volume ?? BGM_DEFAULT_VOLUME,
+  song: Math.min((window.BGM ? BGM.songs.length : 4) - 1, Math.max(0, data.bgm?.song ?? BGM_DEFAULT_SONG)),
+});
+let bgmDuckTimer = null, bgmDucked = false;
+function bgmVolumeNow() { return bgmPrefs().volume * (bgmDucked ? 0.4 : 1); }
+function startBgm() {
+  if (!window.BGM || !bgmPrefs().on || document.hidden) return;
+  BGM.setVolume(bgmVolumeNow());
+  if (!BGM.isPlaying()) BGM.play(bgmPrefs().song).catch(() => {});
+}
+// 最初のタップで流す（オンのとき）。止まっていたら、タップでまた流す
+["pointerup", "touchend", "click"].forEach((ev) => document.addEventListener(ev, () => { if (bgmPrefs().on && window.BGM && !BGM.isPlaying()) startBgm(); }, true));
+document.addEventListener("visibilitychange", () => {
+  if (!window.BGM) return;
+  if (document.hidden) BGM.stop();
+  else if (sfxTouched) startBgm(); // もどってきたら再開（iPhone で再開できないときは、次のタップで流れる）
+});
+window.addEventListener("pagehide", () => window.BGM && BGM.stop());
+// 効果音のあいだ、BGMを小さく（長い音は長めに）
+const SFX_LONG = { gachaPull: 1600, gachaCharge: 1700, gachaOpen: 1900, gachaRare: 2400, gachaOpenN: 1300, fanfare: 1800, fanfareBig: 2800, evolve: 3800, shake: 900 };
+function duckBgm(name) {
+  if (!window.BGM || !BGM.isPlaying()) return;
+  bgmDucked = true;
+  BGM.setVolume(bgmVolumeNow());
+  clearTimeout(bgmDuckTimer);
+  bgmDuckTimer = setTimeout(() => { bgmDucked = false; if (BGM.isPlaying()) BGM.setVolume(bgmVolumeNow()); }, SFX_LONG[name] || 900);
+}
+
+// 設定画面
+function renderBgmSettings() {
+  if (!window.BGM) return;
+  const p = bgmPrefs();
+  const sw = $("bgm-toggle");
+  sw.setAttribute("aria-checked", String(p.on));
+  sw.querySelector(".sfx-toggle-text").textContent = p.on ? "オン" : "オフ";
+  const sel = $("bgm-song");
+  if (!sel.options.length) BGM.songs.forEach((s) => sel.append(new Option(s.name, s.id)));
+  sel.value = String(p.song);
+  $("bgm-volume").value = Math.round(p.volume * 100);
+  sel.disabled = $("bgm-volume").disabled = !p.on;
+  $("bgm-row-song").classList.toggle("off", !p.on);
+  $("bgm-row-vol").classList.toggle("off", !p.on);
+}
+function saveBgmPrefs(patch) {
+  data.bgm = { ...bgmPrefs(), ...patch };
+  saveData();
+  renderBgmSettings();
+}
+$("bgm-toggle").addEventListener("click", () => {
+  const on = !bgmPrefs().on;
+  saveBgmPrefs({ on });
+  if (on) startBgm();
+  else BGM.stop();
+});
+$("bgm-song").addEventListener("change", (e) => {
+  saveBgmPrefs({ song: Number(e.target.value) });
+  if (BGM.isPlaying()) BGM.setSong(bgmPrefs().song); // 次の小節から切りかわる
+  else startBgm();
+});
+$("bgm-volume").addEventListener("input", (e) => {
+  data.bgm = { ...bgmPrefs(), volume: Number(e.target.value) / 100 };
+  if (BGM.isPlaying()) BGM.setVolume(bgmVolumeNow());
+});
+$("bgm-volume").addEventListener("change", () => saveBgmPrefs({}));
+$("settings-btn").addEventListener("click", renderBgmSettings);
+renderBgmSettings();

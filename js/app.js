@@ -7,6 +7,11 @@
 
 // ---------- 設定（あとから変えたいときはここを直す） ----------
 
+// BGM（js/bgm.js）：はじめて使う人のデフォルト。true にすると、最初から曲が流れる（アプリを開いて最初にタップしたときから）
+const BGM_DEFAULT_ON = false;
+const BGM_DEFAULT_VOLUME = 0.6;
+const BGM_DEFAULT_SONG = 0; // 0〜3（BGM.songs の番号）
+
 // 効果音（js/sfx.js）：はじめて使う人のデフォルト。true にすると、最初から音が鳴る（設定画面でオン・オフと音量を変えられる）
 const SFX_DEFAULT_ON = false;
 const SFX_DEFAULT_VOLUME = 0.8;
@@ -31,7 +36,7 @@ const KCAL_PER_FAT_G = 7.2;  // 体脂肪1gあたりのカロリー
 // 保存名はすべて「n-app-」で始める（同じサイト上のほかのアプリとまざらないように）
 const STORAGE_KEY = "n-app-data";
 const LEGACY_STORAGE_KEY = "n-undou-bin.v1"; // 前の保存名（自動で引っ越す）
-const APP_VERSION = "12/2-211"; // 更新するたびに変える（設定画面に表示）
+const APP_VERSION = "12/2-212"; // 更新するたびに変える（設定画面に表示）
 
 // ---------- データの読み書き ----------
 
@@ -95,6 +100,7 @@ function sfx(name, { soft = false } = {}) {
   const now = performance.now();
   if (soft && now - sfxAt < 120) return; // ほかの音が鳴ったばかり
   sfxAt = now;
+  if (typeof duckBgm === "function") duckBgm(name); // BGMを少し小さくして、効果音を聞きやすく
   try { SFX.play(name); } catch (e) {}
 }
 applySfxPrefs();

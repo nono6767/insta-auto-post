@@ -2640,3 +2640,4 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 @keyframes sr-ring { from { transform: scale(0); opacity: 1; } to { transform: scale(14); opacity: 0; } }
 .g-spark.gold { width: var(--sz, 20px); background: linear-gradient(135deg, #fffbe0, #ffd56a 55%, #ffb14a); filter: drop-shadow(0 0 4px rgb(255 210 100 / .9)); animation-duration: 1.4s; }
 @media (prefers-reduced-motion: reduce) { .jbox.charge, .gacha-stage.sr-charge::before, .gacha-stage.sr-burst::before, .gacha-stage.sr-burst::after { animation: none !important; } }
+.bgm-song { flex: 1; min-height: 34px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; padding: 0 8px; font: inherit; font-size: 14px; color: var(--ink); }
