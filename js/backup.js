@@ -48,6 +48,8 @@ const closeSettings = () => {
 };
 $("settings-btn").addEventListener("click", openSettings);
 $("settings-close").addEventListener("click", closeSettings);
+// まわりの暗いところをタップしても閉じる
+$("settings-modal").addEventListener("click", (e) => { if (e.target === $("settings-modal")) closeSettings(); });
 $("settings-weight").addEventListener("click", () => {
   closeSettings();
   openWeightModal(false);
