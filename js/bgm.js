@@ -183,17 +183,24 @@ let playing = false, nextBar = 0, barIdx = 0, timer;
 // 曲を切りかえたとき（ガチャの画面との行き来）と、noIntro の曲は、いきなりメロディーから
 let skipIntro = false;
 
+let irBuf, warmOut;
+// 音の通り道（master と残響）。曲をすぐ切りかえるときは、新しい通り道を作って、古いほうはふわっと消す
+function makeBus(startGain) {
+  master = ctx.createGain(); master.gain.value = startGain;
+  master.connect(warmOut);
+  rev = ctx.createConvolver(); rev.buffer = irBuf;
+  revGain = ctx.createGain(); revGain.gain.value = MODES.brev.rev; rev.connect(revGain).connect(master);
+}
 function setup() {
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
-  master = ctx.createGain(); master.gain.value = 0.0001;
-  const warm = ctx.createBiquadFilter(); warm.type = "lowpass"; warm.frequency.value = 7500;
-  master.connect(warm).connect(comp).connect(ctx.destination);
+  warmOut = ctx.createBiquadFilter(); warmOut.type = "lowpass"; warmOut.frequency.value = 7500;
+  warmOut.connect(comp).connect(ctx.destination);
   // やわらかい残響
   const len = ctx.sampleRate * 2.6, ir = ctx.createBuffer(2, len, ctx.sampleRate);
   for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 3); }
-  rev = ctx.createConvolver(); rev.buffer = ir;
-  revGain = ctx.createGain(); revGain.gain.value = MODES.brev.rev; rev.connect(revGain).connect(master);
+  irBuf = ir;
+  makeBus(0.0001);
   noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random()*2-1;
 }
@@ -437,7 +444,20 @@ function stop() {
   master.gain.setTargetAtTime(0.0001, ctx.currentTime, .25);
   setTimeout(() => { if (!playing) ctx.suspend(); }, 1200);
 }
-function setSong(i) { useSong(i); if (playing) skipIntro = true; }
+// 曲の切りかえ：再生中なら、すぐに切りかえる（前の曲は0.3秒くらいでふわっと消して、新しい曲をすぐ鳴らす）
+function setSong(i) {
+  useSong(i);
+  if (!playing || !ctx) return;
+  skipIntro = true;
+  const old = master, now = ctx.currentTime;
+  old.gain.cancelScheduledValues(now);
+  old.gain.setValueAtTime(old.gain.value, now);
+  old.gain.setTargetAtTime(0.0001, now, .09);
+  setTimeout(() => { try { old.disconnect(); } catch (e) {} }, 1500);
+  makeBus(0.0001);
+  master.gain.setTargetAtTime(vol(), now + .05, .08);
+  nextBar = now + .06; barIdx = 0; tick();
+}
 function setVolume(v) { volume = Math.max(0, Math.min(1, +v || 0)); if (ctx && playing) master.gain.setTargetAtTime(vol(), ctx.currentTime, .1); }
 
 window.BGM = {
