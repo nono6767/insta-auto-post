@@ -249,7 +249,6 @@ const SERIES_LIST = [
     // 12/2 追加：くまのお茶会ガチャといっしょに出るリボン（名前は仮）
     id: "jewelribbon",
     type: "ribbon",
-    trial: true, // 12/2 お試し中：ガチャで引かなくても、着せ替えで結べる（ためしたら消して、js/shelf.js の TRIAL_ENDED に入れる）
     name: "魔法の宝石リボン",
     gachaName: "宝石リボン",
     catch: "がんばったあなたにきらめく、魔法の宝石のリボン",
