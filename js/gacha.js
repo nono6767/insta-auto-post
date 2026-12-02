@@ -182,6 +182,7 @@ function updateCoinBadge() {
 }
 // 「+1」がふわっと出る
 function coinPop(n, label) {
+  sfx("charin");
   const btn = $("coin-btn");
   btn.classList.remove("bump");
   void btn.offsetWidth;
@@ -691,12 +692,15 @@ function playJewelBox(results, { multi, traded }) {
   stage.onclick = () => {
     if (opened) return finish(); // 開けている途中のタップは、スキップ
     opened = true;
+    sfx("gachaPull"); // 宝石箱がゆれている間
     hint.remove();
     if (multi) {
       boxes.forEach((b, i) => later(i * 130, () => openBox(b, false)));
+      later(560, () => sfx(results.some((r) => r.rarity === "super") ? "gachaRare" : "gachaOpen"));
       later(boxes.length * 130 + 1700, finish);
     } else {
       openBox(boxes[0], true);
+      later(1200, () => sfx(results[0].rarity === "super" ? "gachaRare" : "gachaOpen")); // フタが開く
       later(4400, finish);
     }
   };

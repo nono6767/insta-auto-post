@@ -7,6 +7,10 @@
 
 // ---------- 設定（あとから変えたいときはここを直す） ----------
 
+// 効果音（js/sfx.js）：はじめて使う人のデフォルト。true にすると、最初から音が鳴る（設定画面でオン・オフと音量を変えられる）
+const SFX_DEFAULT_ON = false;
+const SFX_DEFAULT_VOLUME = 0.8;
+
 // 種目：名前・色・時間ボタン・MET（運動の強さ。カロリー計算に使う）
 const SPORTS = [
   { id: "pilates",  name: "ピラティス",         color: "#f2c83e",  presets: [10, 50], met: 3.0 },
@@ -27,7 +31,7 @@ const KCAL_PER_FAT_G = 7.2;  // 体脂肪1gあたりのカロリー
 // 保存名はすべて「n-app-」で始める（同じサイト上のほかのアプリとまざらないように）
 const STORAGE_KEY = "n-app-data";
 const LEGACY_STORAGE_KEY = "n-undou-bin.v1"; // 前の保存名（自動で引っ越す）
-const APP_VERSION = "12/1-204"; // 更新するたびに変える（設定画面に表示）
+const APP_VERSION = "12/2-205"; // 更新するたびに変える（設定画面に表示）
 
 // ---------- データの読み書き ----------
 
@@ -71,6 +75,29 @@ function saveData() {
 }
 
 let data = loadData();
+
+// ---------- 効果音 ----------
+// sfx("名前")：鳴らす。設定は data.sfx = { on, volume }（バックアップにも入る）
+// ・はじめてタップするまでは鳴らさない（iPhone は、タップのあとでないと音を出せない）
+// ・同じタップで別の音がもう鳴っていたら、「ポン」「ひらり」は重ねない
+const sfxPrefs = () => ({ on: data.sfx?.on ?? SFX_DEFAULT_ON, volume: data.sfx?.volume ?? SFX_DEFAULT_VOLUME });
+function applySfxPrefs() {
+  if (!window.SFX) return;
+  const p = sfxPrefs();
+  SFX.setEnabled(p.on);
+  SFX.setVolume(p.volume);
+}
+let sfxTouched = false, sfxAt = 0;
+document.addEventListener("pointerdown", () => (sfxTouched = true), true);
+document.addEventListener("keydown", () => (sfxTouched = true), true);
+function sfx(name, { soft = false } = {}) {
+  if (!window.SFX || !sfxTouched || !sfxPrefs().on) return;
+  const now = performance.now();
+  if (soft && now - sfxAt < 120) return; // ほかの音が鳴ったばかり
+  sfxAt = now;
+  try { SFX.play(name); } catch (e) {}
+}
+applySfxPrefs();
 
 // ---------- 日付まわり ----------
 
@@ -910,6 +937,7 @@ function celebrate(before) {
     n.classList.remove("bounce");
     void n.offsetWidth;
     n.classList.add("bounce");
+    setTimeout(() => sfx("kiran"), 900); // トポポ…のあとに
     return `今日の小瓶が満タンになったよ！`;
   }
   return null;

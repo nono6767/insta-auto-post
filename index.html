@@ -375,6 +375,13 @@
           <span class="settings-label">お知らせ</span>
           <span class="settings-sub">新しくなったこと</span>
         </button>
+        <div class="settings-item sfx-item">
+          <div class="sfx-row">
+            <span class="settings-label">効果音</span>
+            <button class="sfx-toggle" type="button" id="sfx-toggle" role="switch" aria-checked="false" aria-label="効果音のオン・オフ"><span class="sfx-knob"></span><span class="sfx-toggle-text">オフ</span></button>
+          </div>
+          <label class="sfx-row sfx-vol" id="sfx-row-vol"><span class="settings-sub">音量</span><input type="range" id="sfx-volume" min="0" max="100" step="5" aria-label="効果音の音量"></label>
+        </div>
         <button class="settings-item" type="button" id="settings-weight">
           <span class="settings-label">体重を変える</span>
           <span class="settings-sub">消費カロリーの計算に使うよ</span>
@@ -887,6 +894,7 @@
   <script src="js/character.js"></script>
   <script src="js/bottles.js"></script>
   <script src="js/colors.js"></script>
+  <script src="js/sfx.js"></script>
   <script src="js/app.js"></script>
   <script src="js/meals.js"></script>
   <script src="js/body.js"></script>
@@ -904,5 +912,6 @@
   <script src="js/backup.js"></script>
   <script src="js/month.js"></script>
   <script src="js/news.js"></script>
+  <script src="js/sound.js"></script>
 </body>
 </html>

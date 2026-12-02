@@ -643,6 +643,7 @@ function playEvolution(big, used) {
   stage.replaceChildren();
   result.hidden = true;
   overlay.hidden = false;
+  sfx("evolve"); // 進化の演出の始まり
   $("merge-note").textContent =
     `小瓶${used.length}本ぶん（${BIG_BOTTLE_MIN}分）が、大瓶になったよ。小瓶も、がんばった記録として棚に残してあるよ。シェイクすると、中身がまざって1色になるよ`;
   $("merge-h").textContent = "大瓶に進化したよ！";
@@ -828,19 +829,19 @@ function shakeBigBottle() {
   $("merge-h").textContent = "シャカシャカ…";
   $("merge-note").textContent = "中身がまざっていくよ";
   const quick = reduceMotionShelf();
-  const MS = quick ? 0 : 1700;
+  const MS = quick ? 0 : 750; // 効果音「チャプ×3」（約0.7秒）に合わせる
+  sfx("shake");
   const bottle = bigEl.querySelector(".bottle");
   const stack = bigEl.querySelector(".layer-stack");
   if (!quick && bottle) {
     bottle.animate(
+      // 0.2秒ごとに3回ゆれて、0.7秒くらいで止まる
       [
         { transform: "translate(0,0) rotate(0deg)" },
-        { transform: "translate(-6%,-3%) rotate(-12deg)" },
-        { transform: "translate(6%,-5%) rotate(11deg)" },
-        { transform: "translate(-5%,-2%) rotate(-10deg)" },
-        { transform: "translate(5%,-4%) rotate(9deg)" },
-        { transform: "translate(-3%,-2%) rotate(-6deg)" },
-        { transform: "translate(2%,-1%) rotate(4deg)" },
+        { transform: "translate(-6%,-3%) rotate(-12deg)", offset: 0.13 },
+        { transform: "translate(6%,-5%) rotate(11deg)", offset: 0.4 },
+        { transform: "translate(-5%,-3%) rotate(-9deg)", offset: 0.67 },
+        { transform: "translate(0,0) rotate(0deg)", offset: 0.93 },
         { transform: "translate(0,0) rotate(0deg)" },
       ],
       { duration: MS, easing: "ease-in-out" }
@@ -866,7 +867,7 @@ function shakeBigBottle() {
         b.style.width = 3 + Math.random() * 4 + "%";
         liquid.append(b);
         b.animate([{ transform: "translateY(0) scale(.4)", opacity: 0 }, { opacity: 0.9, offset: 0.3 }, { transform: "translateY(-300%) scale(1)", opacity: 0 }], {
-          duration: 700 + Math.random() * 600, delay: 150 + Math.random() * 1100, fill: "both",
+          duration: 450 + Math.random() * 300, delay: 60 + Math.random() * 400, fill: "both",
         });
       }
     }
@@ -894,6 +895,7 @@ function shakeBigBottle() {
     $("merge-swatch").style.background = mix.hex;
     $("merge-mix-name").textContent = mix.name;
     $("merge-new").hidden = !isNew;
+    if (isNew) sfx("kiran");
     $("merge-mix").hidden = false;
     showMergeTip();
     renderAll();

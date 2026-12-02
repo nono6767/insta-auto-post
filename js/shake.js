@@ -83,19 +83,19 @@ function doShake() {
   const bottle = stage.querySelector(".bottle");
   const stack = stage.querySelector(".layer-stack");
   const quick = reduceMotionShake();
-  const SHAKE_MS = quick ? 0 : 1500;
+  const SHAKE_MS = quick ? 0 : 750; // 効果音「チャプ×3」（約0.7秒）に合わせる
+  sfx("shake");
 
   if (!quick && bottle) {
     // 瓶がシャカシャカ揺れる
     bottle.animate(
+      // 0.2秒ごとに3回ゆれて、0.7秒くらいで止まる（チャプ・チャプ・チャプ）
       [
         { transform: "translate(0,0) rotate(0deg)" },
-        { transform: "translate(-7%,-3%) rotate(-14deg)" },
-        { transform: "translate(7%,-5%) rotate(13deg)" },
-        { transform: "translate(-6%,-2%) rotate(-12deg)" },
-        { transform: "translate(6%,-4%) rotate(11deg)" },
-        { transform: "translate(-4%,-2%) rotate(-8deg)" },
-        { transform: "translate(3%,-1%) rotate(5deg)" },
+        { transform: "translate(-7%,-3%) rotate(-14deg)", offset: 0.13 },
+        { transform: "translate(7%,-5%) rotate(13deg)", offset: 0.4 },
+        { transform: "translate(-6%,-3%) rotate(-11deg)", offset: 0.67 },
+        { transform: "translate(0,0) rotate(0deg)", offset: 0.93 },
         { transform: "translate(0,0) rotate(0deg)" },
       ],
       { duration: SHAKE_MS, easing: "ease-in-out" }
@@ -118,8 +118,8 @@ function doShake() {
         b.style.width = 4 + Math.random() * 6 + "%";
         liquid.append(b);
         b.animate([{ transform: "translateY(0) scale(.4)", opacity: 0 }, { opacity: 0.9, offset: 0.3 }, { transform: "translateY(-260%) scale(1)", opacity: 0 }], {
-          duration: 700 + Math.random() * 500,
-          delay: 200 + Math.random() * 900,
+          duration: 450 + Math.random() * 300,
+          delay: 60 + Math.random() * 400,
           fill: "both",
         });
       }
@@ -150,7 +150,7 @@ function doShake() {
     $("shake-result").hidden = false;
     $("shake-ok").hidden = false;
     $("shake-ok").textContent = isNew ? "やったね！" : "とじる";
-    if (isNew) newColorSparkles(stage);
+    if (isNew) { newColorSparkles(stage); sfx("kiran"); }
     renderAll();
   }, SHAKE_MS + 50);
 }

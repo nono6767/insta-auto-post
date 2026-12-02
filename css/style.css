@@ -2611,3 +2611,12 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 .pcam-after[hidden] { display: none; }
 .pcam-after button { flex: 1; min-height: 52px; }
 .pcam-after .choice-btn { background: rgb(255 255 255 / .12); color: #fff; border-color: rgb(255 255 255 / .35); }
+/* 設定：効果音 */
+.sfx-item { gap: 6px; }
+.sfx-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sfx-toggle { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; width: 76px; height: 34px; padding: 0 10px; border: 0; border-radius: 999px; background: #e9dce2; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 700; transition: background .2s; }
+.sfx-knob { position: absolute; left: 4px; top: 4px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .2); transition: left .2s; }
+.sfx-toggle[aria-checked="true"] { background: var(--rose); color: #fff; justify-content: flex-start; }
+.sfx-toggle[aria-checked="true"] .sfx-knob { left: 46px; }
+.sfx-vol input { flex: 1; accent-color: var(--rose); min-height: 32px; }
+.sfx-vol.off { opacity: .45; }
