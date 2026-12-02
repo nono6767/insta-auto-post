@@ -205,7 +205,6 @@ const SERIES_LIST = [
       { id: "kr0", name: "そらいろサテンのおめかしリボン", w: 160, h: 155, place: "neck", pw: 56, pa: 0.22, kind: "ribbon" },
       { id: "kr1", name: "いちごミルクのほそリボン", w: 160, h: 155, place: "neck", pw: 56, pa: 0.2, kind: "ribbon" },
       // 12/3 追加
-      { id: "kr8", name: "ゆめかわ星くずリボン", w: 200, h: 196, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon", grade: "super" },
       { id: "kr4", name: "ミルクティーの肉球ししゅうリボン", w: 200, h: 171, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon", grade: "rare" },
       { id: "kr3", name: "隠れ猫のいちごギンガム", w: 200, h: 160, place: "neck", pw: 56, pa: 0.32, pc: 0.5, kind: "ribbon" },
       { id: "kr6", name: "隠れ猫のミントギンガム", w: 200, h: 180, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon" },
@@ -268,6 +267,21 @@ const SERIES_LIST = [
       { id: "jr8", name: "情熱のルビーハートリボン", w: 170, h: 92, place: "neck", big: 88, pa: 0.14, pc: 0.491, kind: "ribbon", grade: "rare" },
       { id: "jr9", name: "はちみつハートのシトリンリボン", w: 170, h: 90, place: "neck", big: 88, pa: 0.14, pc: 0.493, kind: "ribbon" },
       { id: "jr10", name: "夜明けのアメジストリボン", w: 170, h: 92, place: "neck", big: 88, pa: 0.14, pc: 0.495, kind: "ribbon" },
+    ],
+  },
+  {
+    // 12/3 子猫のおめかしリボンからはずした。あとで、くるみ割り人形のシリーズのリボンとして出す（それまでは引けない・予告も出さない）
+    // id は kr8 のまま（もう持っている人がいても、なくならないように）
+    id: "nutribbon",
+    type: "ribbon",
+    name: "くるみ割り人形のリボン",
+    gachaName: "くるみ割り人形リボン",
+    catch: "",
+    color: "#c8475a",
+    preview: false,
+    pickups: [{ start: "2099-01-01" }], // まだ決まっていない（決まったら、ここに開始日を書く）
+    charms: [
+      { id: "kr8", name: "ゆめかわ星くずリボン", w: 200, h: 196, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon", grade: "super" },
     ],
   },
   {
