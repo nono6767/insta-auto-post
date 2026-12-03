@@ -577,15 +577,30 @@ function camShutter() {
   }, 1000);
   camBeep(880, 120);
 }
+// カメラの映像を、切らずにまるごと見せる（12/3 前は画面のわくいっぱいに広げて、はみ出した上下を切っていたので、
+// iPhone がたて長の映像をくれると、頭や足が切れて全身が入らなかった）
+// わく（pcam-frame）を映像と同じ形にして、使える場所のまん中に置く
+function fitCamFrame() {
+  const v = $("pcam-video"), view = $("pcam-view"), f = $("pcam-frame");
+  const img = $("pcam-shot");
+  const vw = !img.hidden && img.naturalWidth ? img.naturalWidth : v.videoWidth;
+  const vh = !img.hidden && img.naturalWidth ? img.naturalHeight : v.videoHeight;
+  if (!vw || !vh) return;
+  const W = view.clientWidth, H = view.clientHeight, ar = vw / vh;
+  let w = W, h = W / ar;
+  if (h > H) { h = H; w = H * ar; }
+  Object.assign(f.style, { left: `${(W - w) / 2}px`, top: `${(H - h) / 2}px`, width: `${w}px`, height: `${h}px`, right: "auto", bottom: "auto" });
+}
+$("pcam-video").addEventListener("loadedmetadata", fitCamFrame);
+$("pcam-video").addEventListener("resize", fitCamFrame); // 向きを変えたとき・カメラを切りかえたとき
+$("pcam-shot").addEventListener("load", fitCamFrame);
+window.addEventListener("resize", () => { if (!$("pcam").hidden) fitCamFrame(); });
+
 async function takeCamShot() {
   const v = $("pcam-video");
-  // 画面いっぱいに見えていた部分だけを保存する（カメラの映像は、画面のわくに合わせて上下か左右を少し切って見せている）
+  // カメラの映像をまるごと保存する（見えていたのと同じ。頭から足まで切らない）
   const vw = v.videoWidth, vh = v.videoHeight;
-  const box = v.getBoundingClientRect();
-  const boxAR = box.width / box.height, vidAR = vw / vh;
-  let sx = 0, sy = 0, sw = vw, sh = vh;
-  if (vidAR > boxAR) { sw = Math.round(vh * boxAR); sx = Math.round((vw - sw) / 2); } // 横が長い映像：左右を切る
-  else { sh = Math.round(vw / boxAR); sy = Math.round((vh - sh) / 2); }            // たてが長い映像：上下を切る
+  const sx = 0, sy = 0, sw = vw, sh = vh;
   const c = document.createElement("canvas");
   c.width = sw;
   c.height = sh;

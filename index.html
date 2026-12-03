@@ -756,10 +756,12 @@
       <b id="pcam-title"></b>
       <button class="pcam-icon" type="button" id="pcam-flip" aria-label="内カメラと外カメラを切りかえる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 13.5a3 3 0 0 1 5.2-2M15 12.5a3 3 0 0 1-5.2 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="m14.6 9.6-.4 1.9-1.9-.4M9.4 16.4l.4-1.9 1.9.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
-    <div class="pcam-view">
-      <video id="pcam-video" playsinline muted autoplay></video>
-      <img id="pcam-shot" alt="撮った写真" hidden>
-      <div class="pcam-guide" id="pcam-guide"></div>
+    <div class="pcam-view" id="pcam-view">
+      <div class="pcam-frame" id="pcam-frame">
+        <video id="pcam-video" playsinline muted autoplay></video>
+        <img id="pcam-shot" alt="撮った写真" hidden>
+        <div class="pcam-guide" id="pcam-guide"></div>
+      </div>
       <div class="pcam-count" id="pcam-count" aria-live="assertive" hidden></div>
       <p class="pcam-msg" id="pcam-msg" hidden></p>
     </div>
