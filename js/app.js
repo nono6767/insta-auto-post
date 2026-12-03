@@ -8,7 +8,7 @@
 // ---------- 設定（あとから変えたいときはここを直す） ----------
 
 // BGM（js/bgm.js）：はじめて使う人のデフォルト。true にすると、最初から曲が流れる（アプリを開いて最初にタップしたときから）
-const BGM_DEFAULT_ON = false;
+const BGM_DEFAULT_ON = true; // 12/3 はじめから曲を流す（iPhone は、最初に画面をさわったときに流れはじめる）
 const BGM_DEFAULT_VOLUME = 0.6;
 const BGM_DEFAULT_SONG = 0; // 0〜3（BGM.songs の番号）
 
@@ -36,7 +36,7 @@ const KCAL_PER_FAT_G = 7.2;  // 体脂肪1gあたりのカロリー
 // 保存名はすべて「n-app-」で始める（同じサイト上のほかのアプリとまざらないように）
 const STORAGE_KEY = "n-app-data";
 const LEGACY_STORAGE_KEY = "n-undou-bin.v1"; // 前の保存名（自動で引っ越す）
-const APP_VERSION = "12/3-249"; // 更新するたびに変える（設定画面に表示）
+const APP_VERSION = "12/3-250"; // 更新するたびに変える（設定画面に表示）
 
 // ---------- データの読み書き ----------
 
