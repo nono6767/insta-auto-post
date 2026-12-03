@@ -93,8 +93,8 @@ function renderSweets() {
   $("sweets-pick").classList.toggle("editing", sw.edit);
   $("sweets-items").innerHTML = s.items.map((it) => `<button type="button" class="sweets-item" data-id="${it.id}">
       <span class="sweets-icon">${it.icon || "🍬"}</span><b>${escapeHtml(it.name)}</b>
-      <small>${sweetsYen(it.yen)}円${honkiNow && it.kcal ? `・${it.kcal}kcal` : ""}</small>${sw.edit ? `<i class="sweets-pen">✎</i>` : ""}</button>`).join("")
-    + `<button type="button" class="sweets-item add" id="sweets-add"><span class="sweets-icon">＋</span><b>登録する</b><small>よく食べるもの</small></button>`;
+      <small>${sweetsYen(it.yen)}円${honkiNow && it.kcal ? `<br>${it.kcal}kcal` : ""}</small>${sw.edit ? `<i class="sweets-pen">✎</i>` : ""}</button>`).join("")
+    + `<button type="button" class="sweets-item add" id="sweets-add"><span class="sweets-icon">＋</span><b>登録する</b></button>`;
   $("sweets-items").querySelectorAll(".sweets-item[data-id]").forEach((b) => b.addEventListener("click", () => {
     const it = s.items.find((x) => x.id === b.dataset.id);
     if (!it) return;
