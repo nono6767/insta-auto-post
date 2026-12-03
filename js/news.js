@@ -468,18 +468,19 @@ Object.defineProperty(TOURS, "sweets", { enumerable: true, get: () => [
   ...(typeof honkiOn === "function" && honkiOn() ? [{ keep: true, sel: "#sweets-total", up: ".sweets-money", text: "<b>本気モード</b>では、がまんしたおやつのカロリーを<br>「今月あと何kcal」から<b>ひいて</b>、<br>食べたときは<b>足す</b>よ" }] : []),
   { keep: true, sel: "#sweets-deco", nextLabel: "着せ替えてみる", text: "スイーツ貯金の瓶も<b>着せ替え</b>できるよ！<br>ガチャで集めた<b>チャームやリボン</b>を、<br>貯金箱とは別々にかざれるよ", after: () => $("sweets-deco").click() },
 ] });
-// はじめて貯金のページを開いた人：2つあること → スイーツ貯金 → 着せ替え → 貯金箱 の順に
+// はじめて貯金のページを開いた人：2つあること → スイーツ貯金 → 着せ替え → 貯金箱 の順に（7まい。本気モードのときは+1）
 Object.defineProperty(TOURS, "savingsNew", { enumerable: true, get: () => {
-  const sw = TOURS.sweets;
   const jarView = () => typeof showSavingsView === "function" && showSavingsView("jar");
+  const honki = typeof honkiOn === "function" && honkiOn();
   return [
     { keep: true, before: sweetsView, sel: ".savings-switch", text: "貯金は<b>2つ</b>あるよ！<br>おやつをがまんして貯める<b>「スイーツ貯金」</b>と、<br>本物の貯金を記録する<b>「貯金箱」</b>" },
-    { keep: true, sel: ".sv-switch-btn[data-sv='sweets']", text: "まずは<b>スイーツ貯金</b>から説明するね" },
-    ...sw.slice(1, -1),
-    { keep: true, sel: "#sweets-deco", text: "瓶は<b>着せ替え</b>できるよ！<br>ガチャで集めた<b>チャームやリボン</b>をつけて、<br>自分だけの瓶にしてね" },
+    { keep: true, sel: "#sweets-pick", text: "<b>おやつが食べたくなったら</b>、ここを開いて<br>食べたいおやつをタップ。<br>よく食べるものは「<b>＋登録する</b>」で追加できるよ" },
+    { keep: true, sel: "#sweets-jar", art: `<div class="ta-sweets"><span class="ta-sw-yes">がまんする</span><span class="ta-sw-no">食べる</span></div>`, text: "<b>がまんしたら</b>、おやつの値段が<b>コイン</b>になって<br>瓶にたまるよ（本物のお金は動かないよ）。<br>「<b>食べる</b>」を選んでも、もちろんOK！" },
+    { keep: true, sel: "#sweets-goal", text: "<b>ごほうびの目標</b>を決めると、<br>「あと○○円で美容院」みたいに出るよ。<br>達成したら<b>お祝い</b>！" },
+    ...(honki ? [{ keep: true, sel: "#sweets-total", up: ".sweets-money", text: "<b>本気モード</b>では、がまんしたおやつのカロリーを<br>「今月あと何kcal」から<b>ひいて</b>、<br>食べたときは<b>足す</b>よ" }] : []),
+    { keep: true, sel: "#sweets-deco", text: "瓶は<b>着せ替え</b>できるよ！<br>ガチャで集めた<b>チャームやリボン</b>をつけてね。<br>スイーツ貯金と貯金箱、<b>どっちの瓶も</b>かざれるよ" },
     { keep: true, before: jarView, sel: ".sv-switch-btn[data-sv='jar']", text: "となりの<b>「貯金箱」</b>は、<br>本物の貯金を記録するところだよ" },
-    ...TOURS.savings.slice(0, -1).map((st, i) => ({ ...st, keep: true, before: i === 0 ? undefined : st.before })),
-    { keep: true, sel: "#savings-deco", text: "貯金箱の瓶も<b>着せ替え</b>できるよ。<br>スイーツ貯金の瓶とは、別々にかざれるよ" },
+    { keep: true, sel: ["#savings-setup-btn", "#savings-weekly", "#savings-jar"], text: "まずは<b>目標の金額</b>を決めよう。<br>目標の日を入れると、<br>毎週いくら入れたらいいか計算するよ" },
   ];
 } });
 let TOUR_STEPS = TOURS.home;
