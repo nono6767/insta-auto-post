@@ -480,6 +480,22 @@
       <p class="hint wx-note">カロリーは「運動でふえた分」（Apple Watch のアクティブカロリーと同じ考え）。脂肪1g＝7.2kcal で計算しているよ</p>
     </div>
   </div>
+  <!-- わたしのメニュー（本気モードの「今日の目標」をタップ） -->
+  <div class="wx-page honki-page menu-page" id="menu-page" role="dialog" aria-modal="true" aria-labelledby="menu-page-title" hidden>
+    <div class="wx-page-top">
+      <button class="wx-back" type="button" id="menu-back">‹ もどる</button>
+      <h2 id="menu-page-title">わたしのメニュー</h2>
+      <span></span>
+    </div>
+    <div class="wx-page-body">
+      <div class="menu-tabs" id="menu-tabs" role="group" aria-label="表示">
+        <button type="button" data-tab="today" aria-pressed="true">今日</button>
+        <button type="button" data-tab="week" aria-pressed="false">1週間</button>
+        <button type="button" data-tab="me" aria-pressed="false">わたしのこと</button>
+      </div>
+      <div class="menu-body" id="menu-body"></div>
+    </div>
+  </div>
   <!-- 天気のページ（ホームの天気をタップ） -->
   <div class="wx-page" id="wx-detail" role="dialog" aria-modal="true" aria-labelledby="wx-detail-title" hidden>
     <div class="wx-page-top">
@@ -1002,5 +1018,6 @@
   <script src="js/news.js"></script>
   <script src="js/sound.js"></script>
   <script src="js/honki.js"></script>
+  <script src="js/menu.js"></script>
 </body>
 </html>

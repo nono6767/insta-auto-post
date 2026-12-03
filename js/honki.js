@@ -143,7 +143,9 @@ function honkiToday() {
   const goal = Math.max(0, Math.ceil((HONKI_MONTH_KCAL - before) / daysLeft));
   return { goal, done, left: Math.max(0, goal - done) };
 }
-const honkiTodayHtml = (t) => `<span class="honki-today">今日の目標 <b>${t.goal.toLocaleString()}</b>kcal${t.goal ? `<span class="honki-today-now">${t.left > 0 ? `いま ${Math.round(t.done)} ・あと <em>${Math.round(t.left)}</em>kcal` : `<em>今日の分クリア！</em>`}</span>` : ""}</span>`;
+const honkiTodayHtml = (t) => (t.off && !t.done
+  ? `<span class="honki-today">今日は<b>お休みの日</b><span class="honki-today-now">ゆっくり休んでね</span><span class="honki-menu-go">メニュー ›</span></span>`
+  : `<span class="honki-today">今日の目標 <b>${t.goal.toLocaleString()}</b>kcal${t.goal ? `<span class="honki-today-now">${t.left > 0 ? `いま ${Math.round(t.done)} ・あと <em>${Math.round(t.left)}</em>kcal` : `<em>今日の分クリア！</em>`}</span>` : ""}<span class="honki-menu-go">メニュー ›</span></span>`);
 
 // ---------- 合言葉（設定の「アプリの版」を5回タップ） ----------
 async function sha256(text) {
