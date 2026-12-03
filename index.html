@@ -414,20 +414,22 @@
           <span class="settings-label">お知らせ</span>
           <span class="settings-sub">新しくなったこと</span>
         </button>
-        <div class="settings-item sfx-item">
-          <div class="sfx-row">
-            <span class="settings-label">効果音</span>
-            <button class="sfx-toggle" type="button" id="sfx-toggle" role="switch" aria-checked="false" aria-label="効果音のオン・オフ"><span class="sfx-knob"></span><span class="sfx-toggle-text">オフ</span></button>
+        <div class="sfx-pair">
+          <div class="settings-item sfx-item">
+            <div class="sfx-row">
+              <span class="settings-label">効果音</span>
+              <button class="sfx-toggle" type="button" id="sfx-toggle" role="switch" aria-checked="false" aria-label="効果音のオン・オフ"><span class="sfx-knob"></span><span class="sfx-toggle-text">オフ</span></button>
+            </div>
+            <label class="sfx-row sfx-vol" id="sfx-row-vol"><span class="settings-sub">音量</span><input type="range" id="sfx-volume" min="0" max="100" step="5" aria-label="効果音の音量"></label>
           </div>
-          <label class="sfx-row sfx-vol" id="sfx-row-vol"><span class="settings-sub">音量</span><input type="range" id="sfx-volume" min="0" max="100" step="5" aria-label="効果音の音量"></label>
-        </div>
-        <div class="settings-item sfx-item">
-          <div class="sfx-row">
-            <span class="settings-label">BGM</span>
-            <button class="sfx-toggle" type="button" id="bgm-toggle" role="switch" aria-checked="false" aria-label="BGMのオン・オフ"><span class="sfx-knob"></span><span class="sfx-toggle-text">オフ</span></button>
+          <div class="settings-item sfx-item">
+            <div class="sfx-row">
+              <span class="settings-label">BGM</span>
+              <button class="sfx-toggle" type="button" id="bgm-toggle" role="switch" aria-checked="false" aria-label="BGMのオン・オフ"><span class="sfx-knob"></span><span class="sfx-toggle-text">オフ</span></button>
+            </div>
+            <label class="sfx-row sfx-vol" id="bgm-row-song"><span class="settings-sub">曲</span><select id="bgm-song" class="bgm-song" aria-label="BGMの曲"></select></label>
+            <label class="sfx-row sfx-vol" id="bgm-row-vol"><span class="settings-sub">音量</span><input type="range" id="bgm-volume" min="0" max="100" step="5" aria-label="BGMの音量"></label>
           </div>
-          <label class="sfx-row sfx-vol" id="bgm-row-song"><span class="settings-sub">曲</span><select id="bgm-song" class="bgm-song" aria-label="BGMの曲"></select></label>
-          <label class="sfx-row sfx-vol" id="bgm-row-vol"><span class="settings-sub">音量</span><input type="range" id="bgm-volume" min="0" max="100" step="5" aria-label="BGMの音量"></label>
         </div>
         <button class="settings-item" type="button" id="settings-weight">
           <span class="settings-label">体重を変える</span>

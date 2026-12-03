@@ -2911,3 +2911,21 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 .ta-sweets span { padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; }
 .ta-sw-yes { background: var(--rose); color: #fff; }
 .ta-sw-no { border: 1.5px solid var(--line); background: #fff; color: var(--ink); }
+/* 設定：効果音とBGMを横に2つ並べて、小さく（12/3） */
+.sfx-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sfx-pair .sfx-item { min-width: 0; align-content: start; gap: 4px; padding: 10px 10px; }
+.sfx-pair .sfx-row { gap: 6px; }
+.sfx-pair .settings-label { font-size: 14px; white-space: nowrap; }
+.sfx-pair .sfx-toggle { width: 58px; height: 28px; padding: 0 8px; font-size: 11px; flex: none; }
+.sfx-pair .sfx-knob { width: 20px; height: 20px; }
+.sfx-pair .sfx-toggle[aria-checked="true"] .sfx-knob { left: 34px; }
+.sfx-pair .sfx-vol .settings-sub { font-size: 11px; white-space: nowrap; }
+.sfx-pair .sfx-vol input { min-width: 0; min-height: 28px; }
+.sfx-pair .bgm-song { min-width: 0; width: 100%; min-height: 30px; font-size: 13px; padding: 0 4px; }
+.sfx-pair .sfx-item { box-sizing: border-box; width: 100%; padding: 10px 8px; overflow: hidden; }
+.sfx-pair .sfx-toggle { width: 52px; padding: 0 6px; font-size: 10.5px; }
+.sfx-pair .sfx-toggle[aria-checked="true"] .sfx-knob { left: 28px; }
+.sfx-pair .sfx-vol input, .sfx-pair .bgm-song { flex: 1 1 0; width: 0; min-width: 0; }
+.sfx-pair .sfx-vol { gap: 4px; }
+.sfx-pair #bgm-row-song .settings-sub { display: none; } /* 曲の名前が切れないように */
+.sfx-pair .bgm-song { font-size: 12px; }
