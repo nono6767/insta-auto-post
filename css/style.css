@@ -2906,3 +2906,8 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 .sweets-items .sweets-item b { font-size: 12px; }
 .sweets-items .sweets-item small { font-size: 10px; line-height: 1.3; }
 .sweets-pen { top: 2px; right: 4px; font-size: 10px; }
+/* チュートリアル：スイーツ貯金の2つのボタン */
+.ta-sweets { display: flex; justify-content: center; gap: 8px; margin: 2px 0 4px; }
+.ta-sweets span { padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.ta-sw-yes { background: var(--rose); color: #fff; }
+.ta-sw-no { border: 1.5px solid var(--line); background: #fff; color: var(--ink); }

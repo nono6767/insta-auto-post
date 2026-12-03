@@ -445,7 +445,7 @@ TOURS.charm = [
 const TOUR_SEEN_KEY = { clothes: "clothes3" }; // 11/29 服 → 姿勢タブになって作り直し
 const tourSeenKey = (name) => TOUR_SEEN_KEY[name] || name;
 TOURS.savings = [
-  { sel: "#savings-jar", text: "これが<b>貯金瓶</b>。<br>入れた分だけコインがたまっていくよ" },
+  { before: () => typeof showSavingsView === "function" && showSavingsView("jar"), sel: "#savings-jar", text: "これが<b>貯金瓶</b>。<br>入れた分だけコインがたまっていくよ" },
   { sel: "#savings-setup-btn", text: "まずは<b>目標の金額</b>を決めよう。<br>毎週いくら入れたらいいか計算するよ" },
   { sel: "#savings-weekly", text: "毎週の分を入れたら押してね。<br><b>コイン+5</b>（1週間に1回）" },
   { sel: "#savings-extra", text: "追加で入れたときはこっち。<br><b>コイン+3</b>（1日1回）" },
@@ -456,6 +456,18 @@ TOURS.savings = [
     after: () => { $("savings-deco").click(); },
   },
 ];
+// スイーツ貯金（12/3）。本気モードのときだけ、カロリーの説明も
+const sweetsView = () => typeof showSavingsView === "function" && showSavingsView("sweets");
+Object.defineProperty(TOURS, "sweets", { enumerable: true, get: () => [
+  { keep: true, before: sweetsView, sel: ".savings-switch", text: "貯金のページは<b>「スイーツ貯金」</b>と<b>「貯金箱」</b>の2つになったよ。<br>開くと、はじめはスイーツ貯金" },
+  { keep: true, sel: "#sweets-pick", text: "<b>おやつが食べたくなったら</b>、ここを開いてね。<br>食べたいおやつをタップするよ" },
+  { keep: true, sel: "#sweets-edit-toggle", text: "よく食べるおやつは「<b>＋登録する</b>」で追加。<br>「<b>編集</b>」で名前・金額を直せるよ" + (typeof honkiOn === "function" && honkiOn() ? "（カロリーも）" : "") },
+  { keep: true, sel: "#sweets-jar", art: `<div class="ta-sweets"><span class="ta-sw-yes">がまんする</span><span class="ta-sw-no">食べる</span></div>`, text: "「<b>がまんする</b>」を選ぶと<b>ちょりん</b>！<br>おやつの値段が<b>コイン</b>になって、瓶にたまるよ<br>（本物のお金は動かないよ）" },
+  { keep: true, sel: "#sweets-k", up: ".sweets-k", text: "「<b>食べる</b>」を選んでもだいじょうぶ。<br>「おいしく食べてね」って言うよ。<br>まちがえたときは「取り消す」でもどせるよ" },
+  { keep: true, sel: "#sweets-goal", text: "<b>ごほうびの目標</b>を決めると、<br>「あと○○円で美容院」みたいに出るよ。<br>達成したら<b>お祝い</b>！" },
+  ...(typeof honkiOn === "function" && honkiOn() ? [{ keep: true, sel: "#sweets-total", up: ".sweets-money", text: "<b>本気モード</b>では、がまんしたおやつのカロリーを<br>「今月あと何kcal」から<b>ひいて</b>、<br>食べたときは<b>足す</b>よ" }] : []),
+  { keep: true, sel: "#sweets-deco", text: "スイーツ貯金の瓶も<b>着せ替え</b>できるよ。<br>貯金箱とは別々にかざれるよ" },
+] });
 let TOUR_STEPS = TOURS.home;
 let tourName = "home";
 
@@ -683,6 +695,14 @@ document.querySelectorAll(".tabbar-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     const page = btn.dataset.page;
     if (!["meals", "body", "clothes", "savings"].includes(page)) return; // 画面を開いたときに自動で出すのは、この4つだけ
+    // 貯金：スイーツ貯金の説明をまだ見ていなければ、だれにでも1回だけ（新しくできたので）
+    if (page === "savings" && !(data.toursSeen && data.toursSeen.sweets)) {
+      setTimeout(() => {
+        const busy = (tourEl && !tourEl.hidden) || document.querySelector(".modal-backdrop:not([hidden])");
+        if (!busy && !$("page-savings").hidden) startTour_("sweets");
+      }, 450);
+      return;
+    }
     // 貯金：もう金額やチャームを設定している人には出さない（何度も出ないように「見た」にしておく）
     // もう記録がある人には出さない（何度も出ないように「見た」にしておく）
     if (alreadyUsed(page)) return markTourSeen(page);
@@ -785,7 +805,8 @@ const TOUR_MENU = [
   { name: "meals", label: "ごはんの記録", sub: "花まる・おやつの星", open: () => openTab("meals") },
   { name: "body", label: "からだの記録", sub: "体調・お通じ・生理", open: () => openTab("body") },
   { name: "clothes", label: "姿勢チェックと好きな服", sub: "写真で姿勢・見くらべ", open: () => openTab("clothes") },
-  { name: "savings", label: "貯金瓶", sub: "目標・着せ替え", open: () => openTab("savings") },
+  { name: "sweets", label: "スイーツ貯金", sub: "がまん・ごほうび目標", open: () => openTab("savings") },
+  { name: "savings", label: "貯金箱（貯金瓶）", sub: "目標・着せ替え", open: () => openTab("savings") },
   { name: "month", label: "月の記録", sub: "カレンダー・まとめ", open: () => openMonth("all"), wait: 700 },
   { name: "gacha", label: "ガチャ", sub: "無料・11連・かけら", open: () => openGacha(), wait: 700 },
   { name: "backup", label: "バックアップ", sub: "記録を守る保存のしかた", open: hideSettingsForTour },
