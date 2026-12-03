@@ -511,12 +511,16 @@ const lvName = (lv) => (HONKI_LEVELS.find(([k]) => k === (lv || "normal")) || HO
     // 運動の1つずつに、強さとカロリー
     const logs = [...dayLogs(key)].sort((a, b) => a.ts - b.ts);
     box.querySelector(".md-logs")?.classList.add("honki");
-    box.querySelectorAll(".md-logs li").forEach((li, i) => {
-      const log = logs[i];
-      if (!log) return;
+    // まとめた行は合計のカロリー（強さは、全部同じときだけ）。開いた1つずつには、それぞれの強さとカロリー
+    box.querySelectorAll(".md-logs li").forEach((li) => {
+      const ls = (li.dataset.ids || "").split(",").map((id) => logs.find((l) => l.id === id)).filter(Boolean);
+      if (!ls.length) return;
+      const kc = ls.reduce((t, l) => t + honkiKcalOf(l), 0);
+      const lvs = [...new Set(ls.map((l) => l.lv || "normal"))];
+      const watch = ls.every((l) => l.akcal > 0) ? "⌚" : ls.some((l) => l.akcal > 0) ? "⌚" : "";
       const tag = document.createElement("span");
       tag.className = "md-honki";
-      tag.textContent = `${lvName(log.lv)}・${Math.round(honkiKcalOf(log))}kcal${log.akcal > 0 ? "⌚" : ""}`;
+      tag.textContent = `${lvs.length === 1 ? lvName(lvs[0]) + "・" : ""}${Math.round(kc)}kcal${watch}`;
       li.querySelector(".md-min").after(tag);
     });
     // その日の本気の合計と、体重

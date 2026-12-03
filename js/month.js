@@ -171,6 +171,7 @@ function drawMonthLegend() {
 }
 
 // 選んだ日の記録
+const monthOpenGroups = new Set(); // 開いている「同じ運動のまとまり」（日付:種目）
 function drawMonthDay() {
   const box = $("month-day");
   if (!monthPick || monthPick.slice(0, 7) !== monthOf) return void (box.hidden = true);
@@ -232,15 +233,41 @@ function drawMonthDay() {
   }
   // その日の運動の記録を1つずつ出して、ここで直せる・足せるようにする
   if (!future && (monthTab === "all" || monthTab === "exercise")) {
+    // 同じ運動は1行にまとめる（合計の分数）。2回以上あるときは「○回 ▾」で開くと、1つずつ直せる（12/3）
     const list = document.createElement("ul");
     list.className = "md-logs";
+    const groups = [];
     for (const log of [...logs].sort((a, b) => a.ts - b.ts)) {
+      let g = groups.find((x) => x.type === log.type);
+      if (!g) groups.push((g = { type: log.type, logs: [] }));
+      g.logs.push(log);
+    }
+    const one = (log, child) => {
       const sp = sportById(log.type) || { name: log.type, color: "#ddd" };
       const li = document.createElement("li");
+      li.className = child ? "md-child" : "";
+      li.dataset.ids = log.id;
       li.innerHTML = `<span class="dot" style="--c:${sp.color}"></span><span class="md-name"></span><span class="md-min">${log.min}分</span><button class="fix-btn" type="button">直す</button>`;
-      li.querySelector(".md-name").textContent = sp.name;
+      li.querySelector(".md-name").textContent = child ? `${new Date(log.ts).getHours()}:${String(new Date(log.ts).getMinutes()).padStart(2, "0")}` : sp.name;
       li.querySelector(".fix-btn").addEventListener("click", () => openEditSheet(log));
+      return li;
+    };
+    for (const g of groups) {
+      if (g.logs.length === 1) { list.append(one(g.logs[0], false)); continue; }
+      const sp = sportById(g.type) || { name: g.type, color: "#ddd" };
+      const openKey = key + ":" + g.type;
+      const open = monthOpenGroups.has(openKey);
+      const li = document.createElement("li");
+      li.className = "md-group";
+      li.dataset.ids = g.logs.map((l) => l.id).join(",");
+      li.innerHTML = `<span class="dot" style="--c:${sp.color}"></span><span class="md-name"></span><span class="md-min">${sumMin(g.logs)}分</span><button class="fix-btn md-open" type="button" aria-expanded="${open}">${g.logs.length}回 ${open ? "▴" : "▾"}</button>`;
+      li.querySelector(".md-name").textContent = sp.name;
+      li.querySelector(".md-open").addEventListener("click", () => {
+        if (monthOpenGroups.has(openKey)) monthOpenGroups.delete(openKey); else monthOpenGroups.add(openKey);
+        drawMonthDay();
+      });
       list.append(li);
+      if (open) for (const log of g.logs) list.append(one(log, true));
     }
     const exRow = box.querySelector('.md-row [data-go="exercise"]')?.closest(".md-row");
     if (exRow) exRow.after(list);
