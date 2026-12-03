@@ -282,9 +282,50 @@ function drawPosture(canvas, img, rec, opt = {}) {
 }
 
 function findingsHtml(rec) {
+  const care = postureCareOn() ? postureCareMaker() : null;
   return postureFindings(rec)
-    .map((f) => `<div class="posture-find${f.good ? " good" : ""}"><b>${f.title}</b>${f.line ? `<span>${f.line}</span>` : ""}</div>`)
+    .map((f) => `<div class="posture-find${f.good ? " good" : ""}"><b>${f.title}</b>${f.line ? `<span>${f.line}</span>` : ""}${care ? care(f) : ""}</div>`)
     .join("");
+}
+
+// ---------- 本気モードだけ：ほぐす筋肉・鍛える筋肉・おすすめエクササイズ（中身は js/posture-care.js） ----------
+const postureCareOn = () => typeof POSTURE_CARE !== "undefined" && typeof honkiOn === "function" && honkiOn();
+// 結果の id（後ろからは "shoulder:left" など）→ POSTURE_CARE のキーと、高い側・低い側
+function postureCareKey(id) {
+  const [key, side] = String(id).split(":");
+  const high = side === "left" ? "左" : side === "right" ? "右" : "";
+  const low = side === "left" ? "右" : side === "right" ? "左" : "";
+  return { key, fill: (t) => t.replace(/\{high\}/g, high).replace(/\{low\}/g, low) };
+}
+// 1つの画面の中で、同じ筋肉・種目は1回だけ出す（前の結果で出したものは、あとの結果ではとばす）
+function postureCareMaker() {
+  const shown = new Set();
+  return (f) => {
+    if (f.good) return `<div class="posture-care keep">今の姿勢をキープ</div>`;
+    const { key, fill } = postureCareKey(f.id);
+    const c = POSTURE_CARE[key];
+    if (!c) return "";
+    const pick = (list, name) => list.map((x) => (typeof x === "string" ? { text: fill(x) } : { text: fill(x.name), why: x.why && fill(x.why) }))
+      .filter((x) => { const k = name + ":" + x.text; if (shown.has(k)) return false; shown.add(k); return true; });
+    const rel = pick(c.release || [], "m"), str = pick(c.strengthen || [], "m"), ex = pick(c.exercises || [], "e");
+    if (!rel.length && !str.length && !ex.length) return `<div class="posture-care"><p class="pc-same">ほぐす筋肉・鍛える筋肉・エクササイズは、上と同じだよ</p></div>`;
+    const chips = (list) => `<div class="pc-chips">${list.map((x) => `<span>${x.text}</span>`).join("")}</div>`;
+    return `<div class="posture-care">
+      ${rel.length ? `<h4>ほぐす筋肉</h4>${chips(rel)}` : ""}
+      ${str.length ? `<h4>鍛える筋肉</h4>${chips(str)}` : ""}
+      ${ex.length ? `<h4>おすすめエクササイズ</h4><ul class="pc-ex">${ex.map((x) => `<li><b>${x.text}</b>${x.why ? `<span>${x.why}</span>` : ""}</li>`).join("")}</ul>` : ""}
+    </div>`;
+  };
+}
+// 結果の id から、おすすめエクササイズの名前（重なりなし）。わたしのメニューの「整える」で使う
+function postureCareExercises(ids) {
+  if (typeof POSTURE_CARE === "undefined") return [];
+  const out = [];
+  for (const id of ids) {
+    const c = POSTURE_CARE[postureCareKey(id).key];
+    for (const x of (c && c.exercises) || []) if (!out.includes(x.name)) out.push(x.name);
+  }
+  return out;
 }
 const viewJa = (v) => (v === "side" ? "横から" : "後ろから");
 const mdJa = (key) => `${Number(key.slice(5, 7))}/${Number(key.slice(8))}`;

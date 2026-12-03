@@ -200,7 +200,10 @@ function itemNote(it, k) {
     return `下半身とおしりを中心に。${left ? `今週あと${left}回` : "今週はこれで3回目"}`;
   }
   const p = menuPosture();
-  if (p && p.ids.length) return p.ids.slice(0, 2).map((id) => `${MENU_FOCUS[id][0]} → ${MENU_FOCUS[id][1]}`).join("／");
+  if (p && p.ids.length) {
+    const ex = typeof postureCareExercises === "function" ? postureCareExercises(p.ids).slice(0, 4) : [];
+    return p.ids.slice(0, 2).map((id) => `${MENU_FOCUS[id][0]} → ${MENU_FOCUS[id][1]}`).join("／") + (ex.length ? `<br>おすすめ：${ex.join("・")}` : "");
+  }
   return "体幹（おなかの奥）を意識して";
 }
 
