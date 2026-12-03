@@ -19,7 +19,7 @@ const NEWS = [
       {
         icon: `<span class="news-dot" style="--c:#8ec5ea">☀️</span>`,
         head: "天気をタップすると、くわしく見られるよ",
-        text: "ホームの天気を押すと、このあとの雨や1時間ごとの天気、週間予報が出るよ",
+        text: "ホームの天気を押すと、このあとの雨や1時間ごとの天気、今日と明日の気温と服のめやすが見られるよ",
       },
     ],
   },
@@ -840,8 +840,12 @@ TOURS["news:2026-11-posture"] = [
 TOURS["news:2026-12-sound-weather"] = [
   { keep: true, before: openSettingsNow, sel: ".sfx-pair", text: "<b>効果音</b>と<b>BGM</b>は、設定のここで調節できるよ。<br>スイッチで<b>オン・オフ</b>、バーで<b>音量</b>" },
   { keep: true, sel: "#bgm-song", text: "BGMの<b>曲</b>はここで選べるよ。<br>好きな曲にしてね" },
-  { keep: true, before: () => { hideSettingsForTour(); openTabNow("home")(); }, sel: "#weather", text: "ホームの<b>天気</b>をタップすると、<br>このあとの雨や、1時間ごとの天気、<br><b>週間予報</b>が見られるよ" },
-  { keep: true, text: "新しくなったところは、これでぜんぶ！<br>音楽といっしょに、今日もがんばろうね♪", last: true },
+  { keep: true, before: () => { hideSettingsForTour(); openTabNow("home")(); }, sel: "#weather", nextLabel: "開いてみる", text: "ホームの<b>天気</b>をタップすると、<br><b>くわしい天気のページ</b>が開くよ" },
+  { keep: true, before: () => typeof openWeatherDetail === "function" && openWeatherDetail(), sel: "#wx-detail-rain", up: ".wx-sec", text: "<b>このあとの雨</b>が、ひと目でわかるよ。<br>傘がいるかどうかも教えてくれるよ" },
+  { keep: true, sel: "#wx-detail-hours", up: ".wx-sec", text: "<b>1時間ごと</b>の天気・気温・雨の確率。<br>横にスクロールすると、<b>明日の夜まで</b>見られるよ" },
+  { keep: true, sel: "#wx-detail-days", up: ".wx-sec", text: "<b>今日と明日</b>の最高気温と、<br>どんな<b>服</b>がいいかのめやすも出るよ" },
+  { keep: true, sel: "#wx-detail-pref", text: "地域は、ここから<b>変えられる</b>よ。<br>「‹ もどる」でホームにもどるよ" },
+  { keep: true, before: () => { if (!$("wx-detail").hidden) $("wx-detail-close").click(); }, text: "新しくなったところは、これでぜんぶ！<br>音楽といっしょに、今日もがんばろうね♪", last: true },
 ];
 const TOUR_MENU = [
   { name: "home", label: "アプリのはじめかた", sub: "ホームのボタン", open: () => {} },
