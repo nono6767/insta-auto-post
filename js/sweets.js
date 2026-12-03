@@ -352,3 +352,12 @@ $("sweets-goal-form").addEventListener("submit", (e) => {
 
 if (!$("page-savings").hidden) showSavingsView("sweets");
 else { $("page-savings").classList.add("sweets-mode"); }
+
+// 演出がおわったら、しるしをはずす（ほかの画面から戻ったときに、また「+300」が落ちてこないように。
+// 画面がかくれて、また出ると、ついたままのアニメーションは最初から動きなおしてしまう）
+for (const id of ["sweets-drop", "sweets-total", "sweets-bubble"]) {
+  $(id).addEventListener("animationend", (e) => { if (e.target === e.currentTarget) e.currentTarget.classList.remove("go", "bump", "pop"); });
+}
+for (const id of ["sweets-jar", "savings-jar"]) {
+  $(id).addEventListener("animationend", (e) => { if (e.target.classList.contains("coin")) e.target.classList.remove("drop"); });
+}
