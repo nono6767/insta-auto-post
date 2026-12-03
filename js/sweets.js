@@ -86,7 +86,7 @@ function renderSweets() {
     const saved = sweetsGoalSaved();
     const p = Math.min(100, (saved / g.yen) * 100);
     gb.innerHTML = `<span class="sweets-goal-line">あと <b>${sweetsYen(Math.max(0, g.yen - saved))}</b>円で <b>${escapeHtml(g.name)}</b></span>
-      <span class="sweets-bar"><i style="width:${p.toFixed(1)}%"></i></span><small>${sweetsYen(saved)} / ${sweetsYen(g.yen)}円</small>`;
+      <span class="sweets-bar"><i style="width:${p.toFixed(1)}%"></i></span>`;
   }
   // おやつのボタン
   $("sweets-edit-toggle").textContent = sw.edit ? "おわる" : "編集";
@@ -149,8 +149,20 @@ function renderSweetsJar() {
   }
   const last = sweetsLastCoins;
   sweetsLastCoins = coins.length;
-  renderCoinJar($("sweets-jar"), coins.map((e) => ({ ...e, type: e.yen >= 500 ? "extra" : "weekly" })), { planned, store: s, last, label: "スイーツ貯金の瓶" });
+  renderCoinJar($("sweets-jar"), coins.map((e) => ({ ...e, type: e.yen >= 500 ? "extra" : "weekly" })), { planned, store: s, last, deco: sweetsDeco(), label: "スイーツ貯金の瓶", height: SWEETS_JAR_H });
 }
+const SWEETS_JAR_H = 170; // 下のおやつのボタンまで見えるように、貯金箱より小さめ
+// 着せ替え（貯金箱と同じ画面。記録は data.sweets.deco）
+function sweetsDeco() {
+  const s = sweets();
+  if (!s.deco) s.deco = { charms: [] };
+  return s.deco;
+}
+$("sweets-deco").addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (typeof openCharmPicker !== "function") return;
+  openCharmPicker({ ...sweetsDeco(), id: "sweets-jar", bottle: SAVINGS_BOTTLE_ID, layers: [], flowers: 0, savings: "sweets" });
+});
 $("sweets-jar").addEventListener("click", (e) => bounceCoins(e, $("sweets-jar")));
 $("sweets-jar").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bounceCoins(null, $("sweets-jar")); } });
 

@@ -184,16 +184,17 @@ async function renderSavingsJar() {
   const s = savings();
   const deps = [...s.deposits].sort((a, b) => a.ts - b.ts);
   const planned = deps.length + (savingsReady() ? timesLeft() : 0);
-  await renderCoinJar($("savings-jar"), deps, { planned, store: s, last: lastCoinCount, deco: savingsDeco(), label: "貯金瓶" });
+  await renderCoinJar($("savings-jar"), deps, { planned, store: s, last: lastCoinCount, deco: savingsDeco(), label: "貯金瓶", height: SAVINGS_JAR_H });
   lastCoinCount = deps.length;
 }
 // コインの瓶を描く（貯金箱とスイーツ貯金で同じしくみ）
 // deps：コイン1枚ずつ（古い順）。planned：目標までに入る予定の枚数（コインの大きさを決める）
 // store.coinPlan に「いちど決めた枚数」を覚えておく。last：前に描いた枚数（それより後のコインは落ちてくる）
-async function renderCoinJar(el, deps, { planned = 0, store, last = null, deco = null, label = "貯金瓶" }) {
+const SAVINGS_JAR_H = 240; // 貯金箱の瓶の高さ（12/3 270→240 少しコンパクトに）
+async function renderCoinJar(el, deps, { planned = 0, store, last = null, deco = null, label = "貯金瓶", height = SAVINGS_JAR_H }) {
   // 瓶とチャームのしくみ（js/bigbottles.js・js/shelf.js）を読みこんでから描く
-  if (typeof bigBottleById !== "function" || typeof charmsHtml !== "function") return new Promise((r) => setTimeout(() => r(renderCoinJar(el, deps, { planned, store, last, deco, label })), 0));
-  // 瓶の絵は、大瓶の「まんまる」（チャームとリボンをつけられる形）。大きさは今までと同じ高さ270px
+  if (typeof bigBottleById !== "function" || typeof charmsHtml !== "function") return new Promise((r) => setTimeout(() => r(renderCoinJar(el, deps, { planned, store, last, deco, label, height })), 0));
+  // 瓶の絵は、大瓶の「まんまる」（チャームとリボンをつけられる形）
   const bottle = bigBottleById(SAVINGS_BOTTLE_ID);
   const g = await loadMaskGrid();
   let coins = "";
@@ -209,10 +210,10 @@ async function renderCoinJar(el, deps, { planned = 0, store, last = null, deco =
   }
   const mask = `url(big/${bottle.id}-mask.webp)`;
   // 幅もピクセルで指定しておく（iPhone の Safari で幅が0になって瓶が見えなくなるのを防ぐ）
-  const jarWidth = ((270 * bottle.w) / bottle.h).toFixed(1);
+  const jarWidth = ((height * bottle.w) / bottle.h).toFixed(1);
   // チャームとリボン（大瓶と同じしくみ）
   const ch = deco && typeof charmsHtml === "function" ? charmsHtml(bottle, charmsOf(deco), ribbonOf(deco), hangsOf(deco), chainAtOf(deco)) : { html: "", hasTop: false };
-  el.innerHTML = `<div class="bottle big-bottle savings-bottle" style="aspect-ratio:${bottle.w}/${bottle.h};width:${jarWidth}px${ch.baseDrop > 0 ? `;margin-bottom:${((270 * ch.baseDrop) / 100 + 4).toFixed(0)}px` : ""}" role="img" aria-label="${label}（コイン${deps.length}枚）">
+  el.innerHTML = `<div class="bottle big-bottle savings-bottle" style="aspect-ratio:${bottle.w}/${bottle.h};width:${jarWidth}px;height:${height}px${ch.baseDrop > 0 ? `;margin-bottom:${((height * ch.baseDrop) / 100 + 4).toFixed(0)}px` : ""}" role="img" aria-label="${label}（コイン${deps.length}枚）">
     <img class="glass" src="big/${bottle.id}.webp" alt="" width="${bottle.w}" height="${bottle.h}"${ch.hasTop ? ` style="clip-path:inset(${ch.topClip ?? bottle.cap}% 0 0 0)"` : ""}>
     <div class="liquid coin-layer" style="-webkit-mask-image:${mask};mask-image:${mask};clip-path:${coinClipPath()}">${coins}</div>
     <img class="glass glass-front" src="big/${bottle.id}.webp" alt="" width="${bottle.w}" height="${bottle.h}"${ch.hasTop ? ` style="clip-path:inset(${ch.topClip ?? bottle.cap}% 0 0 0)"` : ""}>

@@ -2887,3 +2887,15 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 .sweets-confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; animation: sweets-fall 3s linear both; }
 @keyframes sweets-fall { to { transform: translateY(110vh) rotate(var(--r)); } }
 @media (prefers-reduced-motion: reduce) { .sweets-confetti i, .sweets-drop.go, #sweets-total.bump { animation: none; } }
+#sweets-deco { top: 0; right: 0; }
+/* スイーツ貯金：おやつのボタンまで1画面に入るように、つめる */
+.sweets-hero { gap: 4px; padding: 10px 14px 12px; }
+.sweets-k-img, .sweets-k-img .n-char { height: 64px; }
+.sweets-k { grid-template-columns: 52px minmax(0, 1fr); }
+.sweets-k-img { width: 52px; }
+.sweets-bubble { font-size: 12.5px; padding: 6px 10px; }
+.sweets-money { grid-auto-flow: column; align-items: baseline; gap: 8px; margin-top: 0; }
+#sweets-total { font-size: 32px; }
+.sweets-goal { padding: 8px 12px; gap: 3px; }
+.sweets-items .sweets-item { min-height: 80px; padding: 6px 4px; }
+.sweets-icon { font-size: 26px; }

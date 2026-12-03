@@ -952,8 +952,8 @@ function openCharmPicker(b, justEvolved = false) {
   $("charm-tab-look").hidden = !!b.savings; // 中身の見た目は大瓶だけ
   charmTab = "charm";
   pickNote = "";
-  $("charm-title").textContent = b.savings ? "貯金瓶の着せ替え" : justEvolved ? "チャームとリボンを選んでつけよう" : "チャームとリボンを付け替える";
-  $("charm-sub").textContent = b.savings ? "貯金瓶" : `${shortDate(b.date)}に進化した大瓶`;
+  $("charm-title").textContent = b.savings === "sweets" ? "スイーツ貯金の瓶の着せ替え" : b.savings ? "貯金瓶の着せ替え" : justEvolved ? "チャームとリボンを選んでつけよう" : "チャームとリボンを付け替える";
+  $("charm-sub").textContent = b.savings === "sweets" ? "スイーツ貯金" : b.savings ? "貯金瓶" : `${shortDate(b.date)}に進化した大瓶`;
   drawCharmGrid();
   updateCharmPreview();
   $("charm-modal").hidden = false;
@@ -1203,7 +1203,8 @@ function drawPlacePanel() {
 }
 $("charm-save").addEventListener("click", () => {
   // 貯金瓶のときは data.savings.deco に、大瓶のときはその大瓶に記録する
-  const b = charmTarget.savings ? savingsDeco() : (data.bigBottles || []).find((x) => x.id === charmTarget.id);
+  // スイーツ貯金の瓶は data.sweets.deco に
+  const b = charmTarget.savings === "sweets" ? sweetsDeco() : charmTarget.savings ? savingsDeco() : (data.bigBottles || []).find((x) => x.id === charmTarget.id);
   const all = allChoice();
   if (b) {
     b.charms = all;
@@ -1221,7 +1222,8 @@ $("charm-save").addEventListener("click", () => {
   }
   saveData();
   $("charm-modal").hidden = true;
-  if (charmTarget.savings) renderSavingsJar();
+  if (charmTarget.savings === "sweets") renderSweetsJar();
+  else if (charmTarget.savings) renderSavingsJar();
   else drawShelf();
   const parts = [all.length ? `チャームを${all.length}個` : "", ribbonChoice ? "リボン" : ""].filter(Boolean);
   showToast(parts.length ? `${parts.join("と")}をつけたよ` : "飾りをはずしたよ");
@@ -1242,7 +1244,7 @@ const TRIAL_ENDED = ["versailles", "nutcracker", "kitten", "organza", "jewelribb
 function removeTrialCharms() {
   const owned = (data.gacha && data.gacha.owned) || [];
   let changed = false;
-  for (const b of [...(data.bigBottles || []), ...(data.savings && data.savings.deco ? [data.savings.deco] : [])]) { // 大瓶と貯金瓶
+  for (const b of [...(data.bigBottles || []), ...(data.savings && data.savings.deco ? [data.savings.deco] : []), ...(data.sweets && data.sweets.deco ? [data.sweets.deco] : [])]) { // 大瓶と貯金瓶とスイーツ貯金の瓶
     const keep = (id) => !(charmById(id) && TRIAL_ENDED.includes(charmById(id).series)) || owned.includes(id);
     const ids = Array.isArray(b.charms) ? b.charms : [];
     if (b.ribbon && !keep(b.ribbon)) (delete b.ribbon), (changed = true); // 試しで結んでいたリボンも
