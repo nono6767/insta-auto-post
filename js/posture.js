@@ -494,15 +494,31 @@ async function startCamStream() {
   stopCamStream();
   $("pcam-msg").hidden = true;
   try {
-    cam.stream = await navigator.mediaDevices.getUserMedia({
-      // たて長（3:4）でたのむ：カメラの全部の高さを使えるので、近くに立っても頭から足まで入りやすい
-      video: { facingMode: cam.facing, width: { ideal: 1440 }, height: { ideal: 1920 }, aspectRatio: { ideal: 3 / 4 } },
+    // 大きさは、カメラそのままの形（横1920×たて1440 の 4:3）でたのむ。
+    // iPhone は、この数字を「横向きのカメラ」として受けとって、たて持ちなら自動でたて長（1440×1920）にしてくれる。
+    // （12/3 前は「たて長」でたのんでいたら、iPhone がまん中を切りぬいて横長にしてしまい、顔のアップしか写らなかった）
+    // それでも横長の映像になったときは、大きさの指定なしでたのみなおす（カメラのいちばん広い映像）
+    const ask = (size) => navigator.mediaDevices.getUserMedia({
+      video: size ? { facingMode: cam.facing, width: { ideal: 1920 }, height: { ideal: 1440 } } : { facingMode: cam.facing },
       audio: false,
     });
     const v = $("pcam-video");
-    v.srcObject = cam.stream;
-    v.classList.toggle("mirror", cam.facing === "user");
-    await v.play().catch(() => {});
+    const play = async (stream) => {
+      cam.stream = stream;
+      v.srcObject = stream;
+      v.classList.toggle("mirror", cam.facing === "user");
+      await v.play().catch(() => {});
+      await new Promise((r) => (v.videoWidth ? r() : v.addEventListener("loadedmetadata", r, { once: true })));
+    };
+    await play(await ask(true));
+    const portrait = innerHeight > innerWidth;
+    if (portrait && v.videoWidth > v.videoHeight) {
+      stopCamStream();
+      await play(await ask(false));
+    }
+    fitCamFrame();
+    // 向きが決まるまで少しかかるスマホもあるので、はじめの2秒は何度か合わせなおす
+    [300, 800, 1500, 2200].forEach((ms) => setTimeout(fitCamFrame, ms));
   } catch (e) {
     console.warn(e);
     const msg = $("pcam-msg");
@@ -592,6 +608,7 @@ function fitCamFrame() {
   Object.assign(f.style, { left: `${(W - w) / 2}px`, top: `${(H - h) / 2}px`, width: `${w}px`, height: `${h}px`, right: "auto", bottom: "auto" });
 }
 $("pcam-video").addEventListener("loadedmetadata", fitCamFrame);
+$("pcam-video").addEventListener("playing", fitCamFrame);
 $("pcam-video").addEventListener("resize", fitCamFrame); // 向きを変えたとき・カメラを切りかえたとき
 $("pcam-shot").addEventListener("load", fitCamFrame);
 window.addEventListener("resize", () => { if (!$("pcam").hidden) fitCamFrame(); });
