@@ -1,6 +1,6 @@
 // =========================================================
 // スイーツ貯金（貯金のページの「スイーツ貯金」。ページを開くと、はじめはこっち）
-// ・おやつが食べたくなったら開く → おやつを選ぶ → 「がまんする」「食べる」
+// ・おやつを買いたくなったら開く（がまんできたら、そのおやつ代はまるごと自分のもの） → おやつを選ぶ → 「がまんする」「食べる」
 // ・がまんしたら、そのおやつの値段分を仮想の貯金に（本物のお金は動かさない）。「ちょりん」＋Kがほめる
 // ・食べても責めない。Kが「おいしく食べてね」
 // ・ごほうびの目標（「あと○○円で美容院」）。達成したらお祝い
@@ -67,8 +67,8 @@ function sweetsIdle() {
   const s = sweets();
   const today = s.log.filter((e) => e.date === dateKey() && e.kind === "skip").length;
   if (today) return ["wink", `今日は${today}回がまんできたね。えらい！`];
-  if (s.goal && !s.goal.doneAt) return ["pointSide", `食べたくなったら、ここに来てね。${s.goal.name}に近づくよ`];
-  return ["pointSide", "食べたくなったら、ここに来てね"];
+  if (s.goal && !s.goal.doneAt) return ["pointSide", `おやつを買いたくなったら、ここに来てね。${s.goal.name}に近づくよ`];
+  return ["pointSide", "おやつを買いたくなったら、ここに来てね"];
 }
 
 function renderSweets() {

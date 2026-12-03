@@ -460,8 +460,8 @@ TOURS.savings = [
 const sweetsView = () => typeof showSavingsView === "function" && showSavingsView("sweets");
 Object.defineProperty(TOURS, "sweets", { enumerable: true, get: () => [
   { keep: true, before: sweetsView, sel: ".savings-switch", text: "貯金のページは<b>「スイーツ貯金」</b>と<b>「貯金箱」</b>の2つになったよ。<br>開くと、はじめはスイーツ貯金" },
-  { keep: true, sel: "#sweets-pick", text: "<b>おやつが食べたくなったら</b>、ここを開いてね。<br>食べたいおやつをタップするよ" },
-  { keep: true, sel: "#sweets-edit-toggle", text: "よく食べるおやつは「<b>＋登録する</b>」で追加。<br>「<b>編集</b>」で名前・金額を直せるよ" + (typeof honkiOn === "function" && honkiOn() ? "（カロリーも）" : "") },
+  { keep: true, sel: "#sweets-pick", text: "<b>おやつを買いたくなったら</b>、ここを開いてね。<br>買うのをがまんできたら、<br>そのおやつ代は<b>まるごとあなたのもの</b>！<br>使わずにすんだお金が、<br>スイーツ貯金にたまっていくよ" },
+  { keep: true, sel: "#sweets-edit-toggle", text: "よく買うおやつは「<b>＋登録する</b>」で追加。<br>「<b>編集</b>」で名前・金額を直せるよ" + (typeof honkiOn === "function" && honkiOn() ? "（カロリーも）" : "") },
   { keep: true, sel: "#sweets-jar", art: `<div class="ta-sweets"><span class="ta-sw-yes">がまんする</span><span class="ta-sw-no">食べる</span></div>`, text: "「<b>がまんする</b>」を選ぶと、<br>おやつの値段が<b>コイン</b>になって、瓶にたまるよ<br>（本物のお金は動かないよ）" },
   { keep: true, sel: "#sweets-k", up: ".sweets-k", text: "「<b>食べる</b>」を選んでもだいじょうぶ。<br>「おいしく食べてね」って言うよ。<br>まちがえたときは「取り消す」でもどせるよ" },
   { keep: true, sel: "#sweets-goal", text: "<b>ごほうびの目標</b>を決めると、<br>「あと○○円で美容院」みたいに出るよ。<br>達成したら<b>お祝い</b>！" },
@@ -474,8 +474,8 @@ Object.defineProperty(TOURS, "savingsNew", { enumerable: true, get: () => {
   const honki = typeof honkiOn === "function" && honkiOn();
   return [
     { keep: true, before: sweetsView, sel: ".savings-switch", text: "貯金は<b>2つ</b>あるよ！<br>おやつをがまんして貯める<b>「スイーツ貯金」</b>と、<br>本物の貯金を記録する<b>「貯金箱」</b>" },
-    { keep: true, sel: "#sweets-pick", text: "<b>おやつが食べたくなったら</b>、ここを開いて<br>食べたいおやつをタップ。<br>よく食べるものは「<b>＋登録する</b>」で追加できるよ" },
-    { keep: true, sel: "#sweets-jar", art: `<div class="ta-sweets"><span class="ta-sw-yes">がまんする</span><span class="ta-sw-no">食べる</span></div>`, text: "<b>がまんしたら</b>、おやつの値段が<b>コイン</b>になって<br>瓶にたまるよ（本物のお金は動かないよ）。<br>「<b>食べる</b>」を選んでも、もちろんOK！" },
+    { keep: true, sel: "#sweets-pick", text: "<b>おやつを買いたくなったら</b>、ここを開いてね。<br>買うのをがまんできたら、<br>そのおやつ代は<b>まるごとあなたのもの</b>！<br>使わずにすんだお金が、<br>スイーツ貯金にたまっていくよ" },
+    { keep: true, sel: "#sweets-jar", art: `<div class="ta-sweets"><span class="ta-sw-yes">がまんする</span><span class="ta-sw-no">食べる</span></div>`, text: "「<b>がまんする</b>」を押すと、<br>おやつ代が<b>コイン</b>になって瓶にたまるよ。<br>買って食べる日も、もちろんOK！<br>よく買うおやつは「<b>＋登録する</b>」で追加してね" },
     { keep: true, sel: "#sweets-goal", text: "<b>ごほうびの目標</b>を決めると、<br>「あと○○円で美容院」みたいに出るよ。<br>達成したら<b>お祝い</b>！" },
     ...(honki ? [{ keep: true, sel: "#sweets-total", up: ".sweets-money", text: "<b>本気モード</b>では、がまんしたおやつのカロリーを<br>「今月あと何kcal」から<b>ひいて</b>、<br>食べたときは<b>足す</b>よ" }] : []),
     { keep: true, sel: "#sweets-deco", text: "瓶は<b>着せ替え</b>できるよ！<br>ガチャで集めた<b>チャームやリボン</b>をつけてね。<br>スイーツ貯金と貯金箱、<b>どっちの瓶も</b>かざれるよ" },
