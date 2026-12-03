@@ -13,7 +13,7 @@ const BGM_DEFAULT_VOLUME = 0.6;
 const BGM_DEFAULT_SONG = 0; // 0〜3（BGM.songs の番号）
 
 // 効果音（js/sfx.js）：はじめて使う人のデフォルト。true にすると、最初から音が鳴る（設定画面でオン・オフと音量を変えられる）
-const SFX_DEFAULT_ON = false;
+const SFX_DEFAULT_ON = true; // 12/3 効果音もはじめからオン
 const SFX_DEFAULT_VOLUME = 0.8;
 
 // 種目：名前・色・時間ボタン・MET（運動の強さ。カロリー計算に使う）
@@ -36,7 +36,7 @@ const KCAL_PER_FAT_G = 7.2;  // 体脂肪1gあたりのカロリー
 // 保存名はすべて「n-app-」で始める（同じサイト上のほかのアプリとまざらないように）
 const STORAGE_KEY = "n-app-data";
 const LEGACY_STORAGE_KEY = "n-undou-bin.v1"; // 前の保存名（自動で引っ越す）
-const APP_VERSION = "12/3-250"; // 更新するたびに変える（設定画面に表示）
+const APP_VERSION = "12/3-251"; // 更新するたびに変える（設定画面に表示）
 
 // ---------- データの読み書き ----------
 
