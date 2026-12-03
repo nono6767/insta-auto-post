@@ -502,8 +502,16 @@ async function startCamStream() {
       video: size ? { facingMode: cam.facing, width: { ideal: 1920 }, height: { ideal: 1440 } } : { facingMode: cam.facing },
       audio: false,
     });
-    const v = $("pcam-video");
+    let v = $("pcam-video");
     const play = async (stream) => {
+      // 映像の入れものは、毎回あたらしく作る（iPhone は、カメラを切りかえると前の入れものの大きさのまま小さく映して、
+      // 内カメにもどしても直らなかった。12/3）
+      const nv = v.cloneNode(false);
+      nv.hidden = v.hidden;
+      v.srcObject = null;
+      v.replaceWith(nv);
+      v = nv;
+      watchCamVideo(v);
       cam.stream = stream;
       v.srcObject = stream;
       v.classList.toggle("mirror", cam.facing === "user");
@@ -607,9 +615,12 @@ function fitCamFrame() {
   if (h > H) { h = H; w = H * ar; }
   Object.assign(f.style, { left: `${(W - w) / 2}px`, top: `${(H - h) / 2}px`, width: `${w}px`, height: `${h}px`, right: "auto", bottom: "auto" });
 }
-$("pcam-video").addEventListener("loadedmetadata", fitCamFrame);
-$("pcam-video").addEventListener("playing", fitCamFrame);
-$("pcam-video").addEventListener("resize", fitCamFrame); // 向きを変えたとき・カメラを切りかえたとき
+function watchCamVideo(v) {
+  v.addEventListener("loadedmetadata", fitCamFrame);
+  v.addEventListener("playing", fitCamFrame);
+  v.addEventListener("resize", fitCamFrame); // 向きを変えたとき・カメラを切りかえたとき
+}
+watchCamVideo($("pcam-video"));
 $("pcam-shot").addEventListener("load", fitCamFrame);
 window.addEventListener("resize", () => { if (!$("pcam").hidden) fitCamFrame(); });
 
