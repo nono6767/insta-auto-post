@@ -21,6 +21,11 @@ const NEWS = [
         head: "天気をタップすると、くわしく見られるよ",
         text: "ホームの天気を押すと、このあとの雨や1時間ごとの天気、今日と明日の気温と服のめやすが見られるよ",
       },
+      {
+        icon: `<span class="news-dot" style="--c:#f2c83e">🍰</span>`,
+        head: "「スイーツ貯金」ができたよ",
+        text: "おやつを買いたくなったら、貯金のページへ。買うのをがまんできたら、そのおやつ代がコインになって瓶にたまっていくよ",
+      },
     ],
   },
   {
@@ -134,7 +139,7 @@ function showNews(n, auto = false) {
   $("news-title").textContent = n.title;
   if (n.hero === "sound") {
     // 見本：音符と天気がふわふわ
-    $("news-hero-jar").innerHTML = `<div class="news-sound" aria-hidden="true"><span>🎵</span><span>☀️</span><span>🎶</span></div>`;
+    $("news-hero-jar").innerHTML = `<div class="news-sound" aria-hidden="true"><span>🎵</span><span>☀️</span><span>🍰</span></div>`;
   } else if (n.hero === "posture") {
     // 見本：姿勢タブの「横から」「後ろから」の絵
     const figs = [...document.querySelectorAll(".posture-btn .posture-fig")].map((f) => f.outerHTML).join("");
@@ -845,7 +850,8 @@ TOURS["news:2026-12-sound-weather"] = [
   { keep: true, sel: "#wx-detail-hours", up: ".wx-sec", text: "<b>1時間ごと</b>の天気・気温・雨の確率。<br>横にスクロールすると、<b>明日の夜まで</b>見られるよ" },
   { keep: true, sel: "#wx-detail-days", up: ".wx-sec", text: "<b>今日と明日</b>の最高気温と、<br>どんな<b>服</b>がいいかのめやすも出るよ" },
   { keep: true, sel: "#wx-detail-pref", text: "地域は、ここから<b>変えられる</b>よ。<br>「‹ もどる」でホームにもどるよ" },
-  { keep: true, before: () => { if (!$("wx-detail").hidden) $("wx-detail-close").click(); }, text: "新しくなったところは、これでぜんぶ！<br>音楽といっしょに、今日もがんばろうね♪", last: true },
+  // 最後は貯金のページへ。開いたら、スイーツ貯金の説明につづく（まだ見ていない人）
+  { keep: true, before: () => { if (!$("wx-detail").hidden) $("wx-detail-close").click(); }, sel: '.tabbar-btn[data-page="savings"]', nextLabel: "見てみる", text: "それから、貯金のページに<br><b>「スイーツ貯金」</b>ができたよ！<br>のぞいてみよう", after: () => openTab("savings") },
 ];
 const TOUR_MENU = [
   { name: "home", label: "アプリのはじめかた", sub: "ホームのボタン", open: () => {} },
