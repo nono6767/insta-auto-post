@@ -6,8 +6,36 @@
 
 const NEWS = [
   {
+    id: "2026-12-sound-weather",
+    auto: true, // アプリを開いたときに1回だけ出す（もう使っている人だけ）。閉じたら設定と天気の案内（TOURS["news:2026-12-sound-weather"]）
+    title: "新しくなったよ！",
+    hero: "sound", // 見本：音符と天気
+    items: [
+      {
+        icon: `<span class="news-dot" style="--c:#b9a3e3">🎵</span>`,
+        head: "BGMが流れるようになったよ",
+        text: "アプリの中で、かわいい音楽が流れるよ。ガチャを引くときは、特別な曲になるよ",
+      },
+      {
+        icon: `<span class="news-dot" style="--c:#f6a2bf">🔔</span>`,
+        head: "効果音もついたよ",
+        text: "記録したり、コインをもらったりすると、音が鳴るよ",
+      },
+      {
+        icon: `<span class="news-dot" style="--c:#e8668f">⚙️</span>`,
+        head: "音は設定で調節できるよ",
+        text: "右上の歯車の設定で、オン・オフと音量、BGMの曲を選べるよ",
+      },
+      {
+        icon: `<span class="news-dot" style="--c:#8ec5ea">☀️</span>`,
+        head: "天気をタップすると、くわしく見られるよ",
+        text: "ホームの天気を押すと、このあとの雨や1時間ごとの天気、週間予報が出るよ",
+      },
+    ],
+  },
+  {
     id: "2026-11-posture",
-    auto: true, // アプリを開いたときに1回だけ出す（もう使っている人だけ）
+    auto: false, // 告知は終わり（12/3。音と天気のお知らせを出すため）
     title: "新しくなったよ！",
     hero: "posture", // 見本：横から・後ろからの姿勢の絵
     items: [
@@ -114,7 +142,10 @@ function showNews(n, auto = false) {
   const box = $("news-modal");
   box.dataset.auto = auto ? "1" : "";
   $("news-title").textContent = n.title;
-  if (n.hero === "posture") {
+  if (n.hero === "sound") {
+    // 見本：音符と天気がふわふわ
+    $("news-hero-jar").innerHTML = `<div class="news-sound" aria-hidden="true"><span>🎵</span><span>☀️</span><span>🎶</span></div>`;
+  } else if (n.hero === "posture") {
     // 見本：姿勢タブの「横から」「後ろから」の絵
     const figs = [...document.querySelectorAll(".posture-btn .posture-fig")].map((f) => f.outerHTML).join("");
     $("news-hero-jar").innerHTML = `<div class="news-posture">${figs}</div>`;
@@ -462,10 +493,10 @@ Object.defineProperty(TOURS, "sweets", { enumerable: true, get: () => [
   { keep: true, before: sweetsView, sel: ".savings-switch", text: "貯金のページは<b>「スイーツ貯金」</b>と<b>「貯金箱」</b>の2つになったよ。<br>開くと、はじめはスイーツ貯金" },
   { keep: true, sel: "#sweets-pick", text: "<b>おやつを買いたくなったら</b>、ここを開いてね。<br>買うのをがまんできたら、<br>そのおやつ代は<b>まるごとあなたのもの</b>！<br>使わずにすんだお金が、<br>スイーツ貯金にたまっていくよ" },
   { keep: true, sel: "#sweets-edit-toggle", text: "よく買うおやつは「<b>＋登録する</b>」で追加。<br>「<b>編集</b>」で名前・金額を直せるよ" + (typeof honkiOn === "function" && honkiOn() ? "（カロリーも）" : "") },
-  { keep: true, sel: "#sweets-jar", art: `<div class="ta-sweets"><span class="ta-sw-yes">がまんする</span><span class="ta-sw-no">食べる</span></div>`, text: "「<b>がまんする</b>」を選ぶと、<br>おやつの値段が<b>コイン</b>になって、瓶にたまるよ<br>（本物のお金は動かないよ）" },
-  { keep: true, sel: "#sweets-k", up: ".sweets-k", text: "「<b>食べる</b>」を選んでもだいじょうぶ。<br>「おいしく食べてね」って言うよ。<br>まちがえたときは「取り消す」でもどせるよ" },
+  { keep: true, sel: "#sweets-jar", art: `<div class="ta-sweets"><span class="ta-sw-yes">がまんする</span><span class="ta-sw-no">買う</span></div>`, text: "「<b>がまんする</b>」を選ぶと、<br>おやつの値段が<b>コイン</b>になって、瓶にたまるよ<br>（本物のお金は動かないよ）" },
+  { keep: true, sel: "#sweets-k", up: ".sweets-k", text: "「<b>買う</b>」を選んでもだいじょうぶ。<br>「おいしく食べてね」って言うよ。<br>まちがえたときは「取り消す」でもどせるよ" },
   { keep: true, sel: "#sweets-goal", text: "<b>ごほうびの目標</b>を決めると、<br>「あと○○円で美容院」みたいに出るよ。<br>達成したら<b>お祝い</b>！" },
-  ...(typeof honkiOn === "function" && honkiOn() ? [{ keep: true, sel: "#sweets-total", up: ".sweets-money", text: "<b>本気モード</b>では、がまんしたおやつのカロリーを<br>「今月あと何kcal」から<b>ひいて</b>、<br>食べたときは<b>足す</b>よ" }] : []),
+  ...(typeof honkiOn === "function" && honkiOn() ? [{ keep: true, sel: "#sweets-total", up: ".sweets-money", text: "<b>本気モード</b>では、がまんしたおやつのカロリーを<br>「今月あと何kcal」から<b>ひいて</b>、<br>買ったときは<b>足す</b>よ" }] : []),
   { keep: true, sel: "#sweets-deco", nextLabel: "着せ替えてみる", text: "スイーツ貯金の瓶も<b>着せ替え</b>できるよ！<br>ガチャで集めた<b>チャームやリボン</b>を、<br>貯金箱とは別々にかざれるよ", after: () => $("sweets-deco").click() },
 ] });
 // はじめて貯金のページを開いた人：2つあること → スイーツ貯金 → 着せ替え → 貯金箱 の順に（7まい。本気モードのときは+1）
@@ -475,9 +506,9 @@ Object.defineProperty(TOURS, "savingsNew", { enumerable: true, get: () => {
   return [
     { keep: true, before: sweetsView, sel: ".savings-switch", text: "貯金は<b>2つ</b>あるよ！<br>おやつをがまんして貯める<b>「スイーツ貯金」</b>と、<br>本物の貯金を記録する<b>「貯金箱」</b>" },
     { keep: true, sel: "#sweets-pick", text: "<b>おやつを買いたくなったら</b>、ここを開いてね。<br>買うのをがまんできたら、<br>そのおやつ代は<b>まるごとあなたのもの</b>！<br>使わずにすんだお金が、<br>スイーツ貯金にたまっていくよ" },
-    { keep: true, sel: "#sweets-jar", art: `<div class="ta-sweets"><span class="ta-sw-yes">がまんする</span><span class="ta-sw-no">食べる</span></div>`, text: "「<b>がまんする</b>」を押すと、<br>おやつ代が<b>コイン</b>になって瓶にたまるよ。<br>買って食べる日も、もちろんOK！<br>よく買うおやつは「<b>＋登録する</b>」で追加してね" },
+    { keep: true, sel: "#sweets-jar", art: `<div class="ta-sweets"><span class="ta-sw-yes">がまんする</span><span class="ta-sw-no">買う</span></div>`, text: "「<b>がまんする</b>」を押すと、<br>おやつ代が<b>コイン</b>になって瓶にたまるよ。<br>買って食べる日も、もちろんOK！<br>よく買うおやつは「<b>＋登録する</b>」で追加してね" },
     { keep: true, sel: "#sweets-goal", text: "<b>ごほうびの目標</b>を決めると、<br>「あと○○円で美容院」みたいに出るよ。<br>達成したら<b>お祝い</b>！" },
-    ...(honki ? [{ keep: true, sel: "#sweets-total", up: ".sweets-money", text: "<b>本気モード</b>では、がまんしたおやつのカロリーを<br>「今月あと何kcal」から<b>ひいて</b>、<br>食べたときは<b>足す</b>よ" }] : []),
+    ...(honki ? [{ keep: true, sel: "#sweets-total", up: ".sweets-money", text: "<b>本気モード</b>では、がまんしたおやつのカロリーを<br>「今月あと何kcal」から<b>ひいて</b>、<br>買ったときは<b>足す</b>よ" }] : []),
     { keep: true, sel: "#sweets-deco", text: "瓶は<b>着せ替え</b>できるよ！<br>ガチャで集めた<b>チャームやリボン</b>をつけてね。<br>スイーツ貯金と貯金箱、<b>どっちの瓶も</b>かざれるよ" },
     { keep: true, before: jarView, sel: ".sv-switch-btn[data-sv='jar']", text: "となりの<b>「貯金箱」</b>は、<br>本物の貯金を記録するところだよ" },
     { keep: true, sel: ["#savings-setup-btn", "#savings-weekly", "#savings-jar"], text: "まずは<b>目標の金額</b>を決めよう。<br>目標の日を入れると、<br>毎週いくら入れたらいいか計算するよ" },
@@ -814,6 +845,13 @@ TOURS["news:2026-11-posture"] = [
   { keep: true, before: () => { markTourSeen("clothes"); openTabNow("clothes")(); }, sel: ".posture-card", text: "下のタブの「服」が<b>「姿勢」</b>になったよ！<br>写真を撮ると、<b>体のポイントが自動で</b>ついて、<br>姿勢の傾向を教えてくれるよ" },
   ...TOURS.clothes.slice(1, 5).map((st) => ({ ...st, keep: true })),
   { keep: true, sel: "#page-clothes .clothes-title", text: "<b>好きな服</b>は、いちばん下に引っこしたよ。<br>登録した服や写真は、そのまま残っているよ", last: true },
+];
+// お知らせ「2026-12-sound-weather」のあと：設定の音のところ → ホームの天気
+TOURS["news:2026-12-sound-weather"] = [
+  { keep: true, before: openSettingsNow, sel: ".sfx-pair", text: "<b>効果音</b>と<b>BGM</b>は、設定のここで調節できるよ。<br>スイッチで<b>オン・オフ</b>、バーで<b>音量</b>" },
+  { keep: true, sel: "#bgm-song", text: "BGMの<b>曲</b>はここで選べるよ。<br>好きな曲にしてね" },
+  { keep: true, before: () => { hideSettingsForTour(); openTabNow("home")(); }, sel: "#weather", text: "ホームの<b>天気</b>をタップすると、<br>このあとの雨や、1時間ごとの天気、<br><b>週間予報</b>が見られるよ" },
+  { keep: true, text: "新しくなったところは、これでぜんぶ！<br>音楽といっしょに、今日もがんばろうね♪", last: true },
 ];
 const TOUR_MENU = [
   { name: "home", label: "アプリのはじめかた", sub: "ホームのボタン", open: () => {} },

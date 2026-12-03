@@ -113,7 +113,7 @@ function renderSweets() {
   $("sweets-history-card").hidden = !recent.length;
   $("sweets-history").innerHTML = recent.map((e) => `<li class="${e.kind}">
       <span class="sweets-icon">${e.icon || "🍬"}</span>
-      <span class="sweets-h-main"><b>${escapeHtml(e.name)}</b><small>${shortDateLong(e.date)}・${e.kind === "skip" ? "がまんした" : "食べた"}${honkiNow && e.hk && e.kcal ? `・${e.kind === "skip" ? "−" : "＋"}${e.kcal}kcal` : ""}</small></span>
+      <span class="sweets-h-main"><b>${escapeHtml(e.name)}</b><small>${shortDateLong(e.date)}・${e.kind === "skip" ? "がまんした" : "買った"}${honkiNow && e.hk && e.kcal ? `・${e.kind === "skip" ? "−" : "＋"}${e.kcal}kcal` : ""}</small></span>
       <span class="sweets-h-yen">${e.kind === "skip" ? `+${sweetsYen(e.yen)}円` : "おいしかった"}</span>
       <button type="button" class="text-btn small sweets-del" data-id="${e.id}">消す</button></li>`).join("");
   $("sweets-history").querySelectorAll(".sweets-del").forEach((b) => b.addEventListener("click", () => {
@@ -170,7 +170,7 @@ const escapeHtml = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&a
 
 function askSweets(it) {
   sw.pick = it;
-  sweetsSay("surprise", `${it.name}、食べたくなっちゃった？`);
+  sweetsSay("surprise", `${it.name}、買いたくなっちゃった？`);
   renderSweets();
 }
 $("sweets-ask-cancel").addEventListener("click", () => { sw.pick = null; const [p, t] = sweetsIdle(); sweetsSay(p, t); renderSweets(); });

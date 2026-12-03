@@ -2929,3 +2929,11 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 .sfx-pair .sfx-vol { gap: 4px; }
 .sfx-pair #bgm-row-song .settings-sub { display: none; } /* 曲の名前が切れないように */
 .sfx-pair .bgm-song { font-size: 12px; }
+/* お知らせ：音と天気の見本 */
+.news-sound { position: relative; width: 100%; height: 100%; }
+.news-sound span { position: absolute; font-size: 34px; animation: news-float 2.4s ease-in-out infinite; }
+.news-sound span:nth-child(1) { left: 0; top: 30%; }
+.news-sound span:nth-child(2) { left: 30%; top: 0; font-size: 44px; animation-delay: .4s; }
+.news-sound span:nth-child(3) { right: 0; top: 45%; animation-delay: .8s; }
+@keyframes news-float { 50% { transform: translateY(-8px) rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .news-sound span { animation: none; } }
