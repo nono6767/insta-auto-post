@@ -30,7 +30,9 @@ function sweets() {
   return s;
 }
 const sweetsTotal = () => sweets().log.reduce((t, e) => t + (e.kind === "skip" ? e.yen : 0), 0);
-const sweetsGoalSaved = () => { const g = sweets().goal; return g ? Math.max(0, sweetsTotal() - (g.base || 0)) : 0; };
+// 今の瓶に入っているコイン（がまんした記録。目標を決めたら、そこから新しい瓶）
+const sweetsCoins = () => { const s = sweets(), from = s.goal ? s.goal.ts || 0 : 0; return s.log.filter((e) => e.kind === "skip" && e.ts >= from).sort((a, b) => a.ts - b.ts); };
+const sweetsGoalSaved = () => (sweets().goal ? sweetsCoins().reduce((t, e) => t + e.yen, 0) : 0);
 const sweetsYen = (n) => Number(n).toLocaleString("ja-JP");
 
 const sw = { view: "sweets", pick: null, edit: false, k: null };
@@ -48,7 +50,7 @@ function showSavingsView(view) {
 document.querySelectorAll(".sv-switch-btn").forEach((b) => b.addEventListener("click", () => showSavingsView(b.dataset.sv)));
 // ページを開いたときは、スイーツ貯金から
 document.addEventListener("pagechange", (e) => {
-  if (e.detail === "savings") { sw.pick = null; sw.edit = false; sw.k = null; showSavingsView("sweets"); }
+  if (e.detail === "savings") { sweetsLastCoins = null; sw.pick = null; sw.edit = false; sw.k = null; showSavingsView("sweets"); }
 });
 
 // ---------- 表示 ----------
@@ -74,6 +76,7 @@ function renderSweets() {
   const honkiNow = typeof honkiOn === "function" && honkiOn();
   if (!sw.k) { const [p, t] = sweetsIdle(); sweetsSay(p, t); }
   $("sweets-total").innerHTML = `${sweetsYen(sweetsTotal())}<small>円</small>`;
+  renderSweetsJar();
   // ごほうびの目標
   const g = s.goal;
   const gb = $("sweets-goal");
@@ -132,6 +135,25 @@ function renderSweets() {
   $("sweets-done-card").hidden = !s.done.length;
   $("sweets-done").innerHTML = [...s.done].reverse().map((d) => `<li class="skip"><span class="sweets-icon">🎉</span><span class="sweets-h-main"><b>${escapeHtml(d.name)}</b><small>${shortDateLong(d.date)}</small></span><span class="sweets-h-yen">${sweetsYen(d.yen)}円</span></li>`).join("");
 }
+// 瓶：がまんした1回ごとにコイン1枚（貯金箱と同じ瓶・同じコイン）
+let sweetsLastCoins = null;
+let sweetsHoldJar = false;
+function renderSweetsJar() {
+  if (typeof renderCoinJar !== "function" || sweetsHoldJar) return;
+  const s = sweets(), coins = sweetsCoins();
+  // 目標までに入りそうな枚数：のこりの金額 ÷ 今までの1回あたり（なければ、おやつの平均）
+  let planned = coins.length;
+  if (s.goal && !s.goal.doneAt) {
+    const per = coins.length ? sweetsGoalSaved() / coins.length : s.items.length ? s.items.reduce((t, i) => t + i.yen, 0) / s.items.length : 300;
+    planned += Math.ceil(Math.max(0, s.goal.yen - sweetsGoalSaved()) / Math.max(50, per));
+  }
+  const last = sweetsLastCoins;
+  sweetsLastCoins = coins.length;
+  renderCoinJar($("sweets-jar"), coins.map((e) => ({ ...e, type: e.yen >= 500 ? "extra" : "weekly" })), { planned, store: s, last, label: "スイーツ貯金の瓶" });
+}
+$("sweets-jar").addEventListener("click", (e) => bounceCoins(e, $("sweets-jar")));
+$("sweets-jar").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bounceCoins(null, $("sweets-jar")); } });
+
 const escapeHtml = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 function askSweets(it) {
@@ -160,10 +182,20 @@ function addSweetsLog(kind) {
   saveData();
   const kc = hk && e.kcal ? (typeof honkiMonth === "function" ? honkiMonth() : null) : null;
   if (kind === "skip") {
-    sfx("chorin");
-    sweetsSay("jump", `えらい！ ${sweetsYen(e.yen)}円たまったよ${kc ? `\n${e.kcal}kcal分、今月の目標に近づいたよ（あと${Math.round(kc.left).toLocaleString()}kcal）` : ""}`);
-    sweetsAfterChange();
-    sweetsCoinDrop(e.yen);
+    // 先に瓶が見えるところまで上にもどってから、コインを落とす
+    const jar = $("sweets-jar");
+    const r = jar.getBoundingClientRect();
+    const away = r.top < 40 || r.bottom > innerHeight - 80;
+    if (away) jar.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" });
+    sweetsHoldJar = true;
+    renderSweets(); // おやつの選び直し画面をとじる（コインはまだ落とさない）
+    sweetsHoldJar = false;
+    setTimeout(() => {
+      sfx("chorin");
+      sweetsSay("jump", `えらい！ ${sweetsYen(e.yen)}円たまったよ${kc ? `\n${e.kcal}kcal分、今月の目標に近づいたよ（あと${Math.round(kc.left).toLocaleString()}kcal）` : ""}`);
+      sweetsAfterChange();
+      sweetsCoinDrop(e.yen);
+    }, away ? 450 : 0);
   } else {
     sweetsSay("hands", `おいしく食べてね♪${kc ? `\n${e.kcal}kcalは、今月の目標に足しておいたよ。ゆっくり取りもどそう` : ""}`);
     sweetsAfterChange();
@@ -172,7 +204,7 @@ function addSweetsLog(kind) {
     label: "取り消す",
     run: () => { s.log = s.log.filter((x) => x !== e); sweetsGoalCheck(false); saveData(); sw.k = null; sweetsAfterChange(); showToast("取り消したよ"); },
   });
-  if (reached) setTimeout(sweetsCelebrate, 1100);
+  if (reached) setTimeout(sweetsCelebrate, 1600);
 }
 $("sweets-skip").addEventListener("click", () => addSweetsLog("skip"));
 $("sweets-eat").addEventListener("click", () => addSweetsLog("eat"));
@@ -285,7 +317,7 @@ $("sweets-goal").addEventListener("click", () => {
   $("sweets-goal-name").value = again ? "" : g.name;
   $("sweets-goal-yen").value = again ? "" : g.yen;
   $("sweets-goal-note").textContent = again
-    ? "ここから貯めた分で数えるよ（今までの合計はそのまま）"
+    ? "新しい瓶で、ここから貯めた分を数えるよ（今までの合計はそのまま）"
     : "金額を変えても、今まで貯めた分はそのまま数えるよ";
   $("sweets-goal-modal").hidden = false;
 });
@@ -297,7 +329,7 @@ $("sweets-goal-form").addEventListener("submit", (e) => {
   if (!name || !(yenV > 0)) return showToast("ごほうびと金額を入れてね");
   const s = sweets(), g = s.goal;
   if (g && !g.doneAt) { g.name = name; g.yen = yenV; }
-  else s.goal = { name, yen: yenV, base: sweetsTotal(), ts: Date.now() };
+  else { s.goal = { name, yen: yenV, base: sweetsTotal(), ts: Date.now() }; delete s.coinPlan; sweetsLastCoins = 0; } // 新しい目標は、新しい瓶から
   const reached = sweetsGoalCheck(true);
   saveData();
   $("sweets-goal-modal").hidden = true;

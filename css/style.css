@@ -2824,25 +2824,22 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 #page-savings.sweets-mode > .talk-strip { display: none; }
 .sweets-view, .savings-jar-view { display: grid; gap: 12px; min-width: 0; }
 .sweets-view[hidden], .savings-jar-view[hidden] { display: none; }
-.sweets-hero { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px 12px; align-items: center; padding: 14px; background: linear-gradient(160deg, #fff7fb, #fff1e6); }
-.sweets-k { grid-row: span 1; position: relative; display: grid; justify-items: center; }
-.sweets-k-img { width: 96px; height: 116px; }
-.sweets-k-img { overflow: hidden; }
-.sweets-k-img .n-char { width: 100%; height: 116px; aspect-ratio: auto; }
-.sweets-bubble { grid-column: 1 / -1; order: -1; position: relative; margin: 0 0 4px; padding: 8px 12px; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgb(180 80 120 / .12); font-size: 13px; line-height: 1.55; white-space: pre-line; text-align: center; }
-.sweets-hero > .sweets-k { display: contents; }
-.sweets-hero .sweets-bubble { grid-column: 1 / -1; }
-.sweets-hero .sweets-k-img { grid-column: 1; }
-.sweets-bubble::after { content: ""; position: absolute; left: 44px; bottom: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #fff; }
+.sweets-hero { display: grid; justify-items: center; gap: 8px; padding: 14px; background: linear-gradient(160deg, #fff7fb, #fff1e6); }
+.sweets-k { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; align-items: center; width: 100%; }
+.sweets-k-img { width: 64px; height: 80px; overflow: hidden; }
+.sweets-k-img .n-char { width: 100%; height: 80px; aspect-ratio: auto; }
+.sweets-bubble { position: relative; margin: 0; padding: 8px 12px; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgb(180 80 120 / .12); font-size: 13px; line-height: 1.55; white-space: pre-line; }
+.sweets-bubble::before { content: ""; position: absolute; left: -7px; top: 50%; translate: 0 -50%; border: 7px solid transparent; border-left: 0; border-right-color: #fff; }
 .sweets-bubble.pop { animation: sweets-pop .35s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes sweets-pop { from { transform: scale(.85); opacity: .3; } }
-.sweets-money { position: relative; display: grid; justify-items: center; text-align: center; }
+.sweets-jar-wrap { position: relative; width: 100%; display: grid; }
+.sweets-money { display: grid; justify-items: center; text-align: center; margin-top: -4px; }
 .sweets-money > small { color: var(--muted); font-size: 12.5px; font-weight: 700; }
 #sweets-total { font-size: 40px; line-height: 1.15; color: var(--rose); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
 #sweets-total small { font-size: 16px; margin-left: 2px; }
 #sweets-total.bump { animation: sweets-bump .6s .35s cubic-bezier(.2, 1.6, .4, 1) both; }
 @keyframes sweets-bump { 40% { transform: scale(1.14); color: #e7a21b; } }
-.sweets-drop { position: absolute; top: -6px; left: 50%; translate: -50% 0; padding: 4px 10px; border-radius: 999px; background: radial-gradient(circle at 35% 30%, #fff6c8, #f6c64c 60%, #d99a1c); color: #7a4a10; font-size: 13px; font-weight: 800; opacity: 0; pointer-events: none; box-shadow: 0 2px 4px rgb(160 110 20 / .3); }
+.sweets-drop { position: absolute; top: 18px; left: 50%; translate: -50% 0; padding: 4px 10px; border-radius: 999px; background: radial-gradient(circle at 35% 30%, #fff6c8, #f6c64c 60%, #d99a1c); color: #7a4a10; font-size: 13px; font-weight: 800; opacity: 0; pointer-events: none; box-shadow: 0 2px 4px rgb(160 110 20 / .3); }
 .sweets-drop.go { animation: sweets-drop .9s ease-in both; }
 @keyframes sweets-drop { 0% { opacity: 0; transform: translateY(-40px) scale(.7); } 25% { opacity: 1; transform: translateY(-34px) scale(1); } 70% { opacity: 1; transform: translateY(18px) scale(.9); } 100% { opacity: 0; transform: translateY(26px) scale(.5); } }
 .sweets-goal { grid-column: 1 / -1; display: grid; gap: 4px; width: 100%; padding: 10px 12px; border: 1.5px dashed #f1c3d3; border-radius: 14px; background: rgb(255 255 255 / .75); color: var(--ink); font: inherit; text-align: left; }
