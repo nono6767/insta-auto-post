@@ -13,18 +13,8 @@ const NEWS = [
     items: [
       {
         icon: `<span class="news-dot" style="--c:#b9a3e3">🎵</span>`,
-        head: "BGMが流れるようになったよ",
-        text: "アプリの中で、かわいい音楽が流れるよ。ガチャを引くときは、特別な曲になるよ",
-      },
-      {
-        icon: `<span class="news-dot" style="--c:#f6a2bf">🔔</span>`,
-        head: "効果音もついたよ",
-        text: "記録したり、コインをもらったりすると、音が鳴るよ",
-      },
-      {
-        icon: `<span class="news-dot" style="--c:#e8668f">⚙️</span>`,
-        head: "音は設定で調節できるよ",
-        text: "右上の歯車の設定で、オン・オフと音量、BGMの曲を選べるよ",
+        head: "BGM・効果音がついたよ",
+        text: "アプリの中でかわいい音楽が流れて、記録やコインをもらったときに音が鳴るよ。右上の歯車の設定で、オン・オフ・音量・BGMの曲を調節できるよ",
       },
       {
         icon: `<span class="news-dot" style="--c:#8ec5ea">☀️</span>`,
