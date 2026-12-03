@@ -244,6 +244,14 @@ const SOUNDS = {
     [79, 84, 88].forEach((m, i) => tone(m, t + .16 + i * .11, .1 - i * .02, BOX));
   } },
   charin: { name: "チャリン", use: "コインをもらう", fn: t => { tone(98, t, .2, BELL); tone(103, t + .06, .16, BELL); tone(105, t + .11, .1, BELL); } },
+  chorin: { name: "ちょりん", use: "スイーツ貯金（がまんしてお金がたまる）", fn: t => {
+    // ちょ：コインが貯金箱の口にあたる小さな音 → りん：中で鳴る、まるい鈴の音
+    noise(t, .025, .05, "highpass", 6000, 6000, 1);
+    tone(101, t, .1, GLASS);
+    tone(96, t + .07, .16, BELL);
+    tone(103, t + .07, .09, BOX);
+    tone(108, t + .13, .05, BELL);
+  } },
   pon:    { name: "ポン", use: "ボタン・タブの切りかえ", fn: t => tone(81, t, .3, BOX) },
   hirari: { name: "ひらり", use: "画面を開く・閉じる", fn: t => { [84, 88, 91].forEach((m, i) => tone(m, t + i * .035, .1, BOX)); } },
 };

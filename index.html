@@ -189,6 +189,43 @@
     <!-- 貯金瓶 -->
     <section id="page-savings" class="page" hidden>
       <div class="talk-strip" data-screen="savings"><button class="talk-char" type="button" aria-label="キャラをタップすると、別のセリフになるよ"></button><p class="talk-bubble" aria-live="polite"></p></div>
+      <div class="shelf-switch savings-switch" role="tablist">
+        <button class="sv-switch-btn" type="button" role="tab" data-sv="sweets" aria-selected="true">スイーツ貯金</button>
+        <button class="sv-switch-btn" type="button" role="tab" data-sv="jar" aria-selected="false">貯金箱</button>
+      </div>
+      <!-- スイーツ貯金（js/sweets.js） -->
+      <div class="sweets-view" id="sweets-view">
+        <div class="card sweets-hero">
+          <div class="sweets-k"><div class="sweets-k-img" id="sweets-k"></div><p class="sweets-bubble" id="sweets-bubble"></p></div>
+          <div class="sweets-money">
+            <small>スイーツ貯金</small>
+            <b id="sweets-total">0<small>円</small></b>
+            <span class="sweets-drop" id="sweets-drop" aria-hidden="true"></span>
+          </div>
+          <button class="sweets-goal" type="button" id="sweets-goal"></button>
+        </div>
+        <div class="card sweets-pick" id="sweets-pick">
+          <h3 class="meal-title">食べたいおやつは？<button class="text-btn small" type="button" id="sweets-edit-toggle">編集</button></h3>
+          <div class="sweets-items" id="sweets-items"></div>
+        </div>
+        <div class="card sweets-ask" id="sweets-ask" hidden>
+          <div class="sweets-ask-item" id="sweets-ask-item"></div>
+          <div class="sweets-ask-btns">
+            <button class="primary-btn" type="button" id="sweets-skip">がまんする</button>
+            <button class="choice-btn" type="button" id="sweets-eat">食べる</button>
+          </div>
+          <button class="text-btn small" type="button" id="sweets-ask-cancel">えらびなおす</button>
+        </div>
+        <div class="card meal-card" id="sweets-history-card" hidden>
+          <h3 class="meal-title">最近の記録</h3>
+          <ul class="sweets-history" id="sweets-history"></ul>
+        </div>
+        <div class="card meal-card" id="sweets-done-card" hidden>
+          <h3 class="meal-title">かなえたごほうび</h3>
+          <ul class="sweets-history" id="sweets-done"></ul>
+        </div>
+      </div>
+      <div class="savings-jar-view" id="savings-jar-view" hidden>
       <div class="card savings-hero">
         <div class="savings-jar" id="savings-jar" role="button" tabindex="0" aria-label="瓶をゆらしてコインを跳ねさせる"></div>
         <button class="savings-deco-btn" type="button" id="savings-deco" aria-label="貯金瓶にチャームとリボンをつける">着せ替え</button>
@@ -225,6 +262,7 @@
         <h3 class="meal-title">これまでに達成した瓶</h3>
         <div class="done-jars" id="done-jars"></div>
         <p class="hint">タップすると、そのときの目標や入れた記録が見られるよ</p>
+      </div>
       </div>
     </section>
 
@@ -444,6 +482,45 @@
       <h3>測りに行ってえらい！</h3>
       <p id="inbody-text"></p>
       <div class="modal-actions"><button class="primary-btn" type="button" id="inbody-ok">やったね！</button></div>
+    </div>
+  </div>
+  <!-- スイーツ貯金：おやつの編集 -->
+  <div class="modal-backdrop" id="sweets-item-modal" hidden>
+    <form class="modal card sweets-form" id="sweets-item-form">
+      <h3 id="sweets-item-title">おやつを登録</h3>
+      <div class="sweets-icons" id="sweets-icons"></div>
+      <label><span>名前</span><input type="text" id="sweets-name" maxlength="10" placeholder="アイス" required></label>
+      <label><span>金額</span><input type="number" inputmode="numeric" id="sweets-yen" min="1" max="99999" placeholder="300" required><small>円</small></label>
+      <label id="sweets-kcal-row"><span>カロリー</span><input type="number" inputmode="numeric" id="sweets-kcal" min="0" max="5000" placeholder="200"><small>kcal</small></label>
+      <div class="modal-actions">
+        <button class="text-btn small danger" type="button" id="sweets-item-del" hidden>このおやつを消す</button>
+        <button class="choice-btn" type="button" id="sweets-item-cancel">やめる</button>
+        <button class="primary-btn" type="submit">保存</button>
+      </div>
+    </form>
+  </div>
+  <!-- スイーツ貯金：ごほうびの目標 -->
+  <div class="modal-backdrop" id="sweets-goal-modal" hidden>
+    <form class="modal card sweets-form" id="sweets-goal-form">
+      <h3>ごほうびの目標</h3>
+      <p class="hint">がまんして貯まったお金で、何をしたい？</p>
+      <label><span>ごほうび</span><input type="text" id="sweets-goal-name" maxlength="14" placeholder="美容院" required></label>
+      <label><span>金額</span><input type="number" inputmode="numeric" id="sweets-goal-yen" min="100" max="9999999" placeholder="6000" required><small>円</small></label>
+      <p class="hint" id="sweets-goal-note"></p>
+      <div class="modal-actions">
+        <button class="choice-btn" type="button" id="sweets-goal-cancel">やめる</button>
+        <button class="primary-btn" type="submit">決める</button>
+      </div>
+    </form>
+  </div>
+  <!-- スイーツ貯金：ごほうび達成 -->
+  <div class="modal-backdrop sweets-yay" id="sweets-yay" hidden>
+    <div class="sweets-confetti" id="sweets-confetti"></div>
+    <div class="modal card">
+      <div class="modal-n" id="sweets-yay-n"></div>
+      <h3>ごほうび達成！</h3>
+      <p id="sweets-yay-text"></p>
+      <div class="modal-actions"><button class="primary-btn" type="button" id="sweets-yay-ok">やったー！</button></div>
     </div>
   </div>
   <!-- 本気モードのページ -->
@@ -1019,5 +1096,6 @@
   <script src="js/sound.js"></script>
   <script src="js/honki.js"></script>
   <script src="js/menu.js"></script>
+  <script src="js/sweets.js"></script>
 </body>
 </html>

@@ -109,7 +109,8 @@ function menuHr(lv) {
 // 今月ののこり（その日より前の分をひいたもの）を、のこりの日の「使える分数」でふり分ける
 function menuDayTarget(k) {
   const month = k.slice(0, 7);
-  const before = data.logs.filter((l) => l.date.slice(0, 7) === month && l.date < k).reduce((t, l) => t + honkiKcalOf(l), 0);
+  const before = data.logs.filter((l) => l.date.slice(0, 7) === month && l.date < k).reduce((t, l) => t + honkiKcalOf(l), 0)
+    + honkiSweetsKcal((e) => e.date.slice(0, 7) === month && e.date < k);
   const left = Math.max(0, HONKI_MONTH_KCAL - before);
   const d = keyToDate(k);
   const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
@@ -156,7 +157,7 @@ function menuDay(k) {
 // 今日の目標も、休み・みじかめの日をふまえたふり分けにする（ホームのカードと本気モードのページ）
 honkiToday = function () {
   const k = dateKey();
-  const done = menuLogs(k).reduce((t, l) => t + honkiKcalOf(l), 0);
+  const done = menuLogs(k).reduce((t, l) => t + honkiKcalOf(l), 0) + honkiSweetsKcal((e) => e.date === k);
   const goal = menuDayTarget(k);
   return { goal, done, left: Math.max(0, goal - done), off: menuMode(k) === "off" };
 };

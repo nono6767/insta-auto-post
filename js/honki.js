@@ -127,10 +127,18 @@ function honkiKcalOf(log) {
 }
 
 const monthKeyOf = (k) => k.slice(0, 7);
+// スイーツ貯金：本気モードのときに記録したもの（hk）だけ。がまん＝＋（目標に近づく）、食べた＝−
+function honkiSweetsKcal(pred) {
+  const log = data.sweets && Array.isArray(data.sweets.log) ? data.sweets.log : [];
+  return log.filter((e) => e.hk && e.kcal > 0 && pred(e)).reduce((t, e) => t + (e.kind === "skip" ? e.kcal : -e.kcal), 0);
+}
 function honkiMonth(month = monthKeyOf(dateKey())) {
   const logs = data.logs.filter((l) => monthKeyOf(l.date) === month);
-  const kcal = logs.reduce((t, l) => t + honkiKcalOf(l), 0);
-  return { kcal, left: Math.max(0, HONKI_MONTH_KCAL - kcal), fat: kcal / KCAL_PER_FAT_G, logs };
+  const ex = logs.reduce((t, l) => t + honkiKcalOf(l), 0);
+  const sweet = honkiSweetsKcal((e) => monthKeyOf(e.date) === month);
+  const kcal = ex + sweet;
+  // 燃えた脂肪は、運動の分だけ
+  return { kcal, ex, sweet, left: Math.max(0, HONKI_MONTH_KCAL - kcal), fat: ex / KCAL_PER_FAT_G, logs };
 }
 // 今日の目標：きのうまでの分をひいた「今月ののこり」を、今日をふくめたのこりの日数でわる
 // （今日の運動で、今日の目標そのものは変わらない。1日がおわると、次の日の目標が決まりなおす）
@@ -138,7 +146,7 @@ function honkiToday() {
   const today = dateKey(), now = new Date();
   const daysLeft = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
   const m = honkiMonth();
-  const done = m.logs.filter((l) => l.date === today).reduce((t, l) => t + honkiKcalOf(l), 0);
+  const done = m.logs.filter((l) => l.date === today).reduce((t, l) => t + honkiKcalOf(l), 0) + honkiSweetsKcal((e) => e.date === today);
   const before = m.kcal - done;
   const goal = Math.max(0, Math.ceil((HONKI_MONTH_KCAL - before) / daysLeft));
   return { goal, done, left: Math.max(0, goal - done) };
@@ -330,7 +338,7 @@ function renderHonkiPage() {
         <div><small>燃えた脂肪</small><b>${Math.round(m.fat)}<small>g</small></b><small>1kgまであと ${Math.round(fatLeft)}g</small></div>
       </div>
     </div>
-    <p class="honki-line">今月 ${Math.round(m.kcal).toLocaleString()} / ${HONKI_MONTH_KCAL.toLocaleString()}kcal（脂肪1kg分）・のこり${daysLeft}日${m.left > 0 ? `・1日あたり約${Math.round(m.left / daysLeft)}kcal` : ""}</p>`;
+    <p class="honki-line">今月 ${Math.round(m.kcal).toLocaleString()} / ${HONKI_MONTH_KCAL.toLocaleString()}kcal（脂肪1kg分）・のこり${daysLeft}日${m.left > 0 ? `・1日あたり約${Math.round(m.left / daysLeft)}kcal` : ""}</p>${m.sweet ? `<p class="honki-line">うち スイーツ貯金 ${m.sweet > 0 ? "+" : "−"}${Math.abs(Math.round(m.sweet)).toLocaleString()}kcal（がまん＝＋・食べた＝−）</p>` : ""}`;
   // 2. 目安：あと何分
   const per = (type, lv = 1) => Math.max(0.1, HONKI_METS[type][lv] - 1) * kg / 60 * honkiRatio(type); // Apple Watch の補正もかける
   const ex = [["walking", "ウォーキング"], ["running", "ランニング"], ["pilates", "ピラティス"], ["dance", "ダンス"]];
