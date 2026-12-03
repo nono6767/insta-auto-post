@@ -526,6 +526,18 @@
       <div class="modal-actions"><button class="primary-btn" type="button" id="sweets-yay-ok">やったー！</button></div>
     </div>
   </div>
+  <!-- 1週間のふりかえり（js/review.js） -->
+  <div class="modal-backdrop" id="review-modal" hidden>
+    <div class="modal card review-card" role="dialog" aria-modal="true" aria-labelledby="review-title">
+      <h3 id="review-title">先週のふりかえり</h3>
+      <p class="review-range" id="review-range"></p>
+      <div class="review-talk"><div class="review-n" id="review-n"></div><p class="review-bubble" id="review-bubble"></p></div>
+      <p class="review-up" id="review-up" hidden></p>
+      <div class="review-tiles" id="review-tiles"></div>
+      <div class="review-colors" id="review-colors" hidden></div>
+      <div class="modal-actions"><button class="primary-btn" type="button" id="review-ok">今週もがんばろう！</button></div>
+    </div>
+  </div>
   <!-- 本気モードのページ -->
   <div class="wx-page honki-page" id="honki-page" role="dialog" aria-modal="true" aria-labelledby="honki-page-title" hidden>
     <div class="wx-page-top">
@@ -840,6 +852,7 @@
       <button class="month-tab" type="button" role="tab" data-tab="meals">ごはん</button>
       <button class="month-tab" type="button" role="tab" data-tab="body">からだ</button>
     </div>
+    <button class="month-review-btn" type="button" id="month-review-btn">🌸 先週のふりかえりを見る <span class="go">›</span></button>
     <div class="card month-card">
       <div class="month-wd"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
       <div class="month-grid" id="month-grid"></div>
@@ -1103,5 +1116,6 @@
   <script src="js/honki.js"></script>
   <script src="js/menu.js"></script>
   <script src="js/sweets.js"></script>
+  <script src="js/review.js"></script>
 </body>
 </html>

@@ -409,3 +409,31 @@ document.addEventListener("visibilitychange", () => {
 
 talk("home", $("n-figure"), $("n-bubble"), { fresh: true });
 prefetchCharacter();
+
+// =========================================================
+// 1週間のふりかえり（js/review.js）のセリフ
+// ・main：上から順に見て、条件に合ったいちばん上を1つ
+// ・extra：条件に合ったいちばん上を1つ、main のあとにつづける
+// ・できたことだけを言う（少なかったこと・前の週より減ったことは言わない）
+// ・c で使えるもの：total 合計分 / days 運動した日 / full 満タンの日 / top いちばん多い種目 / topMin その分数
+//   hanamaru 花まるの日 / colors 出た色の名前の配列 / newColors 新しい色の名前の配列 / bigs 大瓶に進化した数
+//   up 先週より多かった分（なければ0）/ kcal 合計kcal / fat 燃えた脂肪g / lots たくさん運動した週か
+// =========================================================
+const WEEK_REVIEW_LINES = {
+  main: [
+    { when: (c) => c.full >= 5, say: (c) => `先週は${c.total}分も動いたね！満タンの日が${c.full}日もあったよ` },
+    { when: (c) => c.up > 0 && c.full >= 1, say: (c) => `先週は${c.total}分！その前の週より${c.up}分も多いよ。満タンの日が${c.full}日あったね` },
+    { when: (c) => c.up > 0, say: (c) => `先週は${c.total}分動いたね！その前の週より${c.up}分も多いよ` },
+    { when: (c) => c.full >= 2, say: (c) => `先週は${c.total}分も動いたね！満タンの日が${c.full}日もあったよ` },
+    { when: (c) => c.days >= 4, say: (c) => `先週は${c.days}日も運動したね！合計${c.total}分、えらい！` },
+    { when: (c) => c.full === 1, say: (c) => `先週は${c.total}分動いたね！小瓶が満タンの日もあったよ` },
+    { say: (c) => `先週は${c.total}分動いたね！おつかれさま` },
+  ],
+  extra: [
+    { when: (c) => c.bigs > 0, say: (c) => `大瓶に${c.bigs}本も進化したよ！` },
+    { when: (c) => c.hanamaru >= 3, say: (c) => `花まるが${c.hanamaru}日！おやつもがんばったね` },
+    { when: (c) => c.newColors.length > 0, say: (c) => `新しい色「${c.newColors[0]}」も見つけたね！` },
+    { when: (c) => c.hanamaru > 0, say: (c) => `花まるの日もあったね。おやつもえらい！` },
+    { when: (c) => !!c.top, say: (c) => `いちばんは${c.top}（${c.topMin}分）だったね` },
+  ],
+};
