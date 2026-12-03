@@ -466,8 +466,22 @@ Object.defineProperty(TOURS, "sweets", { enumerable: true, get: () => [
   { keep: true, sel: "#sweets-k", up: ".sweets-k", text: "「<b>食べる</b>」を選んでもだいじょうぶ。<br>「おいしく食べてね」って言うよ。<br>まちがえたときは「取り消す」でもどせるよ" },
   { keep: true, sel: "#sweets-goal", text: "<b>ごほうびの目標</b>を決めると、<br>「あと○○円で美容院」みたいに出るよ。<br>達成したら<b>お祝い</b>！" },
   ...(typeof honkiOn === "function" && honkiOn() ? [{ keep: true, sel: "#sweets-total", up: ".sweets-money", text: "<b>本気モード</b>では、がまんしたおやつのカロリーを<br>「今月あと何kcal」から<b>ひいて</b>、<br>食べたときは<b>足す</b>よ" }] : []),
-  { keep: true, sel: "#sweets-deco", text: "スイーツ貯金の瓶も<b>着せ替え</b>できるよ。<br>貯金箱とは別々にかざれるよ" },
+  { keep: true, sel: "#sweets-deco", nextLabel: "着せ替えてみる", text: "スイーツ貯金の瓶も<b>着せ替え</b>できるよ！<br>ガチャで集めた<b>チャームやリボン</b>を、<br>貯金箱とは別々にかざれるよ", after: () => $("sweets-deco").click() },
 ] });
+// はじめて貯金のページを開いた人：2つあること → スイーツ貯金 → 着せ替え → 貯金箱 の順に
+Object.defineProperty(TOURS, "savingsNew", { enumerable: true, get: () => {
+  const sw = TOURS.sweets;
+  const jarView = () => typeof showSavingsView === "function" && showSavingsView("jar");
+  return [
+    { keep: true, before: sweetsView, sel: ".savings-switch", text: "貯金は<b>2つ</b>あるよ！<br>おやつをがまんして貯める<b>「スイーツ貯金」</b>と、<br>本物の貯金を記録する<b>「貯金箱」</b>" },
+    { keep: true, sel: ".sv-switch-btn[data-sv='sweets']", text: "まずは<b>スイーツ貯金</b>から説明するね" },
+    ...sw.slice(1, -1),
+    { keep: true, sel: "#sweets-deco", text: "瓶は<b>着せ替え</b>できるよ！<br>ガチャで集めた<b>チャームやリボン</b>をつけて、<br>自分だけの瓶にしてね" },
+    { keep: true, before: jarView, sel: ".sv-switch-btn[data-sv='jar']", text: "となりの<b>「貯金箱」</b>は、<br>本物の貯金を記録するところだよ" },
+    ...TOURS.savings.slice(0, -1).map((st, i) => ({ ...st, keep: true, before: i === 0 ? undefined : st.before })),
+    { keep: true, sel: "#savings-deco", text: "貯金箱の瓶も<b>着せ替え</b>できるよ。<br>スイーツ貯金の瓶とは、別々にかざれるよ" },
+  ];
+} });
 let TOUR_STEPS = TOURS.home;
 let tourName = "home";
 
@@ -697,9 +711,11 @@ document.querySelectorAll(".tabbar-btn").forEach((btn) => {
     if (!["meals", "body", "clothes", "savings"].includes(page)) return; // 画面を開いたときに自動で出すのは、この4つだけ
     // 貯金：スイーツ貯金の説明をまだ見ていなければ、だれにでも1回だけ（新しくできたので）
     if (page === "savings" && !(data.toursSeen && data.toursSeen.sweets)) {
+      // もう貯金箱を使っている人はスイーツ貯金の説明だけ、はじめての人は2つまとめて
+      const name = alreadyUsed("savings") || (data.toursSeen && data.toursSeen.savings) ? "sweets" : "savingsNew";
       setTimeout(() => {
         const busy = (tourEl && !tourEl.hidden) || document.querySelector(".modal-backdrop:not([hidden])");
-        if (!busy && !$("page-savings").hidden) startTour_("sweets");
+        if (!busy && !$("page-savings").hidden) startTour_(name);
       }, 450);
       return;
     }
@@ -717,6 +733,7 @@ document.querySelectorAll(".tabbar-btn").forEach((btn) => {
 function tourEnd() {
   if (tourEl) tourEl.hidden = true;
   if (!data.toursSeen) data.toursSeen = {};
+  if (tourName === "savingsNew") { data.toursSeen.sweets = true; data.toursSeen.savings = true; } // 2つまとめて見た
   if (!data.toursSeen[tourSeenKey(tourName)]) {
     data.toursSeen[tourSeenKey(tourName)] = true;
     saveData();
