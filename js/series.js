@@ -281,6 +281,15 @@ const SERIES_LIST = [
     pickups: [{ start: "2099-01-01" }], // まだ決まっていない（決まったら、ここに開始日を書く）
     charms: [
       { id: "kr8", name: "ゆめかわ星くずリボン", w: 200, h: 196, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon", grade: "super" },
+      // 12/6 追加（名前・レア度はかり）
+      { id: "nr1", name: "キャンディケインのくるくるリボン", w: 200, h: 191, place: "neck", pw: 56, pa: 0.32, pc: 0.45, kind: "ribbon" },
+      { id: "nr2", name: "ひいらぎのベルベットリボン", w: 200, h: 183, place: "neck", pw: 56, pa: 0.33, pc: 0.55, kind: "ribbon" },
+      { id: "nr3", name: "ジンジャーブレッドのハートリボン", w: 200, h: 150, place: "neck", pw: 56, pa: 0.3, pc: 0.38, kind: "ribbon" },
+      { id: "nr4", name: "スノーホワイトのレースリボン", w: 178, h: 200, place: "neck", pw: 56, pa: 0.22, pc: 0.5, kind: "ribbon" },
+      { id: "nr5", name: "くるみ割り王子のベルベットリボン", w: 200, h: 168, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon", grade: "rare" },
+      { id: "nr6", name: "こんぺいとうの精のきらめきリボン", w: 200, h: 194, place: "neck", pw: 56, pa: 0.26, pc: 0.5, kind: "ribbon", grade: "rare" },
+      { id: "nr7", name: "雪の精のスノーフレークリボン", w: 199, h: 200, place: "neck", pw: 56, pa: 0.25, pc: 0.5, kind: "ribbon" },
+      { id: "nr8", name: "真夜中の時計の星空リボン", w: 200, h: 170, place: "neck", pw: 56, pa: 0.33, pc: 0.5, kind: "ribbon", grade: "rare" },
     ],
   },
   {
