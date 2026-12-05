@@ -4,10 +4,10 @@
 // ・色の「方向（色あい）」と「あざやかさ」を分けて混ぜるので、組み合わせや割合でちゃんと違う色になる
 //   （近い色どうしはあいだの色に、反対の色どうしは落ち着いたグレージュ系に）
 // ・たくさん運動した日ほど色がこく、短い日は淡くなる（長くても1時間で、いちばん濃い色まで）
-// ・混ざった色にいちばん近い色を、下の135色から選んで名前をつける
+// ・混ざった色にいちばん近い色を、下の118色から選んで名前をつける
 // =========================================================
 
-// JIS慣用色名（日本の伝統色・慣用色のカタカナ名）などを参考にした、パステル寄りの色（12/5 に74色→135色）
+// JIS慣用色名（日本の伝統色・慣用色のカタカナ名）などを参考にした、パステル寄りの色（12/5 に74色→118色）
 const DAY_COLORS = [
   // ピンク
   { name: "ベビーピンク", hex: "#f8d3d6" },
@@ -38,21 +38,17 @@ const DAY_COLORS = [
   // グリーン
   { name: "ミントグリーン", hex: "#b3e2c6" },
   { name: "ペールグリーン", hex: "#cbe8c6" },
-  { name: "セラドン", hex: "#bcd6c3" },
   { name: "シーグリーン", hex: "#a6dac8" },
   // 水色
   { name: "アクアミント", hex: "#aee2d9" },
   { name: "ターコイズ", hex: "#a3dce2" },
-  { name: "オパール", hex: "#c8e6e6" },
   // ブルー
   { name: "アイスブルー", hex: "#d2e9f2" },
   { name: "ベビーブルー", hex: "#c0dbf2" },
   { name: "スカイブルー", hex: "#a9d3ee" },
-  { name: "ホリゾンブルー", hex: "#b2d6e0" },
   { name: "ワスレナグサ", hex: "#a7c3ea" },
   // 青紫
   { name: "ペリウィンクル", hex: "#b8bfea" },
-  { name: "アジサイ", hex: "#b9c4e0" },
   // パープル
   { name: "ラベンダー", hex: "#cdc0e8" },
   { name: "ライラック", hex: "#d9c3e3" },
@@ -62,23 +58,19 @@ const DAY_COLORS = [
   // ニュートラル
   { name: "アイボリー", hex: "#f2eedf" },
   { name: "ミルクティー", hex: "#e3cfbb" },
-  { name: "ローズグレー", hex: "#ddc8ce" },
   // 家事（アプリコット）が仲間入りして、ふえた10色
   { name: "テラコッタピンク", hex: "#eeb39f", added: true },
   { name: "マンゴーシャーベット", hex: "#f7c89c", added: true },
   { name: "ストロベリーミルク", hex: "#f3bdbf", added: true },
   { name: "ローズティー", hex: "#e2b2aa", added: true },
   { name: "キャラメルラテ", hex: "#dfbe9f", added: true },
-  { name: "シアーモーブ", hex: "#d9b6c1", added: true },
   // ダンス（ピンク）の日にふえた色
   { name: "コットンキャンディ", hex: "#f6c9dc", added: true },
   { name: "フラミンゴ", hex: "#f2aac4", added: true },
   { name: "ピーチローズ", hex: "#f4bcb3", added: true },
-  { name: "ラベンダーグレー", hex: "#d6ccd8", added: true },
   // 大瓶をまぜられるようになって、ふえた色
   { name: "シャーベットオレンジ", hex: "#f8c4a0", added: true },
   { name: "シャンパンピンク", hex: "#f1d0c8", added: true },
-  { name: "ミントラベンダー", hex: "#c9d4e6", added: true },
   { name: "ラムネ", hex: "#b9e0e6", added: true },
   { name: "フローズンミント", hex: "#c8ead9", added: true },
   { name: "ブルーベリーミルク", hex: "#c9cdef", added: true },
@@ -90,14 +82,12 @@ const DAY_COLORS = [
   { name: "ピーチソーダ", hex: "#ffc8b8", added: true },
   { name: "ももみるく", hex: "#fde0d4", added: true },
   // ・グリーン
-  { name: "マスカット", hex: "#c8e69c", added: true },
   { name: "グリーンティー", hex: "#b5d79a", added: true },
   { name: "メロンソーダ", hex: "#a6e3b0", added: true },
   // ・水色・ブルー
   { name: "ペールターコイズ", hex: "#bfefec", added: true },
   { name: "アクアブルー", hex: "#abecee", added: true },
   { name: "ターコイズブルー", hex: "#4dd6e5", added: true, bold: true },
-  { name: "シアン", hex: "#36d9f4", added: true, bold: true },
   { name: "ウォーターブルー", hex: "#a3e2f4", added: true },
   { name: "ブルーハワイ", hex: "#7fc6ea", added: true },
   { name: "そらいろ", hex: "#bfe7fd", added: true },
@@ -109,7 +99,6 @@ const DAY_COLORS = [
   // ・パープル
   { name: "アイリスパープル", hex: "#acabf4", added: true },
   { name: "ラベンダーミルク", hex: "#e4ddf2", added: true },
-  { name: "クラシックラベンダー", hex: "#baa8d4", added: true },
   { name: "オーキッドパープル", hex: "#b792e4", added: true, bold: true },
   { name: "キャンディパープル", hex: "#e1c9fc", added: true },
   { name: "パステルライラック", hex: "#e9d5fe", added: true },
@@ -119,7 +108,6 @@ const DAY_COLORS = [
   { name: "モーヴパープル", hex: "#be96c5", added: true },
   // 12/5 ピンク・レッド・イエロー・オレンジ・グリーンの色の表から、ふえた33色
   // ・ピンク
-  { name: "フューシャレッド", hex: "#fd5e9a", added: true, bold: true },
   { name: "チェリーピンク", hex: "#f88ead", added: true },
   { name: "ウォームピンク", hex: "#f66e95", added: true, bold: true },
   { name: "ラベンダーピンク", hex: "#d8ace7", added: true },
@@ -144,11 +132,6 @@ const DAY_COLORS = [
   // ・イエロー
   { name: "ゴールデンベージュ", hex: "#f5c15c", added: true },
   { name: "サンフラワー", hex: "#fdc13a", added: true, bold: true },
-  { name: "ハニーイエロー", hex: "#fee26b", added: true },
-  { name: "バターイエロー", hex: "#fdea8d", added: true },
-  { name: "サニーイエロー", hex: "#fee141", added: true, bold: true },
-  { name: "ベビーレモン", hex: "#fef487", added: true },
-  { name: "ライトレモン", hex: "#fcf8a6", added: true },
   // ・グリーン
   { name: "ライムグリーン", hex: "#dcf4b3", added: true },
   { name: "リーフグリーン", hex: "#8ec974", added: true },
@@ -200,7 +183,7 @@ const DAY_COLORS_LAB = DAY_COLORS.map((c) => rgbToOklab(hexToRgb(c.hex)));
 // 図鑑から外した色 → 代わりの色（似ている色にまとめた／くすんでいたので外した）
 const RETIRED_COLORS = {
   "ヌードベージュ": "ミルクティー",   // 見た目がほぼ同じ（シナモンミルク → ミルクティー）
-  "パールグレー": "ラベンダーグレー", // 見た目がほぼ同じ
+  "パールグレー": "ぶどうミルク", // 見た目がほぼ同じ
   "セージベージュ": "ミルクティー",   // くすんでいたので外した（いちばん近い色へ）
   "グレージュ": "ミルクティー",       // くすんでいたので外した（いちばん近い色へ）
   // ほぼ同じに見えたので、1つにまとめた
@@ -217,7 +200,25 @@ const RETIRED_COLORS = {
   "ペールアプリコット": "ピーチ",
   "ハニーミルク": "ハニー",
   "ヒヤシンス": "ペリウィンクル",
-  "ペールブルー": "アジサイ",
+  "ペールブルー": "ペリウィンクル",
+  // 12/5 シェイクで出てこない色と、そっくりな色を外した（もう持っている人は、いちばん近い色に）
+  "アジサイ": "ペリウィンクル",
+  "オパール": "アイスブルー",
+  "クラシックラベンダー": "フジ",
+  "サニーイエロー": "レモンイエロー",
+  "シアン": "ターコイズブルー",
+  "シアーモーブ": "モーブピンク",
+  "セラドン": "シーグリーン",
+  "ハニーイエロー": "レモンイエロー",
+  "バターイエロー": "カナリヤ",
+  "フューシャレッド": "ウォームピンク",
+  "ベビーレモン": "カナリヤ",
+  "ホリゾンブルー": "ラムネ",
+  "マスカット": "メロン",
+  "ミントラベンダー": "ベビーブルー",
+  "ライトレモン": "カナリヤ",
+  "ラベンダーグレー": "ぶどうミルク",
+  "ローズグレー": "シャンパンピンク",
 };
 
 // 前の記録の色を、いまの図鑑にそろえる（毎回開いたときに確かめる。記録は消さない）
@@ -268,7 +269,11 @@ function mixDayColor(minutesByType, sportColor, sportDeep = () => 1, exclude = n
   if (!total) return null;
   // そろい具合（1＝同じ向きの色だけ、0＝反対の色どうしで打ち消しあう）と、色あいの向き
   // 12/5：反対どうしの色で打ち消しあっても、色みを少し残す（くすみすぎないように。0.5＝半分は残す）
-  const together = Math.max(DAY_COLOR_KEEP, chroma > 0 ? Math.hypot(va, vb) / chroma : 0);
+  // 12/5「ミルクの日」：いろんな色をまぜて打ち消しあった日は、ミルクを入れたみたいに明るくやさしい色に
+  //   （茶色っぽく暗くしない。長くたくさん運動した日も、かわいい明るい色になる）
+  const raw = chroma > 0 ? Math.hypot(va, vb) / chroma : 0;
+  const milk = Math.min(1, Math.max(0, (0.55 - raw) / 0.4)); // 0＝まぜていない日、1＝しっかり打ち消しあった日
+  const together = Math.max(DAY_COLOR_KEEP * (1 - milk * 0.3), raw);
   const hue = Math.atan2(vb, va);
   // たくさん運動した日ほど、こく（あざやかで少し深く）。短い日は、淡いパステルに
   // ノルマは35分なので、長くても1時間で全部の色が出るように：
@@ -277,8 +282,8 @@ function mixDayColor(minutesByType, sportColor, sportDeep = () => 1, exclude = n
   // 35分〜55分で、さらに「がっつり濃い色」のほうへ
   const kb = Math.min(1, Math.max(0, (depth - 35) / 20));
   const C = 0.01 + together * (0.03 + 0.085 * k + 0.045 * kb);
-  const L = 0.945 - 0.11 * k - 0.1 * kb + (light / total - 0.8) * 0.6;
-  const lab = [Math.min(0.95, Math.max(0.66, L)), C * Math.cos(hue), C * Math.sin(hue)];
+  const L = 0.945 - (0.11 * k + 0.1 * kb) * (1 - milk) + (light / total - 0.8) * 0.6 + milk * 0.03;
+  const lab = [Math.min(0.965, Math.max(0.66, L)), C * Math.cos(hue), C * Math.sin(hue)];
   // いちばん近い色（色あいの差を少し重く見る）
   // どちらも色みがある色どうしは、色あい（黄色・オレンジ…）のちがいをさらに重く見る（明るさのちがいで、別の色あいの色にならないように）
   let best = 0, bestD = Infinity;
