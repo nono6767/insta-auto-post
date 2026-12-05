@@ -288,9 +288,10 @@ function charmsHtml(bottle, ids, ribbonId = null, hang = null, chainAt = {}) {
     const w = (ww / bw) * (rc.scale || 1) * ((rc.bottleScale && rc.bottleScale[bottle.id]) || 1); // リボンの黄色の線の幅 ＝ 瓶の黄色の線の幅（scale で全体の大きさを調整。bottleScale：瓶の形ごとに大きさを変える）
     const left = nx + (0.5 - bx) * w, top = topAt(rc, w, by, wy) - (rc.lift || 0); // lift：少し上げる（瓶の高さの%）
     ribbon = img(rc, "neck ribbon", left, top, w);
-    // ribbonClip：首のくびれより上（口のふち）にかかる部分だけ消す [この高さより上, 左のはし, 右のはし]（瓶の高さ・幅の%）
-    if (bottle.ribbonClip) {
-      const [cy, xa, xb] = bottle.ribbonClip, hh = (w / k) * (rc.h / rc.w);
+    // clip：このリボンを、この瓶につけたときだけ、口のふちにかかる部分を消す { 瓶の形: [この高さより上, 左のはし, 右のはし] }（瓶の高さ・幅の%）
+    const clip = rc.clip && rc.clip[bottle.id];
+    if (clip) {
+      const [cy, xa, xb] = clip, hh = (w / k) * (rc.h / rc.w);
       const u = (x) => Math.max(0, Math.min(100, ((x - (left - w / 2)) / w) * 100)).toFixed(1), v = Math.max(0, Math.min(100, ((cy - top) / hh) * 100)).toFixed(1);
       ribbon = ribbon.replace('style="', `style="clip-path:polygon(0 0,${u(xa)}% 0,${u(xa)}% ${v}%,${u(xb)}% ${v}%,${u(xb)}% 0,100% 0,100% 100%,0 100%);`);
     }
