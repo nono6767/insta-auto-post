@@ -294,7 +294,7 @@ function mixDayColor(minutesByType, sportColor, sportDeep = () => 1, exclude = n
   // どちらも色みがある色どうしは、色あい（黄色・オレンジ…）のちがいをさらに重く見る（明るさのちがいで、別の色あいの色にならないように）
   let best = 0, bestD = Infinity;
   DAY_COLORS_LAB.forEach(([L2, a2, b2], i) => {
-    if (exclude && DAY_COLORS[i].name === exclude) return; // この色はとばす（きのうと同じ色にしないとき）
+    if (exclude && (exclude instanceof Set ? exclude.has(DAY_COLORS[i].name) : DAY_COLORS[i].name === exclude)) return; // この色はとばす（きのうと同じ色にしないとき）
     let d = (lab[0] - L2) ** 2 * 0.5 + ((lab[1] - a2) ** 2 + (lab[2] - b2) ** 2) * 1.6;
     const c2 = Math.hypot(a2, b2);
     if (C > 0.05 && c2 > 0.05) {
@@ -343,13 +343,27 @@ function focusedMinutes(m) {
   return wsum ? Object.fromEntries(entries.map(([k, v]) => [k, (v ** DAY_COLOR_FOCUS / wsum) * total])) : m;
 }
 function dayColorOf(day) {
-  const m = focusedMinutes(dayMinutesByType(day));
+  const raw = dayMinutesByType(day);
+  const m = focusedMinutes(raw);
   const col = (t) => (sportById(t) || { color: "#dddddd" }).color, deep = (t) => (sportById(t) || {}).deep || 1;
-  const c = mixDayColor(m, col, deep);
+  let c = mixDayColor(m, col, deep);
+  if (!c) return c;
+  const skip = new Set();
+  // 12/5：ほかの運動を少しでも組み合わせた日は、いちばん長い運動だけの日とはちがう色に（5分でも色が変わる）
+  //   ただし、こい色（たくさん運動した日の、とくべつな色）はそのまま（組み合わせてもこい色が出るように）
+  const types = Object.keys(raw).filter((t) => raw[t] > 0).sort((a, b) => raw[b] - raw[a]);
+  if (types.length >= 2) {
+    const solo = mixDayColor({ [types[0]]: raw[types[0]] }, col, deep); // いちばん長い運動だけをやった日の色
+    const soloBold = solo && DAY_COLORS.some((x) => x.name === solo.name && x.bold);
+    if (solo && c.name === solo.name && !soloBold) skip.add(solo.name);
+  }
+  // きのうシェイクした色と同じにしない
   const d = parseKey(day);
   d.setDate(d.getDate() - 1);
   const prev = data.shakes && data.shakes[dateKey(d)];
-  return c && prev && prev.name === c.name ? mixDayColor(m, col, deep, prev.name) || c : c;
+  if (prev && prev.name) skip.add(prev.name);
+  if (skip.has(c.name)) c = mixDayColor(m, col, deep, skip) || c;
+  return c;
 }
 // シェイクして、そのあと記録が変わっていなければ、その色
 function dayShake(day) {
