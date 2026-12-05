@@ -245,7 +245,7 @@ function syncDayColors() {
   for (const s of Object.values(data.shakes || {})) syncRec(s);
   for (const b of data.bigBottles || []) {
     for (const l of b.layers || []) if (l && l.name && "color" in l) syncRec(l);
-    if (b.look && b.look.mode === "color" && RETIRED_COLORS[b.look.name]) { b.look.name = RETIRED_COLORS[b.look.name]; changed = true; }
+    if (b.look && (b.look.mode === "color" || b.look.mode === "mix") && RETIRED_COLORS[b.look.name]) { b.look.name = RETIRED_COLORS[b.look.name]; changed = true; }
   }
   return changed;
 }

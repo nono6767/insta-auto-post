@@ -316,7 +316,14 @@ function caseTwinklesHtml(seed) {
 
 // 大瓶の中身を「まぜた1色」にするときの色：層の色を分数の割合でまぜて、いちばん近い色図鑑の色にする（{ name, hex }）
 // 反対の色どうしで打ち消しあってグレーにならないよう、あざやかさは層の平均くらいに保つ
-function bigMixColor(b) {
+// 12/5 より前の色図鑑（74色）。前から「まぜる」にしていた大瓶の色を、そのときの色のままにするために使う
+const PRE_1205_COLORS = [{"name": "ベビーピンク", "hex": "#f8d3d6"}, {"name": "サクラピンク", "hex": "#f6c4cf"}, {"name": "ローズピンク", "hex": "#f0a9b8"}, {"name": "コーラルピンク", "hex": "#f5b0a2"}, {"name": "ストロベリーソーダ", "hex": "#f4a2a6"}, {"name": "チェリー", "hex": "#ef8a90"}, {"name": "サーモンピンク", "hex": "#f8bea4"}, {"name": "オールドローズ", "hex": "#dfa9b0"}, {"name": "ナデシコ", "hex": "#eeb7cc"}, {"name": "ピーチ", "hex": "#fbcfb2"}, {"name": "アプリコット", "hex": "#f8c08f"}, {"name": "パパイヤ", "hex": "#f9d2a0"}, {"name": "バニラ", "hex": "#f7ebcb"}, {"name": "クリーム", "hex": "#f2e3a6"}, {"name": "カスタード", "hex": "#f6d98a"}, {"name": "レモンシフォン", "hex": "#f5f2c8"}, {"name": "カナリヤ", "hex": "#ece497"}, {"name": "マリーゴールド", "hex": "#f4cc72"}, {"name": "ハニー", "hex": "#ead19a"}, {"name": "ピスタチオ", "hex": "#d4e2a6"}, {"name": "メロン", "hex": "#c5e2a8"}, {"name": "ライム", "hex": "#e2edb8"}, {"name": "ミントグリーン", "hex": "#b3e2c6"}, {"name": "ペールグリーン", "hex": "#cbe8c6"}, {"name": "セラドン", "hex": "#bcd6c3"}, {"name": "シーグリーン", "hex": "#a6dac8"}, {"name": "アクアミント", "hex": "#aee2d9"}, {"name": "ターコイズ", "hex": "#a3dce2"}, {"name": "オパール", "hex": "#c8e6e6"}, {"name": "アイスブルー", "hex": "#d2e9f2"}, {"name": "ベビーブルー", "hex": "#c0dbf2"}, {"name": "スカイブルー", "hex": "#a9d3ee"}, {"name": "ホリゾンブルー", "hex": "#b2d6e0"}, {"name": "ワスレナグサ", "hex": "#a7c3ea"}, {"name": "ペリウィンクル", "hex": "#b8bfea"}, {"name": "アジサイ", "hex": "#b9c4e0"}, {"name": "ラベンダー", "hex": "#cdc0e8"}, {"name": "ライラック", "hex": "#d9c3e3"}, {"name": "フジ", "hex": "#bba8e4"}, {"name": "オーキッド", "hex": "#e2c1e1"}, {"name": "モーブピンク", "hex": "#e6bcd4"}, {"name": "アイボリー", "hex": "#f2eedf"}, {"name": "ミルクティー", "hex": "#e3cfbb"}, {"name": "ローズグレー", "hex": "#ddc8ce"}, {"name": "テラコッタピンク", "hex": "#eeb39f"}, {"name": "マンゴーシャーベット", "hex": "#f7c89c"}, {"name": "ストロベリーミルク", "hex": "#f3bdbf"}, {"name": "ローズティー", "hex": "#e2b2aa"}, {"name": "キャラメルラテ", "hex": "#dfbe9f"}, {"name": "シアーモーブ", "hex": "#d9b6c1"}, {"name": "コットンキャンディ", "hex": "#f6c9dc"}, {"name": "フラミンゴ", "hex": "#f2aac4"}, {"name": "ピーチローズ", "hex": "#f4bcb3"}, {"name": "ラベンダーグレー", "hex": "#d6ccd8"}, {"name": "シャーベットオレンジ", "hex": "#f8c4a0"}, {"name": "シャンパンピンク", "hex": "#f1d0c8"}, {"name": "ミントラベンダー", "hex": "#c9d4e6"}, {"name": "ラムネ", "hex": "#b9e0e6"}, {"name": "フローズンミント", "hex": "#c8ead9"}, {"name": "ブルーベリーミルク", "hex": "#c9cdef"}, {"name": "グレープソーダ", "hex": "#d8b4dc"}, {"name": "ピーチミント", "hex": "#d9eed6"}, {"name": "サファイア", "hex": "#6b8fe0"}, {"name": "パンプキン", "hex": "#f28c3c"}, {"name": "エメラルド", "hex": "#4fc495"}, {"name": "ベリーピンク", "hex": "#e46a9a"}, {"name": "ラズベリー", "hex": "#dd5f86"}, {"name": "ルビー", "hex": "#e0607a"}, {"name": "レッド", "hex": "#e86a6a"}, {"name": "アメジスト", "hex": "#b465c0"}, {"name": "バイオレット", "hex": "#7c7ae3"}, {"name": "レモンイエロー", "hex": "#f2d43c"}, {"name": "グリーンアップル", "hex": "#8fd36a"}, {"name": "クローバー", "hex": "#6cc77f"}];
+function bigMixColor(b, palette = null) {
+  // もう「まぜる」で色が決まっている大瓶は、その色のまま（色図鑑の色がふえても変わらない）
+  if (!palette && b.look && b.look.mode === "mix" && b.look.name) {
+    const fixed = DAY_COLORS.find((c) => c.name === b.look.name);
+    if (fixed) return fixed;
+  }
   // 同じ色の層はまとめて、多い色ほどぐっと強く（分数の2乗）。いろいろまぜても、その瓶らしい色が出るように
   // 運動の色は暖色（黄・赤・ピンク・アプリコット）が多いので、そのままだとピンク系ばかりになる。
   // 青・緑・紫の色は2倍の重みにして、いろんな色の大瓶ができるようにする
@@ -339,13 +346,29 @@ function bigMixColor(b) {
   const C = (chroma / total) * (1.25 + 0.35 * together);
   const lab = [light / total - 0.02, C * Math.cos(hue), C * Math.sin(hue)];
   // グレーっぽい色にならないよう、いちばん近い「色図鑑の色」に寄せる（小瓶のシェイクと同じ選び方）
+  const list = palette || DAY_COLORS;
+  const labs = palette ? palette.map((c) => rgbToOklab(hexToRgb(c.hex))) : DAY_COLORS_LAB;
   let best = 0, bestD = Infinity;
-  DAY_COLORS_LAB.forEach(([L2, a2, b2], i) => {
+  labs.forEach(([L2, a2, b2], i) => {
     const d = (lab[0] - L2) ** 2 * 0.5 + ((lab[1] - a2) ** 2 + (lab[2] - b2) ** 2) * 1.6;
     if (d < bestD) (bestD = d), (best = i);
   });
-  return DAY_COLORS[best];
+  return list[best];
 }
+// 前から「まぜる」にしていた大瓶：12/5 より前の74色で決まっていた色を、名前で覚えておく（1回だけ）
+// （その色を図鑑から外していたら、いちばん近い色に）
+function freezeMixLooks() {
+  if (data.mixLookFrozen) return;
+  for (const b of data.bigBottles || []) {
+    if (!b.look || b.look.mode !== "mix" || b.look.name) continue;
+    const c = bigMixColor(b, PRE_1205_COLORS);
+    const name = (typeof RETIRED_COLORS !== "undefined" && RETIRED_COLORS[c.name]) || c.name;
+    if (DAY_COLORS.some((x) => x.name === name)) b.look.name = name;
+  }
+  data.mixLookFrozen = true;
+  saveData();
+}
+freezeMixLooks();
 // 大瓶の中身の見た目：b.look = { mode: "mix" }（まぜた1色）／{ mode: "color", name }（色図鑑の色）／なし（層）
 function bigLookColor(b) {
   const look = b.look;
@@ -875,13 +898,13 @@ function shakeBigBottle() {
   setTimeout(() => {
     // 記録：この大瓶は「まぜる」。はじめて出た色は、色図鑑にも入る
     const saved = (data.bigBottles || []).find((x) => x.id === big.id);
-    if (saved) saved.look = { mode: "mix" };
-    big.look = { mode: "mix" };
+    if (saved) saved.look = { mode: "mix", name: mix.name };
+    big.look = { mode: "mix", name: mix.name };
     ensureBottleData();
     const isNew = !data.colorBook[mix.name];
     if (isNew) data.colorBook[mix.name] = dateKey();
     saveData();
-    if (lastEvolved && lastEvolved.id === big.id) lastEvolved.look = { mode: "mix" };
+    if (lastEvolved && lastEvolved.id === big.id) lastEvolved.look = { mode: "mix", name: mix.name };
     if (!quick) {
       const r = bigEl.getBoundingClientRect(), sr = stage.getBoundingClientRect();
       const cx = r.left - sr.left + r.width / 2, cy = r.top - sr.top + r.height / 2;
@@ -1053,7 +1076,7 @@ function drawLookPanel(grid) {
     btn.addEventListener("click", () => {
       const m = btn.dataset.mode;
       if (m === "layers") lookChoice = null;
-      else if (m === "mix") lookChoice = { mode: "mix" };
+      else if (m === "mix") lookChoice = { mode: "mix", name: bigMixColor(charmTarget).name };
       else {
         const keep = lookChoice && lookChoice.mode === "color" ? lookChoice.name : null;
         const first = keep || (found[0] && found[0].name);
