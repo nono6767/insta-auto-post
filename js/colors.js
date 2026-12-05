@@ -4,10 +4,10 @@
 // ・色の「方向（色あい）」と「あざやかさ」を分けて混ぜるので、組み合わせや割合でちゃんと違う色になる
 //   （近い色どうしはあいだの色に、反対の色どうしは落ち着いたグレージュ系に）
 // ・たくさん運動した日ほど色がこく、短い日は淡くなる（長くても1時間で、いちばん濃い色まで）
-// ・混ざった色にいちばん近い色を、下の102色から選んで名前をつける
+// ・混ざった色にいちばん近い色を、下の135色から選んで名前をつける
 // =========================================================
 
-// JIS慣用色名（日本の伝統色・慣用色のカタカナ名）などを参考にした、パステル寄りの色（12/5 に74色→102色）
+// JIS慣用色名（日本の伝統色・慣用色のカタカナ名）などを参考にした、パステル寄りの色（12/5 に74色→135色）
 const DAY_COLORS = [
   // ピンク
   { name: "ベビーピンク", hex: "#f8d3d6" },
@@ -117,6 +117,44 @@ const DAY_COLORS = [
   { name: "ヘザーパープル", hex: "#ccaadb", added: true },
   { name: "ぶどうミルク", hex: "#e7d2ec", added: true },
   { name: "モーヴパープル", hex: "#be96c5", added: true },
+  // 12/5 ピンク・レッド・イエロー・オレンジ・グリーンの色の表から、ふえた33色
+  // ・ピンク
+  { name: "フューシャレッド", hex: "#fd5e9a", added: true, bold: true },
+  { name: "チェリーピンク", hex: "#f88ead", added: true },
+  { name: "ウォームピンク", hex: "#f66e95", added: true, bold: true },
+  { name: "ラベンダーピンク", hex: "#d8ace7", added: true },
+  { name: "オーキッドピンク", hex: "#f6c0f6", added: true },
+  { name: "スノーピンク", hex: "#fbd7f6", added: true },
+  { name: "プラムピンク", hex: "#d385c2", added: true },
+  { name: "モーブローズ", hex: "#d493bf", added: true },
+  { name: "キャンディーピンク", hex: "#fba5d2", added: true },
+  { name: "ミルキーピンク", hex: "#fde2ee", added: true },
+  { name: "コットンピンク", hex: "#fdb6d6", added: true },
+  { name: "ブロッサムピンク", hex: "#f182ad", added: true },
+  { name: "アンティークピンク", hex: "#e39eb4", added: true },
+  // ・赤・コーラル・オレンジ
+  { name: "コーラルレッド", hex: "#fd9aaa", added: true },
+  { name: "アプリコットレッド", hex: "#fc8174", added: true, bold: true },
+  { name: "コーラルオレンジ", hex: "#fd8a68", added: true, bold: true },
+  { name: "ピーチオレンジ", hex: "#feb37d", added: true },
+  { name: "フレッシュオレンジ", hex: "#fd952a", added: true, bold: true },
+  { name: "アプリコットオレンジ", hex: "#fdaf5d", added: true },
+  { name: "マンダリンオレンジ", hex: "#fea726", added: true, bold: true },
+  { name: "マンゴーイエロー", hex: "#fdbd6f", added: true },
+  // ・イエロー
+  { name: "ゴールデンベージュ", hex: "#f5c15c", added: true },
+  { name: "サンフラワー", hex: "#fdc13a", added: true, bold: true },
+  { name: "ハニーイエロー", hex: "#fee26b", added: true },
+  { name: "バターイエロー", hex: "#fdea8d", added: true },
+  { name: "サニーイエロー", hex: "#fee141", added: true, bold: true },
+  { name: "ベビーレモン", hex: "#fef487", added: true },
+  { name: "ライトレモン", hex: "#fcf8a6", added: true },
+  // ・グリーン
+  { name: "ライムグリーン", hex: "#dcf4b3", added: true },
+  { name: "リーフグリーン", hex: "#8ec974", added: true },
+  { name: "グラスグリーン", hex: "#74bc5e", added: true, bold: true },
+  { name: "ユーカリ", hex: "#a1ceb0", added: true },
+  { name: "ジェイドグリーン", hex: "#80d1a1", added: true },
   // がっつり濃い色（たくさん運動した日だけの、とくべつな色）
   { name: "サファイア", hex: "#6b8fe0", added: true, bold: true },
   { name: "パンプキン", hex: "#f28c3c", added: true, bold: true },
