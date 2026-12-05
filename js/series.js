@@ -282,9 +282,9 @@ const SERIES_LIST = [
     charms: [
       { id: "kr8", name: "ゆめかわ星くずリボン", w: 200, h: 196, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon", grade: "super" },
       // 12/6 追加（名前・レア度はかり）
-      { id: "nr1", name: "キャンディケインのくるくるリボン", w: 200, h: 191, place: "neck", band: [0.63, 0.25, 0.58], kind: "ribbon", bottleScale: { star: 0.8 } },
-      { id: "nr2", name: "ひいらぎのベルベットリボン", w: 200, h: 183, place: "neck", band: [0.24, 0.29, 0.56], kind: "ribbon", bottleScale: { star: 0.8 } },
-      { id: "nr3", name: "ジンジャーブレッドのハートリボン", w: 200, h: 150, place: "neck", band: [0.65, 0.33, 0.62], kind: "ribbon", bottleScale: { star: 0.8 } },
+      { id: "nr1", name: "キャンディケインのくるくるリボン", w: 200, h: 191, place: "neck", band: [0.63, 0.25, 0.58], kind: "ribbon", scale: 0.9, bottleScale: { star: 0.889 } },
+      { id: "nr2", name: "ひいらぎのベルベットリボン", w: 200, h: 183, place: "neck", band: [0.24, 0.29, 0.56], kind: "ribbon", scale: 0.9, bottleScale: { star: 0.889 } },
+      { id: "nr3", name: "ジンジャーブレッドのハートリボン", w: 200, h: 150, place: "neck", band: [0.65, 0.33, 0.62], kind: "ribbon", scale: 0.9, bottleScale: { star: 0.889 } },
       { id: "nr4", name: "スノーホワイトのレースリボン", w: 178, h: 200, place: "neck", pw: 56, pa: 0.22, pc: 0.5, kind: "ribbon" },
       { id: "nr5", name: "くるみ割り王子のベルベットリボン", w: 200, h: 168, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon", grade: "rare" },
       { id: "nr6", name: "こんぺいとうの精のきらめきリボン", w: 200, h: 194, place: "neck", pw: 56, pa: 0.26, pc: 0.5, kind: "ribbon", grade: "rare" },
