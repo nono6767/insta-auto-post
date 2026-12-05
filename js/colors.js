@@ -4,10 +4,10 @@
 // ・色の「方向（色あい）」と「あざやかさ」を分けて混ぜるので、組み合わせや割合でちゃんと違う色になる
 //   （近い色どうしはあいだの色に、反対の色どうしは落ち着いたグレージュ系に）
 // ・たくさん運動した日ほど色がこく、短い日は淡くなる（長くても1時間で、いちばん濃い色まで）
-// ・混ざった色にいちばん近い色を、下の74色から選んで名前をつける
+// ・混ざった色にいちばん近い色を、下の102色から選んで名前をつける
 // =========================================================
 
-// JIS慣用色名（日本の伝統色・慣用色のカタカナ名）などを参考にした、パステル寄りの74色
+// JIS慣用色名（日本の伝統色・慣用色のカタカナ名）などを参考にした、パステル寄りの色（12/5 に74色→102色）
 const DAY_COLORS = [
   // ピンク
   { name: "ベビーピンク", hex: "#f8d3d6" },
@@ -84,6 +84,39 @@ const DAY_COLORS = [
   { name: "ブルーベリーミルク", hex: "#c9cdef", added: true },
   { name: "グレープソーダ", hex: "#d8b4dc", added: true },
   { name: "ピーチミント", hex: "#d9eed6", added: true },
+  // 12/5 パステルの色が足りなかったので、ふえた28色（青系・紫系は、色の表から読みとった色）
+  // ・ピンク・ピーチ
+  { name: "マシュマロ", hex: "#fbeef0", added: true },
+  { name: "ピーチソーダ", hex: "#ffc8b8", added: true },
+  { name: "ももみるく", hex: "#fde0d4", added: true },
+  // ・グリーン
+  { name: "マスカット", hex: "#c8e69c", added: true },
+  { name: "グリーンティー", hex: "#b5d79a", added: true },
+  { name: "メロンソーダ", hex: "#a6e3b0", added: true },
+  // ・水色・ブルー
+  { name: "ペールターコイズ", hex: "#bfefec", added: true },
+  { name: "アクアブルー", hex: "#abecee", added: true },
+  { name: "ターコイズブルー", hex: "#4dd6e5", added: true, bold: true },
+  { name: "シアン", hex: "#36d9f4", added: true, bold: true },
+  { name: "ウォーターブルー", hex: "#a3e2f4", added: true },
+  { name: "ブルーハワイ", hex: "#7fc6ea", added: true },
+  { name: "そらいろ", hex: "#bfe7fd", added: true },
+  { name: "ブルーグレー", hex: "#8aa3d4", added: true },
+  { name: "ヒヤシンスブルー", hex: "#bacef9", added: true },
+  { name: "セレストブルー", hex: "#a6bff7", added: true },
+  { name: "パウダーブルー", hex: "#d6e0fb", added: true },
+  { name: "ブルーベリーソーダ", hex: "#a9b3ee", added: true },
+  // ・パープル
+  { name: "アイリスパープル", hex: "#acabf4", added: true },
+  { name: "ラベンダーミルク", hex: "#e4ddf2", added: true },
+  { name: "クラシックラベンダー", hex: "#baa8d4", added: true },
+  { name: "オーキッドパープル", hex: "#b792e4", added: true, bold: true },
+  { name: "キャンディパープル", hex: "#e1c9fc", added: true },
+  { name: "パステルライラック", hex: "#e9d5fe", added: true },
+  { name: "ベビーパープル", hex: "#f3e8fe", added: true },
+  { name: "ヘザーパープル", hex: "#ccaadb", added: true },
+  { name: "ぶどうミルク", hex: "#e7d2ec", added: true },
+  { name: "モーヴパープル", hex: "#be96c5", added: true },
   // がっつり濃い色（たくさん運動した日だけの、とくべつな色）
   { name: "サファイア", hex: "#6b8fe0", added: true, bold: true },
   { name: "パンプキン", hex: "#f28c3c", added: true, bold: true },
