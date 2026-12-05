@@ -4,10 +4,10 @@
 // ・色の「方向（色あい）」と「あざやかさ」を分けて混ぜるので、組み合わせや割合でちゃんと違う色になる
 //   （近い色どうしはあいだの色に、反対の色どうしは落ち着いたグレージュ系に）
 // ・たくさん運動した日ほど色がこく、短い日は淡くなる（長くても1時間で、いちばん濃い色まで）
-// ・混ざった色にいちばん近い色を、下の118色から選んで名前をつける
+// ・混ざった色にいちばん近い色を、下の117色から選んで名前をつける
 // =========================================================
 
-// JIS慣用色名（日本の伝統色・慣用色のカタカナ名）などを参考にした、パステル寄りの色（12/5 に74色→118色）
+// JIS慣用色名（日本の伝統色・慣用色のカタカナ名）などを参考にした、パステル寄りの色（12/5 に74色→117色）
 const DAY_COLORS = [
   // ピンク
   { name: "ベビーピンク", hex: "#f8d3d6" },
@@ -133,7 +133,6 @@ const DAY_COLORS = [
   { name: "ゴールデンベージュ", hex: "#f5c15c", added: true },
   { name: "サンフラワー", hex: "#fdc13a", added: true, bold: true },
   // ・グリーン
-  { name: "ライムグリーン", hex: "#dcf4b3", added: true },
   { name: "リーフグリーン", hex: "#8ec974", added: true },
   { name: "グラスグリーン", hex: "#74bc5e", added: true, bold: true },
   { name: "ユーカリ", hex: "#a1ceb0", added: true },
@@ -217,6 +216,7 @@ const RETIRED_COLORS = {
   "マスカット": "メロン",
   "ミントラベンダー": "ベビーブルー",
   "ライトレモン": "カナリヤ",
+  "ライムグリーン": "ライム", // 12/5 うすい色が長い日にも出るようにしたら、出なくなったので
   "ラベンダーグレー": "ぶどうミルク",
   "ローズグレー": "シャンパンピンク",
 };
@@ -274,6 +274,12 @@ function mixDayColor(minutesByType, sportColor, sportDeep = () => 1, exclude = n
   const raw = chroma > 0 ? Math.hypot(va, vb) / chroma : 0;
   const milk = Math.min(1, Math.max(0, (0.55 - raw) / 0.4)); // 0＝まぜていない日、1＝しっかり打ち消しあった日
   const together = Math.max(DAY_COLOR_KEEP * (1 - milk * 0.3), raw);
+  // 12/5：いろんな運動をした日（3種目くらい同じように）も、ミルクの日と同じように、やわらかいパステルに寄せる
+  //   （うすい色・ミルクの色が、短い日だけでなく、長くたくさん運動した日にも出るように）
+  const mins = Object.values(minutesByType).filter((v) => v > 0);
+  const s1 = mins.reduce((t, v) => t + v, 0), s2 = mins.reduce((t, v) => t + v * v, 0);
+  const variety = Math.min(1, Math.max(0, ((s2 ? (s1 * s1) / s2 : 1) - 1.8) / 1.5)); // 何種目ぶんくらいまざっているか
+  const soft = Math.min(1, milk * 0.45 + variety * 0.4);
   const hue = Math.atan2(vb, va);
   // たくさん運動した日ほど、こく（あざやかで少し深く）。短い日は、淡いパステルに
   // ノルマは35分なので、長くても1時間で全部の色が出るように：
@@ -281,8 +287,8 @@ function mixDayColor(minutesByType, sportColor, sportDeep = () => 1, exclude = n
   const k = Math.min(1, Math.max(0, (depth - 5) / 35));
   // 35分〜55分で、さらに「がっつり濃い色」のほうへ
   const kb = Math.min(1, Math.max(0, (depth - 35) / 20));
-  const C = 0.01 + together * (0.03 + 0.085 * k + 0.045 * kb);
-  const L = 0.945 - (0.11 * k + 0.1 * kb) * (1 - milk) + (light / total - 0.8) * 0.6 + milk * 0.03;
+  const C = 0.01 + together * (0.03 + (0.085 * k + 0.045 * kb) * (1 - soft));
+  const L = 0.945 - (0.11 * k + 0.1 * kb) * (1 - Math.max(milk, soft)) + (light / total - 0.8) * 0.6 + milk * 0.03;
   const lab = [Math.min(0.965, Math.max(0.66, L)), C * Math.cos(hue), C * Math.sin(hue)];
   // いちばん近い色（色あいの差を少し重く見る）
   // どちらも色みがある色どうしは、色あい（黄色・オレンジ…）のちがいをさらに重く見る（明るさのちがいで、別の色あいの色にならないように）
