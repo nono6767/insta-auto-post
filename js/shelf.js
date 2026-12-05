@@ -285,7 +285,7 @@ function charmsHtml(bottle, ids, ribbonId = null, hang = null, chainAt = {}) {
     // 帯の部分（band）を、首のくびれ（waist）の太さ・高さにぴったり合わせる（首に巻きついているように）
     const [bx, by, bw] = rc.band;
     const [wy, ww] = bottle.waist;
-    const w = (ww / bw) * (rc.scale || 1); // リボンの黄色の線の幅 ＝ 瓶の黄色の線の幅（scale で全体の大きさを調整）
+    const w = (ww / bw) * (rc.scale || 1) * ((rc.bottleScale && rc.bottleScale[bottle.id]) || 1); // リボンの黄色の線の幅 ＝ 瓶の黄色の線の幅（scale で全体の大きさを調整。bottleScale：瓶の形ごとに大きさを変える）
     ribbon = img(rc, "neck ribbon", nx + (0.5 - bx) * w, topAt(rc, w, by, wy) - (rc.lift || 0), w); // lift：少し上げる（瓶の高さの%）
   } else if (rc) {
     // big：瓶の首ではなく瓶の高さに合わせた大きさ（たっぷりリボン。細い瓶でも小さくならない）
