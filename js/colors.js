@@ -181,7 +181,7 @@ function syncDayColors() {
 // 種目ごとの分数 { pilates: 50, walking: 20, ... } から、その日の色を決める
 // sportColor：種目の色（"#rrggbb"）を返す関数
 // sportDeep：種目ごとの「色の濃くなりやすさ」（ふつうは1。1回が短いストレッチは大きく、長く歩く日もあるウォーキングは小さく）
-function mixDayColor(minutesByType, sportColor, sportDeep = () => 1) {
+function mixDayColor(minutesByType, sportColor, sportDeep = () => 1, exclude = null) {
   let total = 0, depth = 0, va = 0, vb = 0, chroma = 0, light = 0;
   for (const [type, min] of Object.entries(minutesByType)) {
     if (!(min > 0)) continue;
@@ -210,6 +210,7 @@ function mixDayColor(minutesByType, sportColor, sportDeep = () => 1) {
   // どちらも色みがある色どうしは、色あい（黄色・オレンジ…）のちがいをさらに重く見る（明るさのちがいで、別の色あいの色にならないように）
   let best = 0, bestD = Infinity;
   DAY_COLORS_LAB.forEach(([L2, a2, b2], i) => {
+    if (exclude && DAY_COLORS[i].name === exclude) return; // この色はとばす（きのうと同じ色にしないとき）
     let d = (lab[0] - L2) ** 2 * 0.5 + ((lab[1] - a2) ** 2 + (lab[2] - b2) ** 2) * 1.6;
     const c2 = Math.hypot(a2, b2);
     if (C > 0.05 && c2 > 0.05) {
@@ -244,7 +245,28 @@ function dayMinutesByType(day) {
 // その日の記録のしるし（記録を足したり直したりすると変わる → シェイクし直せる）
 const daySig = (day) => data.logs.filter((l) => l.date === day).map((l) => `${l.id}:${l.min}`).sort().join(",");
 // その日の運動をまぜた色（シェイクしていない日も、計算はできる）
-const dayColorOf = (day) => mixDayColor(dayMinutesByType(day), (t) => (sportById(t) || { color: "#dddddd" }).color, (t) => (sportById(t) || {}).deep || 1);
+// 12/5 から：
+// ・いちばん長くやった運動の色が強めに出るように、色をまぜるときの重みを「分数の2乗」にする
+//   （いろんな運動をたくさんした日は、色が打ち消しあって、いつもキャラメルラテになっていたので）
+//   合計の分数（色のこさ）は、今までと同じ
+// ・きのうシェイクした色と同じになったら、2番目に近い色にする（2日つづけて同じ色にしない）
+// ・もうシェイクした日の色（data.shakes）と、色図鑑は変わらない
+const DAY_COLOR_FOCUS = 2;
+function focusedMinutes(m) {
+  const entries = Object.entries(m).filter(([, v]) => v > 0);
+  const total = entries.reduce((t, [, v]) => t + v, 0);
+  const wsum = entries.reduce((t, [, v]) => t + v ** DAY_COLOR_FOCUS, 0);
+  return wsum ? Object.fromEntries(entries.map(([k, v]) => [k, (v ** DAY_COLOR_FOCUS / wsum) * total])) : m;
+}
+function dayColorOf(day) {
+  const m = focusedMinutes(dayMinutesByType(day));
+  const col = (t) => (sportById(t) || { color: "#dddddd" }).color, deep = (t) => (sportById(t) || {}).deep || 1;
+  const c = mixDayColor(m, col, deep);
+  const d = parseKey(day);
+  d.setDate(d.getDate() - 1);
+  const prev = data.shakes && data.shakes[dateKey(d)];
+  return c && prev && prev.name === c.name ? mixDayColor(m, col, deep, prev.name) || c : c;
+}
 // シェイクして、そのあと記録が変わっていなければ、その色
 function dayShake(day) {
   const s = data.shakes && data.shakes[day];
