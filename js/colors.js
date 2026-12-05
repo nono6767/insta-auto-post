@@ -252,6 +252,7 @@ function syncDayColors() {
 // 種目ごとの分数 { pilates: 50, walking: 20, ... } から、その日の色を決める
 // sportColor：種目の色（"#rrggbb"）を返す関数
 // sportDeep：種目ごとの「色の濃くなりやすさ」（ふつうは1。1回が短いストレッチは大きく、長く歩く日もあるウォーキングは小さく）
+const DAY_COLOR_KEEP = 0.5;
 function mixDayColor(minutesByType, sportColor, sportDeep = () => 1, exclude = null) {
   let total = 0, depth = 0, va = 0, vb = 0, chroma = 0, light = 0;
   for (const [type, min] of Object.entries(minutesByType)) {
@@ -266,7 +267,8 @@ function mixDayColor(minutesByType, sportColor, sportDeep = () => 1, exclude = n
   }
   if (!total) return null;
   // そろい具合（1＝同じ向きの色だけ、0＝反対の色どうしで打ち消しあう）と、色あいの向き
-  const together = chroma > 0 ? Math.hypot(va, vb) / chroma : 0;
+  // 12/5：反対どうしの色で打ち消しあっても、色みを少し残す（くすみすぎないように。0.5＝半分は残す）
+  const together = Math.max(DAY_COLOR_KEEP, chroma > 0 ? Math.hypot(va, vb) / chroma : 0);
   const hue = Math.atan2(vb, va);
   // たくさん運動した日ほど、こく（あざやかで少し深く）。短い日は、淡いパステルに
   // ノルマは35分なので、長くても1時間で全部の色が出るように：
