@@ -363,7 +363,42 @@ function dayColorOf(day) {
   const prev = data.shakes && data.shakes[dateKey(d)];
   if (prev && prev.name) skip.add(prev.name);
   if (skip.has(c.name)) c = mixDayColor(m, col, deep, skip) || c;
+  // たまに（約15%）、近い別の色（めずらしい色）。くじは日付で決まるので、シェイクしなおしても同じ
+  if (dayRand(day, "lucky") < DAY_COLOR_LUCKY) {
+    const lucky = luckyNeighbor(c, skip, dayRand(day, "pick"));
+    if (lucky) c = { ...lucky, mixed: c.mixed, lucky: true };
+  }
   return c;
+}
+
+// ---------- たまに出る「めずらしい色」（12/5） ----------
+const DAY_COLOR_LUCKY = 0.15;   // めずらしい色が出る確率
+const LUCKY_NEAR = 0.09;        // 「近い色」のはんい（これより遠い色にはならない）
+// 出る組み合わせがとても少ない色は、めずらしい色のくじで出やすく（3倍）
+const LUCKY_BOOST = new Set(["ラズベリー", "ラムネ", "アクアブルー", "ライラック", "オーキッドピンク", "スノーピンク", "マンゴーシャーベット", "ウォーターブルー", "バイオレット", "パステルライラック", "ペリウィンクル", "ラベンダーミルク", "キャンディパープル"]);
+// 日付から決まる 0〜1 の数（同じ日・同じ名前なら、いつも同じ）
+function dayRand(day, salt) {
+  let h = 2166136261;
+  for (const ch of day + ":" + salt) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15;
+  return (h >>> 0) / 4294967296;
+}
+// まざった色に近い色（いまの色のつぎに近い3つまで）から、1つえらぶ。こい色の日はこい色から、うすい色の日はうすい色から
+function luckyNeighbor(c, skip, r) {
+  const base = rgbToOklab(hexToRgb(c.mixed || c.hex));
+  const bold = DAY_COLORS.some((x) => x.name === c.name && x.bold);
+  const near = DAY_COLORS.map((x, i) => {
+    const [L2, a2, b2] = DAY_COLORS_LAB[i];
+    return { x, d: Math.sqrt((base[0] - L2) ** 2 * 0.5 + ((base[1] - a2) ** 2 + (base[2] - b2) ** 2) * 1.6) };
+  })
+    .filter(({ x, d }) => x.name !== c.name && !skip.has(x.name) && !!x.bold === bold && d <= LUCKY_NEAR)
+    .sort((p, q) => p.d - q.d)
+    .slice(0, 3);
+  if (!near.length) return null;
+  const w = near.map(({ x }) => (LUCKY_BOOST.has(x.name) ? 3 : 1));
+  let t = r * w.reduce((s2, v) => s2 + v, 0);
+  for (let i = 0; i < near.length; i++) if ((t -= w[i]) < 0) return near[i].x;
+  return near[near.length - 1].x;
 }
 // シェイクして、そのあと記録が変わっていなければ、その色
 function dayShake(day) {

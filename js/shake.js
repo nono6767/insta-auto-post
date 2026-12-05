@@ -131,7 +131,7 @@ function doShake() {
     ensureBottleData();
     const isNew = !data.colorBook[color.name];
     if (isNew) data.colorBook[color.name] = day;
-    data.shakes[day] = { name: color.name, hex: color.hex, sig: daySig(day) };
+    data.shakes[day] = { name: color.name, hex: color.hex, sig: daySig(day), ...(color.lucky ? { lucky: true } : {}) };
     saveData();
     shake.done = true;
     shake.busy = false;
@@ -141,7 +141,10 @@ function doShake() {
     stage.querySelector(".bottle").classList.add("just-mixed");
     $("shake-swatch").style.background = color.hex;
     $("shake-name").textContent = color.name;
-    $("shake-new").hidden = !isNew;
+    // めずらしい色（たまに出る、近い別の色）のときは、そうお知らせする
+    $("shake-new").hidden = !isNew && !color.lucky;
+    $("shake-new").textContent = color.lucky ? (isNew ? "めずらしい新しい色！" : "めずらしい色が出たよ！") : "新しい色！";
+    $("shake-new").classList.toggle("lucky", !!color.lucky);
     $("shake-count").textContent = isNew
       ? `色図鑑に入ったよ（${colorCount()}色 / ${DAY_COLORS.length}色）`
       : `色図鑑 ${colorCount()}色 / ${DAY_COLORS.length}色`;
@@ -150,7 +153,7 @@ function doShake() {
     $("shake-result").hidden = false;
     $("shake-ok").hidden = false;
     $("shake-ok").textContent = isNew ? "やったね！" : "とじる";
-    if (isNew) { newColorSparkles(stage); sfx("kiran"); }
+    if (isNew || color.lucky) { newColorSparkles(stage); sfx("kiran"); }
     renderAll();
   }, SHAKE_MS + 50);
 }
