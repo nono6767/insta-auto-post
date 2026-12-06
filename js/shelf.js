@@ -1271,7 +1271,7 @@ document.addEventListener("pagechange", (e) => {
   }
 });
 // 確認用に試しで使えたシリーズ（trial）を戻したとき：まだガチャで手に入れていないチャームは、大瓶からはずす
-const TRIAL_ENDED = ["versailles", "nutcracker", "kitten", "organza", "jewelribbon"];
+const TRIAL_ENDED = ["versailles", "nutcracker", "kitten", "organza", "jewelribbon", "nutribbon"];
 function removeTrialCharms() {
   const owned = (data.gacha && data.gacha.owned) || [];
   let changed = false;
