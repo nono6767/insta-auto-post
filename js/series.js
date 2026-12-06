@@ -89,8 +89,8 @@ const SERIES_LIST = [
   },
   {
     id: "ballet",
-    name: "バレエシリーズ",
-    gachaName: "バレエガチャ",
+    name: "はじめてのトウシューズシリーズ",
+    gachaName: "トウシューズガチャ",
     catch: "トウシューズとチュチュで、くるっと一回転",
     color: "#e79ab6",
     pickups: [{ start: "2026-11-20", end: "2026-11-22" }], // 11/23からベルサイユが始まるので、今日（11/22）まで
