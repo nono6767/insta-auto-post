@@ -3106,3 +3106,24 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 .zk-series { padding-top: 9px; }
 .zk-head-top { margin-bottom: 8px; }
 .zk-done { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #fff4d6; color: #b8861a; font-size: 10.5px; font-weight: 700; vertical-align: 1px; }
+/* ガチャ図鑑：5回目のアドバイス（12/6） */
+.zk-crown-ic { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(#ffe9a8, #f6c64c); box-shadow: 0 1px 2px rgb(160 110 20 / .35); font-style: normal; font-size: 11px; line-height: 1; }
+.zk-done { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 2px; }
+.zk-crown { top: -6px; right: -6px; font-size: 0; }
+.zk-crown .zk-crown-ic { width: 22px; height: 22px; font-size: 13px; }
+.zk-series { padding-right: 18px; }
+.zk-ph { width: 96%; }
+.zk-ph img { left: 6%; top: 6%; width: 88%; height: 88%; }
+.zk-c[role="button"] { cursor: pointer; }
+.zk-c:active { transform: scale(.97); }
+.zk-detail .modal { text-align: center; max-width: 300px; }
+.zk-d-ph { position: relative; width: 150px; aspect-ratio: 1; margin: 4px auto 8px; border-radius: 24px; background: #fff2f7; }
+.zk-d-ph img { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; }
+.zk-d-ph.no { background: #fbf3f6; }
+.zk-d-ph.no img { filter: brightness(0) opacity(.18); }
+.zk-d-gr { display: inline-block; margin: 0; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #fff; background: #b9a6ae; }
+.zk-d-gr.super { background: linear-gradient(90deg, #f6b84a, #f58aa8); }
+.zk-d-gr.rare { background: #8f8be0; }
+.zk-d-name { margin: 8px 0 2px; font-size: 17px; color: #7a3b55; }
+.zk-d-sr { margin: 0; font-size: 12px; color: #b07a90; }
+.zk-d-note { margin: 10px 0 0; font-size: 12.5px; color: #8d6070; }

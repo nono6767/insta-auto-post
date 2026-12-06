@@ -957,22 +957,23 @@ function drawZukan(banner) {
   const cards = all.map(({ s, list }) => {
     const h = list.filter(isOwned).length, done = h === list.length;
     const face = list.find((c) => c.grade === "super") || list[0];
-    return `<button type="button" class="zk-s${done ? " done" : ""}" data-id="${s.id}" aria-pressed="${s.id === zkSel[zkCat]}">${done ? `<span class="zk-crown">👑</span>` : ""}<span class="zk-ic"><img src="${charmSrc(face)}" alt="" loading="lazy"></span><b>${short(s.name)}</b><small>${h} / ${list.length}</small></button>`;
+    return `<button type="button" class="zk-s${done ? " done" : ""}" data-id="${s.id}" aria-pressed="${s.id === zkSel[zkCat]}">${done ? `<span class="zk-crown"><i class="zk-crown-ic">👑</i></span>` : ""}<span class="zk-ic"><img src="${charmSrc(face)}" alt="" loading="lazy"></span><b>${short(s.name)}</b><small>${h} / ${list.length}</small></button>`;
   }).join("");
   const cur = all.find((x) => x.s.id === zkSel[zkCat]);
   const grid = (list) => list.map((c) => {
     const gr = c.grade === "super" ? `<span class="zk-gr super">SR</span>` : c.grade === "rare" ? `<span class="zk-gr rare">R</span>` : "";
     return isOwned(c)
-      ? `<div class="zk-c own">${gr}<span class="zk-ph"><img src="${charmSrc(c)}" alt="" loading="lazy"></span><b>${c.name}</b><small>持ってる</small></div>`
-      : `<div class="zk-c no">${gr}<span class="zk-ph"><img src="${charmSrc(c)}" alt="" loading="lazy"></span><b>？？？</b><small>まだ</small></div>`;
+      ? `<div class="zk-c own" data-id="${c.id}" role="button" tabindex="0">${gr}<span class="zk-ph"><img src="${charmSrc(c)}" alt="" loading="lazy"></span><b>${c.name}</b><small>持ってる</small></div>`
+      : `<div class="zk-c no" data-id="${c.id}" role="button" tabindex="0">${gr}<span class="zk-ph"><img src="${charmSrc(c)}" alt="" loading="lazy"></span><b>？？？</b><small>まだ</small></div>`;
   }).join("");
   banner.innerHTML = `<div class="zk">
     <div class="zk-head"><div class="zk-head-top"><h3>📖 ガチャ図鑑</h3><span class="zk-num">${got} / ${tot}</span></div>
       <div class="zk-seg" role="tablist"><button type="button" data-cat="charm" aria-pressed="${zkCat === "charm"}">チャーム</button><button type="button" data-cat="ribbon" aria-pressed="${zkCat === "ribbon"}">リボン</button></div></div>
-    ${all.length ? `<div class="zk-sec"><div class="zk-sec-head"><b>シリーズ${doneN ? `<span class="zk-done">👑 コンプリート ${doneN}</span>` : ""}</b><small>${all.length}シリーズ${all.length > 3 ? " ・ 横にスクロール" : ""}</small></div><div class="zk-series">${cards}</div></div>
+    ${all.length ? `<div class="zk-sec"><div class="zk-sec-head"><b>シリーズ${doneN ? `<span class="zk-done"><i class="zk-crown-ic">👑</i>コンプリート ${doneN}</span>` : ""}</b><small>${all.length}シリーズ</small></div><div class="zk-series">${cards}</div></div>
     <div class="zk-items"><div class="zk-items-head"><b>${short(cur.s.name)}</b><small>${cur.list.filter(isOwned).length} / ${cur.list.length} 集めたよ</small></div><div class="zk-grid">${grid(cur.list)}</div></div>` : `<p class="zk-empty">まだシリーズがないよ。お楽しみに！</p>`}
     <p class="zk-note">ここは見るだけ。${zkCat === "ribbon" ? "リボンはリボンガチャ" : "チャームはピックアップガチャ"}から出るよ</p>
   </div>`;
+  banner.querySelectorAll(".zk-c[data-id]").forEach((el) => el.addEventListener("click", () => zukanDetail(charmById(el.dataset.id))));
   banner.querySelectorAll(".zk-seg [data-cat]").forEach((b) => b.addEventListener("click", () => { zkCat = b.dataset.cat; drawZukan(banner); }));
   banner.querySelectorAll(".zk-s").forEach((b) => b.addEventListener("click", () => {
     zkSel[zkCat] = b.dataset.id;
@@ -980,4 +981,30 @@ function drawZukan(banner) {
     drawZukan(banner);
     banner.querySelector(".zk-series").scrollLeft = keep;
   }));
+}
+
+// 図鑑のアイテムをタップ：くわしく（持っていないものは名前をかくして、レア度だけ）
+function zukanDetail(c) {
+  if (!c) return;
+  let m = $("zk-detail");
+  if (!m) {
+    m = document.createElement("div");
+    m.id = "zk-detail";
+    m.className = "modal-backdrop zk-detail";
+    m.innerHTML = `<div class="modal card" role="dialog" aria-modal="true"><div class="zk-d-ph"><img alt=""></div><p class="zk-d-gr"></p><h3 class="zk-d-name"></h3><p class="zk-d-sr"></p><p class="zk-d-note"></p><div class="modal-actions"><button type="button" class="primary-btn">とじる</button></div></div>`;
+    document.body.append(m);
+    m.querySelector("button").addEventListener("click", () => (m.hidden = true));
+    m.addEventListener("click", (e) => { if (e.target === m) m.hidden = true; });
+  }
+  const own = isOwned(c);
+  const grName = c.grade === "super" ? "SR スーパーレア" : c.grade === "rare" ? "R レア" : "N ノーマル";
+  m.querySelector(".zk-d-ph").classList.toggle("no", !own);
+  m.querySelector("img").src = charmSrc(c);
+  const g = m.querySelector(".zk-d-gr");
+  g.textContent = grName;
+  g.className = `zk-d-gr ${c.grade || "normal"}`;
+  m.querySelector(".zk-d-name").textContent = own ? c.name : "？？？";
+  m.querySelector(".zk-d-sr").textContent = (SERIES[seriesOf(c)]?.name || "").replace(/シリーズ$/, "");
+  m.querySelector(".zk-d-note").textContent = own ? "持ってるよ！着せ替えで使えるよ" : "まだ出会っていないアイテム。ガチャで会えるかも…？";
+  m.hidden = false;
 }
