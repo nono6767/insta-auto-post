@@ -3132,3 +3132,7 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
   -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
 .zk-d-ph .zk-sil { left: 8%; top: 8%; width: 84%; height: 84%; }
 .zk img, .zk-detail img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* アプリの絵（瓶・キャラ・チャーム・リボンなど）は、長押しで保存・コピーできないように（12/6）
+   自分で撮った写真（服・姿勢：blob: の画像）は、今までどおり長押しで保存できる */
+img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }

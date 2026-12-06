@@ -36,7 +36,7 @@ const KCAL_PER_FAT_G = 7.2;  // 体脂肪1gあたりのカロリー
 // 保存名はすべて「n-app-」で始める（同じサイト上のほかのアプリとまざらないように）
 const STORAGE_KEY = "n-app-data";
 const LEGACY_STORAGE_KEY = "n-undou-bin.v1"; // 前の保存名（自動で引っ越す）
-const APP_VERSION = "12/6-301"; // 更新するたびに変える（設定画面に表示）
+const APP_VERSION = "12/6-302"; // 更新するたびに変える（設定画面に表示）
 
 // ---------- データの読み書き ----------
 
@@ -92,6 +92,9 @@ function applySfxPrefs() {
   SFX.setEnabled(p.on);
   SFX.setVolume(p.volume);
 }
+// アプリの絵は、長押しのメニュー（保存・コピー）を出さない。自分の写真（blob:）はそのまま
+document.addEventListener("contextmenu", (e) => { const t = e.target; if (t && t.tagName === "IMG" && !String(t.getAttribute("src") || "").startsWith("blob:")) e.preventDefault(); });
+document.addEventListener("dragstart", (e) => { const t = e.target; if (t && t.tagName === "IMG" && !String(t.getAttribute("src") || "").startsWith("blob:")) e.preventDefault(); });
 let sfxTouched = false, sfxAt = 0;
 document.addEventListener("pointerdown", () => (sfxTouched = true), true);
 document.addEventListener("keydown", () => (sfxTouched = true), true);
