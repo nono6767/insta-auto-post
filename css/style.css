@@ -3006,4 +3006,3 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 .g-pu-num { flex: none; width: 18px; height: 18px; border-radius: 50%; background: #e8668f; color: #fff; font-size: 11px; font-weight: 700; text-align: center; line-height: 18px; }
 .g-pu-date { margin: 2px 0 6px 24px; font-size: 11.5px; color: var(--muted); }
 .g-pu-date .g-days { font-size: 12px; }
-.g-banner-multi .g-item figcaption { font-size: 10.5px; line-height: 1.35; }
