@@ -460,7 +460,24 @@ function drawGachaScreen() {
       const rest = ids.filter((id) => !puNow[0] || id !== puNow[0].series);
       const puRest = rest.filter((id) => puNow.some((p) => p.series === id));
       const others = [...puRest, ...rest.filter((id) => !puRest.includes(id)).reverse()];
-      if (pu) {
+      if (puNow.length >= 2) {
+        // 12/6：ピックアップが2つ以上のとき：1つのカードに、番号つきで同じ大きさでならべる。下の一覧には、ピックアップ以外だけ
+        const puIds = puNow.map((p) => p.series);
+        const blk = (p, i) => {
+          const l = pool.filter((c) => seriesOf(c) === p.series);
+          const left = daysLeft(p.end);
+          return `<div class="g-pu-block g-banner-${p.series}"><p class="g-pu-name"><span class="g-pu-num">${i + 1}</span><b>${SERIES[p.series].name}</b></p>
+            <p class="g-pu-date"><b class="g-days">${left <= 1 ? "今日まで！" : `あと${left}日`}</b>（${shortDate(p.end)}まで） ・ 集めた ${l.filter(isOwned).length} / ${l.length}</p>
+            <div class="g-lineup">${l.map(item).join("")}</div></div>`;
+        };
+        const rest2 = others.filter((id) => !puIds.includes(id));
+        const anyNew = puNow.some((p) => !p.revival);
+        banner.innerHTML = `<section class="g-banner g-banner-ribbon g-banner-multi">
+      <p class="g-banner-tag">${anyNew ? "NEW ピックアップ開催中" : "復刻ピックアップ"}</p>${anyNew ? `<span class="g-newgacha">NEW</span>` : `<span class="g-revival">復刻</span>`}
+      <h3 class="g-multi-title">いまは${puNow.length}つのリボンが出やすいよ！</h3>
+      ${puNow.map(blk).join("")}${GRADE_LEGEND}</section>
+      ${rest2.length ? `<section class="g-banner g-banner-mix g-banner-others"><p class="g-others-title">いっしょに入っているリボン <small>（横にスクロール）</small></p><div class="g-mini-scroll">${rest2.map(miniGroup).join("")}</div></section>` : ""}`;
+      } else if (pu) {
         // ピックアップ中：上に大きく（シリーズ名・ひとこと・期間・一覧）。下に「いっしょに出るリボン」
         const sr = SERIES[pu.series];
         const l = pool.filter((c) => seriesOf(c) === pu.series);
