@@ -3088,3 +3088,12 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
     radial-gradient(circle at 20% 8%, rgb(255 255 255 / .45) 0 2px, transparent 3px) 0 0 / 46px 46px,
     radial-gradient(circle at 70% 60%, rgb(255 240 200 / .4) 0 1.5px, transparent 2.5px) 0 0 / 60px 60px,
     linear-gradient(#ffeaf2, #fff6f9 40%, #fdeef5); }
+/* ガチャ図鑑：4回目のアドバイス（すき間の目安：見出し→カード12〜16px／シリーズ→中身の見出し20〜24px／カードどうし12px前後） */
+.zk { gap: 6px; }
+.zk-sec { padding: 10px 0 6px 12px; }
+.zk-sec-head { margin-bottom: 0; }
+.zk-series { padding-top: 12px; gap: 8px; }
+.zk-s { width: 90px; } /* 3枚と、次のカードが半分くらい見える */
+.zk-items { padding-top: 12px; }
+.zk-items-head { margin-bottom: 12px; }
+.zk-grid { gap: 10px; }
