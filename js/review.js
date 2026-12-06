@@ -1,7 +1,8 @@
 // =========================================================
 // 1週間のふりかえり
 // ・その週にはじめてアプリを開いたとき（ふつうは月曜日）に1回だけ、先週（月〜日）のふりかえりをキャラが教えてくれる
-// ・見たかどうかは data.weekReviewSeen（その週の月曜日の日付）。同じ週に2回は出さない
+// ・見たかどうかは data.weekReviewDone（その週の月曜日の日付）。✕か最後のボタンで閉じたときに「見た」にする。同じ週に2回は出さない
+//   （前の版の weekReviewSeen は、出そうとした時点で「見た」にしていて、見られずに終わることがあったので使わない）
 // ・先週1回も運動していない週は出さない
 // ・「📅 月で見る」の画面の「先週のふりかえりを見る」からも開ける（こっちは何回でも）
 // ・できたことだけを伝える。セリフは js/lines.js の WEEK_REVIEW_LINES
@@ -104,7 +105,7 @@ $("month-review-btn").addEventListener("click", () => openWeekReview());
 // ① 先週の瓶が1本ずつ棚にならぶ ② 合計の分数がカウントアップ ③ がんばったこと（運動した日・満タン・花まる・いちばん・新しい色）
 // ④ 燃えたカロリーと脂肪 ⑤ Kのメッセージ。めくるたびにキラン
 const RW_WD = ["月", "火", "水", "木", "金", "土", "日"];
-function openWeekReview(start = lastWeekStart()) {
+function openWeekReview(start = lastWeekStart(), onClose = null) {
   const c = weekReview(start);
   if (!c.total) return openWeekReviewCard(start); // 記録がない週は、今までのカード（やさしいひとこと）
   const keys = Array.from({ length: 7 }, (_, i) => reviewAddDays(start, i));
@@ -170,7 +171,7 @@ function openWeekReview(start = lastWeekStart()) {
     if (btn) btn.addEventListener("click", (e) => { e.stopPropagation(); close(); });
     el.querySelector(".rw-x").addEventListener("click", (e) => { e.stopPropagation(); close(); });
   };
-  const close = () => { el.hidden = true; el.onclick = null; };
+  const close = () => { el.hidden = true; el.onclick = null; if (onClose) onClose(); };
   el.onclick = () => { if (n < pages.length - 1) { n++; draw(); } };
   el.hidden = false;
   draw();
@@ -192,20 +193,19 @@ let reviewWaiting = false;
 function checkWeekReview() {
   if (reviewWaiting || !data.weight || !data.guideSeen) return; // はじめての人は、使い方ガイドのあと（次の週から）
   const week = weekStartKey(dateKey());
-  if (data.weekReviewSeen === week) return;
+  if (data.weekReviewDone === week) return;
   const c = weekReview(lastWeekStart());
   if (!c.total) return; // 先週1回も運動していない週は出さない
   reviewWaiting = true;
   const wait = () => {
-    if (data.weekReviewSeen === week) return void (reviewWaiting = false);
+    if (data.weekReviewDone === week) return void (reviewWaiting = false);
     // ほかの画面が出ているあいだは、閉じるまで待つ（アプリが裏にあるあいだは待たない。前に戻ったときにまた見る）
     if (reviewBusy() && !document.hidden) return void setTimeout(wait, 1500);
     reviewWaiting = false;
     if (document.hidden) return;
     try {
-      openWeekReview();
-      data.weekReviewSeen = week; // ちゃんと出せたときだけ「見た」にする
-      saveData();
+      // ✕か「今週もいっしょにがんばろう！」で閉じたときに「見た」にする
+      openWeekReview(lastWeekStart(), () => { data.weekReviewDone = week; saveData(); });
     } catch (e) {
       showToast("ふりかえりが出せなかったよ：" + (e && e.message ? e.message : e));
     }
