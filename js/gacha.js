@@ -970,7 +970,7 @@ function drawZukan(banner) {
     <div class="zk-head"><div class="zk-head-top"><h3>📖 ガチャ図鑑</h3><span class="zk-num">${got} / ${tot}</span></div>
       <div class="zk-bar-row"><span class="zk-bar"><i style="width:${pct}%"></i></span><small>${pct}%</small></div>
       <div class="zk-seg" role="tablist"><button type="button" data-cat="charm" aria-pressed="${zkCat === "charm"}">チャーム</button><button type="button" data-cat="ribbon" aria-pressed="${zkCat === "ribbon"}">リボン</button></div></div>
-    ${all.length ? `<div class="zk-sec"><div class="zk-sec-head"><b>シリーズ</b><small>${all.length}シリーズ${all.length > 3 ? " ・ 横にスクロール" : ""}</small></div><div class="zk-series">${cards}</div></div>
+    ${all.length ? `<div class="zk-sec"><div class="zk-sec-head"><b>シリーズ</b><small>${all.length}シリーズ${all.length > 3 ? `<em>横にスクロール</em>` : ""}</small></div><div class="zk-series">${cards}</div></div>
     <div class="zk-items"><div class="zk-items-head"><b>${short(cur.s.name)}</b><small>${cur.list.filter(isOwned).length} / ${cur.list.length} 集めたよ</small></div><div class="zk-grid">${grid(cur.list)}</div></div>` : `<p class="zk-empty">まだシリーズがないよ。お楽しみに！</p>`}
     <p class="zk-note">ここは見るだけ。${zkCat === "ribbon" ? "リボンはリボンガチャ" : "チャームはピックアップガチャ"}から出るよ</p>
   </div>`;
