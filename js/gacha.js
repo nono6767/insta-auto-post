@@ -963,7 +963,7 @@ function drawZukan(banner) {
   const grid = (list) => list.map((c) => {
     const gr = c.grade === "super" ? `<span class="zk-gr super">SR</span>` : c.grade === "rare" ? `<span class="zk-gr rare">R</span>` : "";
     return isOwned(c)
-      ? `<div class="zk-c own">${gr}<span class="zk-st">★</span><span class="zk-ph"><img src="${charmSrc(c)}" alt="" loading="lazy"></span><b>${c.name}</b><small>持ってる</small></div>`
+      ? `<div class="zk-c own">${gr}<span class="zk-ph"><img src="${charmSrc(c)}" alt="" loading="lazy"></span><b>${c.name}</b><small>持ってる</small></div>`
       : `<div class="zk-c no">${gr}<span class="zk-ph"><img src="${charmSrc(c)}" alt="" loading="lazy"></span><b>？？？</b><small>まだ</small></div>`;
   }).join("");
   banner.innerHTML = `<div class="zk">
