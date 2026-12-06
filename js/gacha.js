@@ -964,7 +964,7 @@ function drawZukan(banner) {
     const gr = c.grade === "super" ? `<span class="zk-gr super">SR</span>` : c.grade === "rare" ? `<span class="zk-gr rare">R</span>` : "";
     return isOwned(c)
       ? `<div class="zk-c own" data-id="${c.id}" role="button" tabindex="0">${gr}<span class="zk-ph"><img src="${charmSrc(c)}" alt="" loading="lazy"></span><b>${c.name}</b><small>持ってる</small></div>`
-      : `<div class="zk-c no" data-id="${c.id}" role="button" tabindex="0">${gr}<span class="zk-ph"><img src="${charmSrc(c)}" alt="" loading="lazy"></span><b>？？？</b><small>まだ</small></div>`;
+      : `<div class="zk-c no" data-id="${c.id}" role="button" tabindex="0">${gr}<span class="zk-ph"><i class="zk-sil" style="--m:url('${new URL(charmSrc(c), location.href).href}')"></i></span><b>？？？</b><small>まだ</small></div>`;
   }).join("");
   banner.innerHTML = `<div class="zk">
     <div class="zk-head"><div class="zk-head-top"><h3>📖 ガチャ図鑑</h3><span class="zk-num">${got} / ${tot}</span></div>
@@ -991,15 +991,17 @@ function zukanDetail(c) {
     m = document.createElement("div");
     m.id = "zk-detail";
     m.className = "modal-backdrop zk-detail";
-    m.innerHTML = `<div class="modal card" role="dialog" aria-modal="true"><div class="zk-d-ph"><img alt=""></div><p class="zk-d-gr"></p><h3 class="zk-d-name"></h3><p class="zk-d-sr"></p><p class="zk-d-note"></p><div class="modal-actions"><button type="button" class="primary-btn">とじる</button></div></div>`;
+    m.innerHTML = `<div class="modal card" role="dialog" aria-modal="true"><div class="zk-d-ph"></div><p class="zk-d-gr"></p><h3 class="zk-d-name"></h3><p class="zk-d-sr"></p><p class="zk-d-note"></p><div class="modal-actions"><button type="button" class="primary-btn">とじる</button></div></div>`;
     document.body.append(m);
     m.querySelector("button").addEventListener("click", () => (m.hidden = true));
     m.addEventListener("click", (e) => { if (e.target === m) m.hidden = true; });
   }
   const own = isOwned(c);
   const grName = c.grade === "super" ? "SR スーパーレア" : c.grade === "rare" ? "R レア" : "N ノーマル";
-  m.querySelector(".zk-d-ph").classList.toggle("no", !own);
-  m.querySelector("img").src = charmSrc(c);
+  // 持っていないものは、絵を出さずに形だけ（長押しで本物の絵が見えないように）
+  const ph = m.querySelector(".zk-d-ph");
+  ph.classList.toggle("no", !own);
+  ph.innerHTML = own ? `<img src="${charmSrc(c)}" alt="">` : `<i class="zk-sil" style="--m:url('${new URL(charmSrc(c), location.href).href}')"></i>`;
   const g = m.querySelector(".zk-d-gr");
   g.textContent = grName;
   g.className = `zk-d-gr ${c.grade || "normal"}`;
