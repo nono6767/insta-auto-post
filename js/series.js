@@ -273,8 +273,8 @@ const SERIES_LIST = [
     // id は kr8 のまま（もう持っている人がいても、なくならないように）
     id: "nutribbon",
     type: "ribbon",
-    name: "くるみ割り人形のリボン",
-    gachaName: "くるみ割り人形リボン",
+    name: "クララのクリスマスリボン",
+    gachaName: "クララのクリスマスリボン",
     catch: "",
     color: "#c8475a",
     preview: false,
