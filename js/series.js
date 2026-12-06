@@ -278,7 +278,7 @@ const SERIES_LIST = [
     catch: "",
     color: "#c8475a",
     preview: false,
-    pickups: [{ start: "2099-01-01" }], // まだ決まっていない（決まったら、ここに開始日を書く）
+    pickups: [{ start: "2026-12-06", end: "2026-12-13" }], // くるみ割り人形ガチャ（〜12/13）といっしょに終わる
     charms: [
       { id: "kr8", name: "クララの夢チュール", w: 200, h: 196, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon", grade: "super" },
       // 12/6 追加（名前・レア度は 12/6 に決まった）
@@ -287,7 +287,7 @@ const SERIES_LIST = [
       { id: "nr3", name: "クリスマスクッキーリボン", w: 200, h: 150, place: "neck", band: [0.65, 0.33, 0.62], kind: "ribbon", scale: 0.9, bottleScale: { star: 0.889 } },
       { id: "nr4", name: "クララのドレスレース", w: 178, h: 200, place: "neck", pw: 56, pa: 0.22, pc: 0.5, kind: "ribbon" },
       { id: "nr5", name: "くるみ割り王子ベルベット", w: 200, h: 168, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon" , grade: "rare" },
-      { id: "nr6", name: "こんぺいとうの精リボン", w: 200, h: 194, place: "neck", pw: 56, pa: 0.26, pc: 0.5, kind: "ribbon" },
+      { id: "nr6", name: "こんぺいとうの精リボン", w: 200, h: 194, place: "neck", pw: 56, pa: 0.26, pc: 0.5, kind: "ribbon" , grade: "rare" },
       { id: "nr7", name: "雪の精のスノーフレークリボン", w: 199, h: 200, place: "neck", pw: 56, pa: 0.25, pc: 0.5, kind: "ribbon" , grade: "rare" },
       { id: "nr8", name: "真夜中の時計リボン", w: 200, h: 170, place: "neck", pw: 56, pa: 0.33, pc: 0.5, kind: "ribbon" },
     ],
