@@ -751,7 +751,10 @@
     <div class="modal card posture-modal">
       <h3 id="posture-title"></h3>
       <p class="posture-status" id="posture-status" hidden></p>
-      <canvas class="posture-canvas" id="posture-canvas" hidden></canvas>
+      <div class="posture-canvas-wrap">
+        <canvas class="posture-canvas" id="posture-canvas" hidden></canvas>
+        <button class="posture-save-btn" type="button" id="posture-save" hidden aria-label="点と線つきの写真を保存"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 16v3h14v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>保存</button>
+      </div>
       <p class="hint" id="posture-drag-hint" hidden>点がずれていたら、指で動かすと判定をやりなおすよ</p>
       <div class="posture-result" id="posture-result"></div>
       <p class="posture-note">写真から見た「傾向」の目安だよ</p>

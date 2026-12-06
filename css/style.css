@@ -3136,3 +3136,8 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 /* アプリの絵（瓶・キャラ・チャーム・リボンなど）は、長押しで保存・コピーできないように（12/6）
    自分で撮った写真（服・姿勢：blob: の画像）は、今までどおり長押しで保存できる */
 img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+/* 姿勢チェック：点と線つきの写真を保存するボタン（写真の右下） */
+.posture-canvas-wrap { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; }
+.posture-save-btn { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 3px; min-height: 32px; padding: 0 10px 0 7px; border: 0; border-radius: 999px; background: rgb(255 255 255 / .9); color: var(--rose); font: inherit; font-size: 12px; font-weight: 700; box-shadow: 0 1px 4px rgb(90 40 60 / .25); }
+.posture-save-btn[hidden] { display: none; }
+.posture-save-btn svg { width: 16px; height: 16px; }

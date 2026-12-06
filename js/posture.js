@@ -347,6 +347,7 @@ async function openPosture(rec, img) {
     if (!p) {
       showPostureStatus("写真が見つからなかったよ", "error");
       $("posture-canvas").hidden = true;
+      $("posture-save").hidden = true;
       $("posture-result").innerHTML = findingsHtml(rec);
       return;
     }
@@ -354,6 +355,7 @@ async function openPosture(rec, img) {
   }
   $("posture-canvas").hidden = false;
   $("posture-drag-hint").hidden = false;
+  $("posture-save").hidden = false;
   redrawPostureOpen();
 }
 function redrawPostureOpen(active) {
@@ -817,3 +819,30 @@ document.addEventListener("pagechange", (e) => {
   if (e.detail === "clothes") renderPosture();
 });
 renderPosture();
+
+// 点と線つきの写真を保存（長押しだと点が消えた写真になるので、ボタンで）
+$("posture-save").addEventListener("click", async () => {
+  if (!postureOpen || !postureOpen.img) return;
+  // 動かしているとちゅうの強調をはずして描きなおしてから
+  drawPosture($("posture-canvas"), postureOpen.img, postureOpen.rec, {});
+  const blob = await canvasToBlob($("posture-canvas"), "image/jpeg", 0.92);
+  const r = postureOpen.rec;
+  const name = `姿勢チェック_${viewJa(r.view)}_${r.date}.jpg`;
+  const file = new File([blob], name, { type: "image/jpeg" });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: name }); // iPhone：「画像を保存」で写真に入る
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return; // やめたとき
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  showToast("写真を保存したよ");
+});
