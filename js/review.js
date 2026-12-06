@@ -107,6 +107,8 @@ const RW_WD = ["月", "火", "水", "木", "金", "土", "日"];
 function openWeekReview(start = lastWeekStart()) {
   const c = weekReview(start);
   if (!c.total) return openWeekReviewCard(start); // 記録がない週は、今までのカード（やさしいひとこと）
+  // ときめくふりかえり（5ページのお話）は本気モードの人だけ。ほかの人は今までのカード
+  if (!(typeof honkiOn === "function" && honkiOn())) return openWeekReviewCard(start);
   const keys = Array.from({ length: 7 }, (_, i) => reviewAddDays(start, i));
   const newSet = new Set(c.newColors);
   const shelf = (anim) => `<div class="rw-shelf">${keys.map((d, i) => {
