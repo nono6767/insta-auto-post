@@ -215,12 +215,10 @@ function checkWeekReview() {
   setTimeout(wait, 1800);
 }
 checkWeekReview();
-// 本気モードのページ：ふりかえりのおためし（今週の分で見る。見ても月曜の自動のふりかえりは消えない）
+// 本気モードのページ：先週のふりかえりを、もう一度見る
 $("honki-review-try").addEventListener("click", () => {
-  // 今週の記録がまだないとき（月曜の朝など）は、先週の分を見る
-  let start = weekStartKey(dateKey());
-  if (!weekReview(start).total) start = lastWeekStart();
-  if (!weekReview(start).total) return showToast("まだ記録がないよ");
+  const start = lastWeekStart();
+  if (!weekReview(start).total) return showToast("先週の記録がないよ");
   try { openWeekReview(start); } catch (e) { showToast("ふりかえりが出せなかったよ：" + (e && e.message ? e.message : e)); }
 });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkWeekReview(); });
