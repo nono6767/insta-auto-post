@@ -473,8 +473,7 @@ function drawGachaScreen() {
         const rest2 = others.filter((id) => !puIds.includes(id));
         const anyNew = puNow.some((p) => !p.revival);
         banner.innerHTML = `<section class="g-banner g-banner-ribbon g-banner-multi">
-      <p class="g-banner-tag">${anyNew ? "NEW ピックアップ開催中" : "復刻ピックアップ"}</p>${anyNew ? `<span class="g-newgacha">NEW</span>` : `<span class="g-revival">復刻</span>`}
-      <h3 class="g-multi-title">いまは${puNow.length}つのリボンが出やすいよ！</h3>
+      <p class="g-banner-tag">${anyNew ? `NEW ピックアップ開催中（${puNow.length}つ）` : `復刻ピックアップ（${puNow.length}つ）`}</p>${anyNew ? `<span class="g-newgacha">NEW</span>` : `<span class="g-revival">復刻</span>`}
       ${puNow.map(blk).join("")}${GRADE_LEGEND}</section>
       ${rest2.length ? `<section class="g-banner g-banner-mix g-banner-others"><p class="g-others-title">いっしょに入っているリボン <small>（横にスクロール）</small></p><div class="g-mini-scroll">${rest2.map(miniGroup).join("")}</div></section>` : ""}`;
       } else if (pu) {

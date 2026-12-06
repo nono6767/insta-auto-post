@@ -2998,9 +2998,9 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 .g-mix-chip[aria-pressed="true"] { border-color: #e8668f; background: #fff1f6; box-shadow: 0 1px 3px rgb(200 80 120 / .18); }
 .g-mix-open { margin-top: 10px; }
 /* リボンガチャ：ピックアップが2つ以上のとき（12/6） */
-.g-multi-title { margin: 6px 0 2px; font-size: 16px; }
+.g-multi-title { margin: 4px 0 0; font-size: 12px; font-weight: 700; color: var(--muted); }
 .g-pu-block { padding: 10px 0 4px; border-top: 1.5px dashed #f3cfdc; }
-.g-multi-title + .g-pu-block { border-top: 0; padding-top: 4px; }
+.g-banner-multi .g-newgacha + .g-pu-block, .g-banner-multi .g-revival + .g-pu-block { border-top: 0; padding-top: 4px; }
 .g-pu-name { display: flex; align-items: center; gap: 6px; margin: 0; min-width: 0; }
 .g-pu-name b { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .g-pu-num { flex: none; width: 18px; height: 18px; border-radius: 50%; background: #e8668f; color: #fff; font-size: 11px; font-weight: 700; text-align: center; line-height: 18px; }
