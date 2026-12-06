@@ -3104,3 +3104,5 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 .zk-sec-head { align-items: center; }
 .zk-sec-head small { font-size: 11px; }
 .zk-series { padding-top: 9px; }
+.zk-head-top { margin-bottom: 8px; }
+.zk-done { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #fff4d6; color: #b8861a; font-size: 10.5px; font-weight: 700; vertical-align: 1px; }
