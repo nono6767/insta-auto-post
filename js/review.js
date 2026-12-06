@@ -191,7 +191,9 @@ function reviewBusy() {
 }
 let reviewWaiting = false;
 function checkWeekReview() {
-  if (reviewWaiting || !data.weight || !data.guideSeen) return; // はじめての人は、使い方ガイドのあと（次の週から）
+  // はじめての人（記録がまだなくて、使い方ガイドも見ていない人）は出さない。
+  // 使い方ガイドができる前から使っている人は guideSeen がないので、記録があれば出す
+  if (reviewWaiting || !data.weight || (!data.guideSeen && !(data.logs || []).length)) return;
   const week = weekStartKey(dateKey());
   if (data.weekReviewDone === week) return;
   const c = weekReview(lastWeekStart());
