@@ -51,6 +51,8 @@ const SERIES = {
 // いろいろガチャ：ピックアップが一度終わったシリーズ（ベーシックライン以外）が、ぜんぶ同じ確率で出る
 let mixSel = null; // いろいろガチャで、いま中を見ているシリーズ
 const MIX_GACHA = { id: "mix", name: "いろいろガチャ", series: null, mix: true, cat: "charm", effect: "jewelBox" };
+// 12/6：ピックアップがあるときは、いろいろガチャのかわりに「ガチャ図鑑」（見るだけ。昔のチャームはピックアップガチャの50%から出る）
+const ZUKAN_TAB = { id: "zukan", name: "📖 図鑑", series: null, zukan: true, cat: "charm" };
 // リボンは1つのガチャにまとめる（始まったリボンがぜんぶ入る。ピックアップ中のリボンは出やすい）
 const MIX_RIBBON = { id: "ribbon", name: "リボンガチャ", series: null, mix: true, cat: "ribbon", effect: "jewelBox" };
 // いまピックアップ中のリボンのシリーズ
@@ -225,7 +227,7 @@ const openGachas = (cat = gachaCat) => {
       const sr = SERIES[p.series];
       return { id: `${p.series}-${p.start}`, name: sr.gachaName || sr.name.replace(/シリーズ$/, "") + "ガチャ", series: p.series, start: p.start, end: p.end, revival: p.revival, cat, effect: sr.effect || "jewelBox" };
     });
-  return [...pickups, cat === "ribbon" ? MIX_RIBBON : MIX_GACHA];
+  return [...pickups, cat === "ribbon" ? MIX_RIBBON : pickups.length ? ZUKAN_TAB : MIX_GACHA];
 };
 // ピックアップが一度終わったシリーズ（いろいろガチャに入る）
 const releasedSeries = () => {
@@ -393,7 +395,7 @@ function drawGachaScreen() {
   for (const it of list) {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = `g-tab g-tab-${it.mix ? "mix" : it.series || "basic"}`;
+    b.className = `g-tab g-tab-${it.mix || it.zukan ? "mix" : it.series || "basic"}`;
     if (it.series) b.style.setProperty("--c", SERIES[it.series]?.color || "#f28db0");
     b.setAttribute("role", "tab");
     b.setAttribute("aria-selected", String(it.id === gacha.id));
@@ -417,7 +419,10 @@ function drawGachaScreen() {
   const banner = $("g-banners");
   banner.replaceChildren();
   const item = (c) => `<figure class="g-item${isOwned(c) ? " owned" : ""}${gradeOf(c) ? " grade-" + c.grade : ""}"><img src="${charmSrc(c)}" alt="" loading="lazy"><figcaption>${gradeBadge(c)}${c.name}</figcaption></figure>`;
-  if (gacha.series) {
+  $("gacha-screen").classList.toggle("zukan-tab", !!gacha.zukan);
+  if (gacha.zukan) {
+    drawZukan(banner);
+  } else if (gacha.series) {
     const sr = SERIES[gacha.series] || { name: gacha.series };
     const lineup = CHARMS.filter((c) => seriesOf(c) === gacha.series);
     const have = lineup.filter(isOwned).length;
@@ -930,3 +935,50 @@ document.querySelector(".gacha-showcase .jbox").innerHTML = jewelBoxHtml(); // �
 ensureGacha();
 saveData();
 checkCoinRewards();
+
+// ---------- ガチャ図鑑（12/6） ----------
+// 上：集めた数・バー・チャーム｜リボン ／ まん中：シリーズのカード（横にスクロール） ／ 下：中身（持っていないものはシルエット）
+let zkCat = "charm";
+const zkSel = { charm: null, ribbon: null };
+function zukanSeries(cat) {
+  const t = dateKey();
+  return SERIES_LIST.filter((s) => (cat === "ribbon") === (s.type === "ribbon") && (s.pickups || []).some((p) => p.start <= t) && !s.trial)
+    .map((s) => ({ s, list: (s.charms || []).map((c) => charmById(c.id)).filter(Boolean) }))
+    .filter((x) => x.list.length)
+    .reverse(); // 新しいシリーズから
+}
+function drawZukan(banner) {
+  const all = zukanSeries(zkCat);
+  let got = 0, tot = 0;
+  all.forEach(({ list }) => { tot += list.length; got += list.filter(isOwned).length; });
+  if (!all.some((x) => x.s.id === zkSel[zkCat])) zkSel[zkCat] = all[0] ? all[0].s.id : null;
+  const pct = tot ? Math.round((got / tot) * 100) : 0;
+  const short = (n) => n.replace(/シリーズ$/, "");
+  const cards = all.map(({ s, list }) => {
+    const h = list.filter(isOwned).length, done = h === list.length;
+    const face = list.find((c) => c.grade === "super") || list[0];
+    return `<button type="button" class="zk-s${done ? " done" : ""}" data-id="${s.id}" aria-pressed="${s.id === zkSel[zkCat]}">${done ? `<span class="zk-crown">👑</span>` : ""}<span class="zk-ic"><img src="${charmSrc(face)}" alt="" loading="lazy"></span><b>${short(s.name)}</b><small>${h} / ${list.length}</small></button>`;
+  }).join("");
+  const cur = all.find((x) => x.s.id === zkSel[zkCat]);
+  const grid = (list) => list.map((c) => {
+    const gr = c.grade === "super" ? `<span class="zk-gr super">SR</span>` : c.grade === "rare" ? `<span class="zk-gr rare">R</span>` : "";
+    return isOwned(c)
+      ? `<div class="zk-c own">${gr}<span class="zk-st">★</span><span class="zk-ph"><img src="${charmSrc(c)}" alt="" loading="lazy"></span><b>${c.name}</b><small>持ってる</small></div>`
+      : `<div class="zk-c no">${gr}<span class="zk-ph"><img src="${charmSrc(c)}" alt="" loading="lazy"></span><b>？？？</b><small>まだ</small></div>`;
+  }).join("");
+  banner.innerHTML = `<div class="zk">
+    <div class="zk-head"><div class="zk-head-top"><h3>📖 ガチャ図鑑</h3><span class="zk-num">${got} / ${tot}</span></div>
+      <div class="zk-bar-row"><span class="zk-bar"><i style="width:${pct}%"></i></span><small>${pct}%</small></div>
+      <div class="zk-seg" role="tablist"><button type="button" data-cat="charm" aria-pressed="${zkCat === "charm"}">チャーム</button><button type="button" data-cat="ribbon" aria-pressed="${zkCat === "ribbon"}">リボン</button></div></div>
+    ${all.length ? `<div class="zk-sec"><div class="zk-sec-head"><b>シリーズ</b><small>${all.length}シリーズ${all.length > 3 ? " ・ 横にスクロール" : ""}</small></div><div class="zk-series">${cards}</div></div>
+    <div class="zk-items"><div class="zk-items-head"><b>${short(cur.s.name)}</b><small>${cur.list.filter(isOwned).length} / ${cur.list.length} 集めたよ</small></div><div class="zk-grid">${grid(cur.list)}</div></div>` : `<p class="zk-empty">まだシリーズがないよ。お楽しみに！</p>`}
+    <p class="zk-note">ここは見るだけ。${zkCat === "ribbon" ? "リボンはリボンガチャ" : "チャームはピックアップガチャ"}から出るよ</p>
+  </div>`;
+  banner.querySelectorAll(".zk-seg [data-cat]").forEach((b) => b.addEventListener("click", () => { zkCat = b.dataset.cat; drawZukan(banner); }));
+  banner.querySelectorAll(".zk-s").forEach((b) => b.addEventListener("click", () => {
+    zkSel[zkCat] = b.dataset.id;
+    const keep = banner.querySelector(".zk-series").scrollLeft;
+    drawZukan(banner);
+    banner.querySelector(".zk-series").scrollLeft = keep;
+  }));
+}
