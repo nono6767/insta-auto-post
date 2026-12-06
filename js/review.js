@@ -118,19 +118,33 @@ function openWeekReview(start = lastWeekStart()) {
   // 勲章：がんばったことに名前をつける（数字が「ごほうび」に見えるように）
   const medals = [];
   const medal = (ic, name, what, col) => medals.push({ ic, name, what, col });
-  medal("📅", c.days >= 7 ? "皆勤賞" : "こつこつ賞", `運動した日 ${c.days}日`, "#f4b740");
-  if (c.full) medal("🫙", "満タン賞", `満タンの日 ${c.full}日`, "#7cc3e8");
-  if (c.hanamaru) medal("✿", "花まる賞", `おやつがまん ${c.hanamaru}日`, "#f28bb0");
-  if (c.bigs) medal("🏺", "大瓶賞", `大瓶に進化 ${c.bigs}本`, "#b58ae0");
-  if (c.top) medal("👑", `${c.top}名人`, `いちばんやった ${c.topMin}分`, (SPORTS.find((x) => x.name === c.top) || {}).color || "#f6a5c1");
+  // メダルの中の絵（かわいい手描き風。満タン・大瓶は本物の瓶、色さがしは見つけた色）
+  const svg = (inner) => `<svg viewBox="0 0 40 40" aria-hidden="true">${inner}</svg>`;
+  const icCal = svg(`<rect x="5" y="8" width="30" height="27" rx="7" fill="#fff" stroke="#f08aa8" stroke-width="2.5"/><path d="M5 16a8 8 0 0 1 8-8h14a8 8 0 0 1 8 8v1H5z" fill="#f08aa8"/><rect x="12" y="4" width="3.6" height="8" rx="1.8" fill="#c85a80"/><rect x="24.4" y="4" width="3.6" height="8" rx="1.8" fill="#c85a80"/><path d="M20 31.5c-4.6-3.1-6.8-5.3-6.8-7.8a3.4 3.4 0 0 1 6.8-.9 3.4 3.4 0 0 1 6.8.9c0 2.5-2.2 4.7-6.8 7.8z" fill="#ff6f9f"/><circle cx="17.6" cy="23.4" r="1" fill="#fff" opacity=".8"/>`);
+  const petals = Array.from({ length: 8 }, (_, i) => { const t = (i / 8) * Math.PI * 2; return `<circle cx="${(20 + Math.cos(t) * 11.5).toFixed(1)}" cy="${(20 + Math.sin(t) * 11.5).toFixed(1)}" r="6.4" fill="#ffb8cf"/>`; }).join("");
+  const icHana = svg(`${petals}<circle cx="20" cy="20" r="11.5" fill="#fff"/><path d="M20 20.5a1.6 1.6 0 1 1 1.8-1.6 3.6 3.6 0 1 1-3.9-3.4 5.8 5.8 0 1 1-5.6 6.6" fill="none" stroke="#e8668f" stroke-width="2.2" stroke-linecap="round"/>`);
+  const icCrown = (col) => svg(`<path d="M7 29 5.5 13.5l8 7L20 8l6.5 12.5 8-7L33 29z" fill="#ffd96a" stroke="#e5a83a" stroke-width="2" stroke-linejoin="round"/><rect x="7" y="27.5" width="26" height="6" rx="3" fill="#f6c24c" stroke="#e5a83a" stroke-width="2"/><circle cx="5.5" cy="12.5" r="2.6" fill="#ff8fb3"/><circle cx="20" cy="7" r="2.8" fill="#ff8fb3"/><circle cx="34.5" cy="12.5" r="2.6" fill="#ff8fb3"/><circle cx="20" cy="22" r="3.6" fill="${col}" stroke="#fff" stroke-width="1.5"/><circle cx="13" cy="30.5" r="1.4" fill="#fff"/><circle cx="27" cy="30.5" r="1.4" fill="#fff"/>`);
+  const icPal = (hexes) => svg(`<path d="M20 5.5C11 5.5 4.5 11.5 4.5 20S11 34.5 18 34.5c3 0 3.4-2.6 2-4.2s-.8-4.3 2.4-4.3H27c5 0 8.5-3 8.5-7.2C35.5 11.5 28.6 5.5 20 5.5z" fill="#fff8ef" stroke="#e9b98a" stroke-width="2"/>${[[12, 14], [20, 10.5], [28, 13.5], [11, 23]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${hexes[i % hexes.length]}" stroke="#fff" stroke-width="1"/>`).join("")}`);
+  // その週でいちばん長く動いた日の瓶（満タン賞の絵）
+  const bestDay = keys.filter((d) => data.logs.some((l) => l.date === d)).sort((x, y) => sumMin(data.logs.filter((l) => l.date === y)) - sumMin(data.logs.filter((l) => l.date === x)))[0];
+  const bestShake = bestDay && typeof dayShake === "function" ? dayShake(bestDay) : null;
+  const icFull = bestDay ? bottleHtml(dayBottleLayers(bestDay), smallBottleShape(bestDay), 0, SMALL_FULL_MIN, bestShake ? bestShake.hex : null, false) : "🫙";
+  const weekBig = (data.bigBottles || []).filter((x) => x.date >= keys[0] && x.date <= keys[6]).pop();
+  const icBig = `<img src="big/${weekBig && weekBig.bottle ? weekBig.bottle : "heart"}.webp" alt="">`;
+  medal(icCal, c.days >= 7 ? "皆勤賞" : "こつこつ賞", `運動した日 ${c.days}日`, "#f4b740");
+  if (c.full) medal(icFull, "満タン賞", `満タンの日 ${c.full}日`, "#7cc3e8");
+  if (c.hanamaru) medal(icHana, "花まる賞", `おやつがまん ${c.hanamaru}日`, "#f28bb0");
+  if (c.bigs) medal(icBig, "大瓶賞", `大瓶に進化 ${c.bigs}本`, "#b58ae0");
+  const topCol = (SPORTS.find((x) => x.name === c.top) || {}).color || "#f6a5c1";
+  if (c.top) medal(icCrown(topCol), `${c.top}名人`, `いちばんやった ${c.topMin}分`, topCol);
   const newCols = c.colorList.filter((x) => x.isNew);
-  if (newCols.length) medal("🎨", "色さがし賞", `新しい色 ${newCols.length}色`, newCols[0].hex);
+  if (newCols.length) medal(icPal(newCols.map((x) => x.hex)), "色さがし賞", `新しい色 ${newCols.length}色`, newCols[0].hex);
   const medalHtml = medals.map((m, i) => `<div class="rw-medal" style="--mc:${m.col};animation-delay:${0.2 + i * 0.15}s"><span class="rw-medal-ic"><i>${m.ic}</i></span><div><b>${m.name}</b><small>${m.what}</small></div></div>`).join("");
   const week = `<div class="rw-week">${keys.map((d, i) => `<span class="${data.logs.some((l) => l.date === d) ? "on" : ""}"><i>${data.logs.some((l) => l.date === d) ? "✓" : ""}</i>${RW_WD[i]}</span>`).join("")}</div>`;
   const dayWord = c.days >= 7 ? "毎日動いたね！" : c.days >= 5 ? `${c.days}日も動いたね！` : `${c.days}日、ちゃんと動いたね！`;
   const butter = Math.round(c.fat / 10) / 10; // 脂肪の量を、バター（10gの小さいもの）に
   const pages = [
-    `<span class="rw-tag">YOUR WEEKLY MAGIC ✦ ${shortDate(c.start)}〜${shortDate(c.end)}</span><h2 class="rw-h rw-cover">1週間、<br>よくがんばったね！</h2><p class="rw-sub">あなたが積み重ねた、7日間の魔法</p>${shelf(true)}<div class="rw-num"><small>先週の魔法</small><b><span class="rw-count" data-to="${c.days}">0</span><em>本</em></b><small>${c.colorList.length >= 2 ? "毎日ちがう色の瓶が、こんなに増えたよ" : "小さな積み重ねが、こんなに増えたよ"}</small></div>`,
+    `<span class="rw-tag">あなたの1週間の魔法 ✦ ${shortDate(c.start)}〜${shortDate(c.end)}</span><h2 class="rw-h rw-cover">1週間、<br>よくがんばったね！</h2><p class="rw-sub">あなたが積み重ねた、7日間の魔法</p>${shelf(true)}<div class="rw-num"><small>先週の魔法</small><b><span class="rw-count" data-to="${c.days}">0</span><em>本</em></b><small>${c.colorList.length >= 2 ? "毎日ちがう色の瓶が、こんなに増えたよ" : "小さな積み重ねが、こんなに増えたよ"}</small></div>`,
     `<span class="rw-tag">ACHIEVEMENT</span><h2 class="rw-h">先週はこんなに動いたよ！</h2><div class="rw-halo"><span class="rw-rays"></span><i>★</i><i>✦</i><i>★</i><i>✧</i><div class="rw-big"><span class="rw-count" data-to="${c.total}">0</span><small>分</small></div></div>${c.up ? `<span class="rw-up"><small>先週より</small>＋${c.up}分 アップ！</span>` : ""}${week}<p class="rw-sub2">運動した日 <b>${c.days}</b>日 ── ${dayWord}</p>`,
     `<span class="rw-tag">MEDALS</span><h2 class="rw-h">先週の勲章</h2><div class="rw-medals">${medalHtml}</div><p class="rw-sub">がんばったことに、名前がついたよ</p>`,
     `<span class="rw-tag">CRYSTAL</span><h2 class="rw-h">がんばりの結晶</h2><div class="rw-gem"><span class="rw-gem-in"></span><i>✦</i><i>✧</i><i>✦</i></div><div class="rw-big kcal"><span class="rw-count" data-to="${c.kcal}">0</span><small>kcal</small></div><p class="rw-sub2">先週、あなたが燃やしたエネルギー</p><div class="rw-fat"><span class="rw-fat-jar"><i style="height:${Math.min(100, c.fat / 2).toFixed(0)}%"></i></span><div><small>脂肪にすると（目安）</small><b>約<span class="rw-count" data-to="${Math.round(c.fat)}">0</span>g分</b><small>${butter >= 0.5 ? `小さいバター約${butter}個分！` : "少しずつ、ちゃんと燃えてるよ"}</small></div></div>${c.honki ? `<p class="rw-sub">本気モードの計算だよ</p>` : ""}`,
