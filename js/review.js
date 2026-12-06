@@ -196,12 +196,12 @@ function checkWeekReview() {
   const c = weekReview(lastWeekStart());
   if (!c.total) return; // 先週1回も運動していない週は出さない
   reviewWaiting = true;
-  let tries = 0;
   const wait = () => {
     if (data.weekReviewSeen === week) return void (reviewWaiting = false);
-    if (reviewBusy() && tries++ < 120) return void setTimeout(wait, 1500);
+    // ほかの画面が出ているあいだは、閉じるまで待つ（アプリが裏にあるあいだは待たない。前に戻ったときにまた見る）
+    if (reviewBusy() && !document.hidden) return void setTimeout(wait, 1500);
     reviewWaiting = false;
-    if (reviewBusy()) return; // ずっと何か出ていたら、また次に開いたときに
+    if (document.hidden) return;
     data.weekReviewSeen = week;
     saveData();
     openWeekReview();
