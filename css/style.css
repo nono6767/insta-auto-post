@@ -3141,3 +3141,5 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .posture-save-btn { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 3px; min-height: 32px; padding: 0 10px 0 7px; border: 0; border-radius: 999px; background: rgb(255 255 255 / .9); color: var(--rose); font: inherit; font-size: 12px; font-weight: 700; box-shadow: 0 1px 4px rgb(90 40 60 / .25); }
 .posture-save-btn[hidden] { display: none; }
 .posture-save-btn svg { width: 16px; height: 16px; }
+/* 保存ボタンは写真の外（右下のよこ）に。写真にかからないように */
+.posture-save-btn { right: auto; left: calc(100% + 8px); bottom: 0; white-space: nowrap; }
