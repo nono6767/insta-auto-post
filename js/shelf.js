@@ -225,13 +225,14 @@ function charmsHtml(bottle, ids, ribbonId = null, hang = null, chainAt = {}) {
       const len = CHAIN_LENGTHS[chainAt[s.key]] || CHAIN_LENGTHS.normal; // チェーンの長さ（場所ごとに選べる）
       // チェーンの長さ：縦につなげるときは、いちばん上のチェーンを短めに（STACK_DROP）
       let base = len.drop * (STACK_DROP[s.list.length] || 1) + (!s.side && cols.length === 3 ? 3 : 0);
-      let extra = ribbonId ? bottle.charmDrop || 0 : 0; // 細長い瓶は、リボンをつけたときだけ、リボンにかくれないように下げる
+      const rib = bottle.ribbonKeepChain ? null : ribbonId; // リボンでチェーンの長さを変えない瓶（まんまる）
+      let extra = rib ? bottle.charmDrop || 0 : 0; // 細長い瓶は、リボンをつけたときだけ、リボンにかくれないように下げる
       // 「長い」のときは、リボンの結び目より下まで、ちゃんと長くする（瓶の底に入らないときは、チェーンではなくチャームを小さくする）
       const isLong = len === CHAIN_LENGTHS.long;
-      let minDrop = isLong && ribbonId ? Math.max(0, ribbonClear - p.y - extra) : 0;
+      let minDrop = isLong && rib ? Math.max(0, ribbonClear - p.y - extra) : 0;
       if (isLong) base = Math.max(base, len.drop * (s.list.length > 1 ? 0.6 : 1), minDrop);
       // 瓶ごとに、リボンをつけたときの長さを決めているとき（js/bigbottles.js の ribbonDrops）：リボンの下のはしから数える
-      if (ribbonId && bottle.ribbonDrops) {
+      if (rib && bottle.ribbonDrops) {
         // 数えはじめは、首に巻いたリボンの帯の下のふち（bottle.ribbonLine：瓶の高さの%）
         const line = bottle.ribbonLine != null ? Y(bottle.ribbonLine) : ribbonClear;
         extra = 0; // ribbonDrops があるときは、charmDrop は使わない
@@ -301,6 +302,8 @@ function charmsHtml(bottle, ids, ribbonId = null, hang = null, chainAt = {}) {
     // bigRibbonUp：たっぷりリボンを少し上げる瓶（瓶の高さの%）。結び目が首のチェーンの高さに来るように
     ribbon = img(rc, "neck ribbon", nx + (0.5 - (rc.pc ?? 0.5)) * w, topAt(rc, w, rc.pa ?? 0.2, (bottle.wrap ?? ny) + 2.5) - (rc.big ? bottle.bigRibbonUp || 0 : 0), w);
   }
+  // ribbonKeepChain の瓶は、チャームをリボンの手前に（チェーンの長さはそのままなので、リボンにかくれないように）
+  if (bottle.ribbonKeepChain) return { html: back + svg + ribbon + front, hasTop, baseDrop, topClip };
   return { html: back + svg + front + ribbon, hasTop, baseDrop, topClip }; // 台 → チェーン → チャーム → 首のリボン の順に重ねる
 }
 
