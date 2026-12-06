@@ -49,6 +49,7 @@ const SERIES = {
 };
 // ガチャは2種類：ピックアップガチャ（js/series.js の期間で、同時に2つまで）と、常設の「いろいろガチャ」
 // いろいろガチャ：ピックアップが一度終わったシリーズ（ベーシックライン以外）が、ぜんぶ同じ確率で出る
+let mixSel = null; // いろいろガチャで、いま中を見ているシリーズ
 const MIX_GACHA = { id: "mix", name: "いろいろガチャ", series: null, mix: true, cat: "charm", effect: "jewelBox" };
 // リボンは1つのガチャにまとめる（始まったリボンがぜんぶ入る。ピックアップ中のリボンは出やすい）
 const MIX_RIBBON = { id: "ribbon", name: "リボンガチャ", series: null, mix: true, cat: "ribbon", effect: "jewelBox" };
@@ -478,16 +479,26 @@ function drawGachaScreen() {
       ${ids.map(group).join("")}${pool.length ? GRADE_LEGEND : ""}</section>`;
       }
     } else {
-    const groups = ids.map((id) => {
+    // 12/6：シリーズは小さな札にして、選んだ札のチャームだけ見せる（シリーズがふえても、引くボタンが遠くならないように）
+    const have = ids.filter((id) => pool.some((c) => seriesOf(c) === id));
+    if (!have.includes(mixSel)) mixSel = have[0] || null;
+    const chips = have.map((id) => {
       const list = pool.filter((c) => seriesOf(c) === id);
-      return `<p class="g-mix-name">${SERIES[id]?.name || id} <small>${list.filter(isOwned).length} / ${list.length}</small></p><div class="g-lineup">${list.map(item).join("")}</div>`;
-    });
+      const face = list.find((c) => c.grade === "super") || list[0];
+      return `<button type="button" class="g-mix-chip" data-series="${id}" aria-pressed="${id === mixSel}"><img src="${charmSrc(face)}" alt="" loading="lazy">${(SERIES[id]?.name || id).replace(/シリーズ$/, "")}<small>${list.filter(isOwned).length} / ${list.length}</small></button>`;
+    }).join("");
+    const sel = pool.filter((c) => seriesOf(c) === mixSel);
     const what = ribbon ? "リボン" : "シリーズ";
     banner.innerHTML = `<section class="g-banner g-banner-mix${ribbon ? " g-banner-ribbon" : ""}">
       <p class="g-banner-tag">いつでも引ける</p>
       <h3 class="g-banner-title">${gacha.name}</h3>
       <p class="g-banner-sub">${pool.length ? `ピックアップが終わった${what}が、ぜんぶ入っているよ` : `ピックアップが終わった${what}が、ここに入るよ。お楽しみに！`}</p>
-      ${groups.join("")}${pool.length ? GRADE_LEGEND : ""}</section>`;
+      ${have.length ? `<p class="g-mix-chips-head">入っているシリーズ（${have.length}）<small>タップで中が見られるよ</small></p><div class="g-mix-chips">${chips}</div><div class="g-lineup g-mix-open">${sel.map(item).join("")}</div>` : ""}${pool.length ? GRADE_LEGEND : ""}</section>`;
+    banner.querySelectorAll(".g-mix-chip").forEach((b) => b.addEventListener("click", () => {
+      mixSel = b.dataset.series;
+      banner.querySelectorAll(".g-mix-chip").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      banner.querySelector(".g-mix-open").innerHTML = pool.filter((c) => seriesOf(c) === mixSel).map(item).join("");
+    }));
     }
   }
   // いろいろガチャでは、宝石箱の飾りは出さない
