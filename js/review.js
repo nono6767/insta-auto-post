@@ -115,19 +115,26 @@ function openWeekReview(start = lastWeekStart()) {
     const bottle = has ? bottleHtml(dayBottleLayers(d), smallBottleShape(d), daySnackFree(d) ? 1 : 0, SMALL_FULL_MIN, s ? s.hex : null, false) : `<span class="rw-empty"></span>`;
     return `<div class="rw-day${s && newSet.has(s.name) ? " new" : ""}${has ? "" : " rest"}"${anim ? ` style="animation-delay:${0.25 + i * 0.18}s"` : ""}>${bottle}<small>${RW_WD[i]}</small></div>`;
   }).join("")}</div>`;
-  const tile = (ic, big, unit, label) => `<div class="rw-b"><span class="ic">${ic}</span><b>${big}<small>${unit}</small></b><span>${label}</span></div>`;
-  const dayWord = c.days >= 7 ? "毎日動いたね！" : c.days >= 5 ? `${c.days}日も動いたね！` : `${c.days}日、ちゃんと動いたね！`;
-  const topColor = c.top ? (SPORTS.find((x) => x.name === c.top) || {}).color || "#f6a5c1" : "#f6a5c1";
+  // 勲章：がんばったことに名前をつける（数字が「ごほうび」に見えるように）
+  const medals = [];
+  const medal = (ic, name, what, col) => medals.push({ ic, name, what, col });
+  medal("📅", c.days >= 7 ? "皆勤賞" : "こつこつ賞", `運動した日 ${c.days}日`, "#f4b740");
+  if (c.full) medal("🫙", "満タン賞", `満タンの日 ${c.full}日`, "#7cc3e8");
+  if (c.hanamaru) medal("✿", "花まる賞", `おやつがまん ${c.hanamaru}日`, "#f28bb0");
+  if (c.bigs) medal("🏺", "大瓶賞", `大瓶に進化 ${c.bigs}本`, "#b58ae0");
+  if (c.top) medal("👑", `${c.top}名人`, `いちばんやった ${c.topMin}分`, (SPORTS.find((x) => x.name === c.top) || {}).color || "#f6a5c1");
   const newCols = c.colorList.filter((x) => x.isNew);
+  if (newCols.length) medal("🎨", "色さがし賞", `新しい色 ${newCols.length}色`, newCols[0].hex);
+  const medalHtml = medals.map((m, i) => `<div class="rw-medal" style="--mc:${m.col};animation-delay:${0.2 + i * 0.15}s"><span class="rw-medal-ic"><i>${m.ic}</i></span><div><b>${m.name}</b><small>${m.what}</small></div></div>`).join("");
+  const week = `<div class="rw-week">${keys.map((d, i) => `<span class="${data.logs.some((l) => l.date === d) ? "on" : ""}"><i>${data.logs.some((l) => l.date === d) ? "✓" : ""}</i>${RW_WD[i]}</span>`).join("")}</div>`;
+  const dayWord = c.days >= 7 ? "毎日動いたね！" : c.days >= 5 ? `${c.days}日も動いたね！` : `${c.days}日、ちゃんと動いたね！`;
   const butter = Math.round(c.fat / 10) / 10; // 脂肪の量を、バター（10gの小さいもの）に
   const pages = [
-    `<span class="rw-tag">WEEKLY MAGIC ✦ ${shortDate(c.start)}〜${shortDate(c.end)}</span><h2 class="rw-h">先週、あなたが作った<br>${c.days}本の瓶だよ</h2>${shelf(true)}<p class="rw-sub">${c.colorList.length >= 2 ? "毎日ちがう色の、魔法の瓶ができたね" : "がんばった日が、瓶になってならんでるよ"}</p>`,
-    `<span class="rw-tag">TOTAL</span><h2 class="rw-h">先週動いたのは…</h2><div class="rw-big"><span class="rw-count" data-to="${c.total}">0</span><small>分</small></div>${c.up ? `<span class="rw-up">先週より${c.up}分多い！</span>` : ""}<p class="rw-sub2">📅 運動した日 <b>${c.days}</b>日<br>${dayWord}</p>`,
-    `<span class="rw-tag">HIGHLIGHT</span><h2 class="rw-h">がんばったことリスト</h2><div class="rw-badges">${tile("📅", c.days, "日", "運動した日")}${c.full ? tile("🫙", c.full, "日", "満タン") : ""}${c.hanamaru ? tile("✿", c.hanamaru, "日", "花まる") : ""}${c.bigs ? tile("🏺", c.bigs, "本", "大瓶に進化") : ""}</div>
-      ${c.top ? `<div class="rw-top"><span class="dot" style="background:${topColor}"></span><div><small>いちばんやったのは</small><b>${c.top} ${c.topMin}分</b></div></div>` : ""}
-      ${newCols.length ? `<div class="rw-top"><span class="dot" style="background:${newCols.length > 1 ? `linear-gradient(135deg,${newCols.map((x) => x.hex).join(",")})` : newCols[0].hex}"></span><div><small>新しく見つけた色</small><b>${newCols.length}色 ✨ ${newCols.slice(0, 2).map((x) => x.name).join("・")}${newCols.length > 2 ? "…" : ""}</b></div></div>` : ""}`,
-    `<span class="rw-tag">BURN</span><h2 class="rw-h">こんなに燃えたよ！</h2><div class="rw-fire">🔥</div><div class="rw-big kcal"><span class="rw-count" data-to="${c.kcal}">0</span><small>kcal</small></div><div class="rw-fat"><span class="rw-fat-jar"><i style="height:${Math.min(100, c.fat / 2).toFixed(0)}%"></i></span><div><small>燃えた脂肪</small><b>約<span class="rw-count" data-to="${Math.round(c.fat)}">0</span>g</b><small>${butter >= 0.5 ? `小さいバター約${butter}個分！` : "少しずつ、ちゃんと燃えてるよ"}</small></div></div>${c.honki ? `<p class="rw-sub">本気モードの計算だよ</p>` : ""}`,
-    `<span class="rw-tag">MESSAGE</span><div class="rw-k"><div class="kimg">${nCharacterHtml(c.lots ? "jump" : "hands")}</div><p class="rw-bub">${reviewLine(c).replace(/\n/g, "<br>")}</p></div>${shelf(false)}<button type="button" class="rw-btn">今週も魔法をかけよう！</button>`,
+    `<span class="rw-tag">WEEKLY MAGIC ✦ ${shortDate(c.start)}〜${shortDate(c.end)}</span><h2 class="rw-h rw-cover">1週間、<br>よくがんばったね！</h2><p class="rw-sub2">あなたが作った <b>${c.days}</b>本の魔法の瓶</p>${shelf(true)}<p class="rw-sub">${c.colorList.length >= 2 ? "毎日ちがう色の、魔法の瓶ができたね" : "がんばった日が、瓶になってならんでるよ"}</p>`,
+    `<span class="rw-tag">TOTAL</span><h2 class="rw-h">先週動いたのは…</h2><div class="rw-big"><span class="rw-count" data-to="${c.total}">0</span><small>分</small></div>${c.up ? `<span class="rw-up"><small>先週より</small>＋${c.up}分 アップ！</span>` : ""}${week}<p class="rw-sub2">運動した日 <b>${c.days}</b>日 ── ${dayWord}</p>`,
+    `<span class="rw-tag">MEDALS</span><h2 class="rw-h">先週の勲章</h2><div class="rw-medals">${medalHtml}</div><p class="rw-sub">がんばったことに、名前がついたよ</p>`,
+    `<span class="rw-tag">CRYSTAL</span><h2 class="rw-h">がんばりの結晶</h2><div class="rw-gem"><span class="rw-gem-in"></span><i>✦</i><i>✧</i><i>✦</i></div><div class="rw-big kcal"><span class="rw-count" data-to="${c.kcal}">0</span><small>kcal</small></div><p class="rw-sub2">先週、あなたが燃やしたエネルギー</p><div class="rw-fat"><span class="rw-fat-jar"><i style="height:${Math.min(100, c.fat / 2).toFixed(0)}%"></i></span><div><small>脂肪にすると（目安）</small><b>約<span class="rw-count" data-to="${Math.round(c.fat)}">0</span>g分</b><small>${butter >= 0.5 ? `小さいバター約${butter}個分！` : "少しずつ、ちゃんと燃えてるよ"}</small></div></div>${c.honki ? `<p class="rw-sub">本気モードの計算だよ</p>` : ""}`,
+    `<span class="rw-tag">MESSAGE</span><h2 class="rw-h rw-final">先週も、あなたの魔法が<br>たくさん生まれたね</h2><div class="rw-k"><div class="kimg">${nCharacterHtml(c.lots ? "jump" : "hands")}</div><p class="rw-bub">${reviewLine(c).replace(/\n/g, "<br>")}</p></div>${shelf(false)}<button type="button" class="rw-btn">今週も魔法をかけよう！</button>`,
   ];
   let el = $("rw");
   if (!el) { el = document.createElement("div"); el.id = "rw"; el.className = "rw"; document.body.append(el); }
