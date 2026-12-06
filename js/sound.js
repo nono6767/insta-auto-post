@@ -102,6 +102,9 @@ document.addEventListener("visibilitychange", () => {
   else if (sfxTouched) startBgm(); // もどってきたら再開（iPhone で再開できないときは、次のタップで流れる）
 });
 window.addEventListener("pagehide", () => window.BGM && BGM.stop());
+// 戻ってきたとき（iPhone はページごと保存してから戻すこともある）・画面にふれたときにも、止まっていたら流しなおす
+window.addEventListener("pageshow", () => { if (sfxTouched && !document.hidden) startBgm(); });
+window.addEventListener("focus", () => { if (sfxTouched && !document.hidden) startBgm(); });
 // 効果音のあいだ、BGMを小さく（長い音は長めに）
 const SFX_LONG = { gachaPull: 1600, gachaCharge: 1700, gachaOpen: 1900, gachaRare: 2400, gachaOpenN: 1300, fanfare: 1800, fanfareBig: 2800, evolve: 3800, shake: 900 };
 function duckBgm(name) {

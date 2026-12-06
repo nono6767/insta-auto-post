@@ -425,12 +425,25 @@ function vol() { return volume * .55; }
 function tick() { while (nextBar < ctx.currentTime + 0.6) { scheduleBar(barIdx++, nextBar); nextBar += BAR; } }
 function useSong(i) { song = Math.max(0, Math.min(SONGS.length - 1, i | 0)); TR = SONGS[song].tr; setTempo(SONGS[song].bpm + MODES[mode].bpmAdd); barIdx = 0; }
 
+// iPhone で、ほかのアプリに行って戻ると、音のしくみが止まったまま（interrupted / suspended）や、こわれたまま（closed）になることがある。
+// そのときは「流れていない」とみなして、次の再生でやりなおす（12/6）
+function healthy() { return !!ctx && playing && ctx.state === "running"; }
+function reset() {
+  clearInterval(timer); playing = false;
+  if (ctx && ctx.state === "closed") { ctx = null; ks = {}; harpKs = {}; }
+}
 async function play(i) {
   if (typeof i === "number") useSong(i); else useSong(song);
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
-  if (!ctx) setup();
+  if (playing && !healthy()) reset();
+  if (ctx && ctx.state === "closed") reset();
+  if (!ctx) {
+    setup();
+    ctx.onstatechange = () => { if (playing && ctx && ctx.state !== "running") { clearInterval(timer); playing = false; } };
+  }
   const unlock = ctx.createBufferSource(); unlock.buffer = ctx.createBuffer(1, 1, 22050); unlock.connect(ctx.destination); unlock.start(0);
-  await ctx.resume();
+  try { await ctx.resume(); } catch (e) {}
+  if (ctx.state !== "running") return; // まだ鳴らせない（次のタップでもう一度）
   if (playing) return;
   master.gain.cancelScheduledValues(ctx.currentTime);
   master.gain.setTargetAtTime(vol(), ctx.currentTime, .4);
@@ -464,7 +477,7 @@ window.BGM = {
   songs: SONGS.map((s, i) => ({ id: i, name: s.name, gacha: !!s.gacha })).filter((s) => !s.gacha), // 設定でえらべる曲
   gachaSong: SONGS.findIndex((s) => s.gacha), // ガチャの画面の曲の番号
   play, stop, setSong, setVolume,
-  isPlaying: () => playing,
+  isPlaying: () => healthy(),
   currentSong: () => song
 };
 })();
