@@ -109,11 +109,14 @@ function openWeekReview(start = lastWeekStart()) {
   if (!c.total) return openWeekReviewCard(start); // 記録がない週は、今までのカード（やさしいひとこと）
   const keys = Array.from({ length: 7 }, (_, i) => reviewAddDays(start, i));
   const newSet = new Set(c.newColors);
-  const shelf = (anim) => `<div class="rw-shelf">${keys.map((d, i) => {
+  const shelf = (anim) => `<div class="rw-shelf${anim ? " anim" : ""}">${keys.map((d, i) => {
     const has = data.logs.some((l) => l.date === d);
     const s = typeof dayShake === "function" ? dayShake(d) : null;
     const bottle = has ? bottleHtml(dayBottleLayers(d), smallBottleShape(d), daySnackFree(d) ? 1 : 0, SMALL_FULL_MIN, s ? s.hex : null, false) : `<span class="rw-empty"></span>`;
-    return `<div class="rw-day${s && newSet.has(s.name) ? " new" : ""}${has ? "" : " rest"}"${anim ? ` style="animation-delay:${0.25 + i * 0.18}s"` : ""}>${bottle}<small>${RW_WD[i]}</small></div>`;
+    // 瓶の形で横幅がちがうので、どの瓶も「横42px・たて64px」のわくに収まる大きさにそろえる
+    const sh = has ? smallBottleShape(d) : null;
+    const bh = sh ? Math.min(64, (42 * sh.h) / sh.w).toFixed(1) : 64;
+    return `<div class="rw-day${s && newSet.has(s.name) ? " new" : ""}${has ? "" : " rest"}" style="--bh:${bh}px${anim ? `;animation-delay:${0.25 + i * 0.18}s` : ""}">${bottle}<small>${RW_WD[i]}</small></div>`;
   }).join("")}</div>`;
   // 勲章：がんばったことに名前をつける（数字が「ごほうび」に見えるように）
   const medals = [];

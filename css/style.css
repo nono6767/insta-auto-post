@@ -3163,7 +3163,7 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .rw-shelf { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 2px; width: 100%; padding: 14px 8px 0; border-radius: 22px; background: linear-gradient(#fff8fb, #fff); box-shadow: 0 6px 20px rgb(200 100 150 / .18); }
 .rw-shelf::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 20px; height: 8px; border-radius: 4px; background: linear-gradient(#f3d3c0, #e5b9a3); box-shadow: 0 3px 4px rgb(150 90 70 / .2); }
 .rw-day { position: relative; z-index: 1; display: grid; justify-items: center; gap: 2px; width: 46px; }
-.rw-day[style] { animation: rw-pop .55s cubic-bezier(.2, 1.6, .4, 1) both; }
+.rw-shelf.anim .rw-day { animation: rw-pop .55s cubic-bezier(.2, 1.6, .4, 1) both; }
 @keyframes rw-pop { from { opacity: 0; transform: translateY(-26px) scale(.4); } }
 .rw-day .bottle { height: 74px; width: auto; }
 .rw-day small { margin-top: 8px; padding-bottom: 4px; font-size: 10px; font-weight: 700; color: #b07a90; }
@@ -3245,7 +3245,7 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 /* 棚の曜日を等間隔に（12/6）：7つの同じ幅の列。瓶は列のまん中に */
 .rw-shelf { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; padding: 14px 6px 0; }
 .rw-day { display: flex; flex-direction: column; align-items: center; width: auto; min-width: 0; }
-.rw-day .bottle { height: 64px; width: auto; max-width: none; justify-self: center; }
+.rw-day .bottle { height: var(--bh, 64px); width: auto; max-width: none; margin-top: calc(64px - var(--bh, 64px)); }
 .rw-empty { height: 64px; }
 /* メダルの中の絵（12/6） */
 .rw-medal-ic { width: 52px; height: 52px; background: radial-gradient(circle at 35% 30%, #fff, #fff4dc 70%, #ffe6b0); box-shadow: 0 0 0 3px #f6cf6a, 0 0 0 5.5px var(--mc), 0 3px 8px rgb(180 120 30 / .3); }
@@ -3253,7 +3253,7 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .rw-medal-ic svg { display: block; width: 36px; height: 36px; }
 .rw-medal-ic .bottle { height: 38px; width: auto; max-width: none; margin: 0; }
 .rw-medal-ic img { display: block; height: 40px; width: auto; }
-@media (prefers-reduced-motion: reduce) { .rw-page, .rw-day[style], .rw-up, .rw-fire, .rw-spark, .rw-medal, .rw-gem, .rw-gem i, .rw-rays, .rw-halo i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rw-page, .rw-shelf.anim .rw-day, .rw-up, .rw-fire, .rw-spark, .rw-medal, .rw-gem, .rw-gem i, .rw-rays, .rw-halo i { animation: none; } }
 
 /* 本気モード：ふりかえりのおためしボタン（12/6） */
 .honki-review-try { display: grid; gap: 2px; width: 100%; margin: 0 0 12px; padding: 12px 14px; border: 0; border-radius: 16px; background: linear-gradient(90deg, #ffe1ec, #fff1dc); color: #b0476f; font: inherit; font-weight: 800; font-size: 15px; text-align: left; box-shadow: 0 2px 8px rgba(214, 110, 150, 0.18); cursor: pointer; }
