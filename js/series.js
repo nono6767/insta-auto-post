@@ -72,8 +72,8 @@ const SERIES_LIST = [
   },
   {
     id: "wanko",
-    name: "ワンコシリーズ",
-    gachaName: "ワンコガチャ",
+    name: "わんこと流れ星の夜シリーズ",
+    gachaName: "わんこと流れ星ガチャ",
     catch: "ふわふわのわんこと、キラキラのほね",
     color: "#c9a07a",
     pickups: [{ start: "2026-11-20", end: "2026-11-26" }],
