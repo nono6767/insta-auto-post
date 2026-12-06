@@ -34,7 +34,8 @@ function weekReview(start) {
   for (const k of keys) {
     const s = typeof dayShake === "function" ? dayShake(k) : shakes[k];
     if (!s || !s.name) continue;
-    const isNew = !Object.entries(shakes).some(([d, x]) => d < k && x && x.name === s.name);
+    const first = data.colorBook && data.colorBook[s.name];
+    const isNew = first ? first >= keys[0] : !Object.entries(shakes).some(([d, x]) => d < k && x && x.name === s.name);
     if (!colors.some((c) => c.name === s.name)) colors.push({ name: s.name, hex: s.hex, isNew });
   }
   // 大瓶に進化した数
@@ -61,7 +62,7 @@ function reviewLine(c) {
   return [main && main.say(c), extra && extra.say(c)].filter(Boolean).join("\n");
 }
 
-function openWeekReview(start = lastWeekStart()) {
+function openWeekReviewCard(start = lastWeekStart()) {
   const c = weekReview(start);
   $("review-range").textContent = `${shortDate(c.start)}（月）〜${shortDate(c.end)}（日）`;
   if (!c.total) {
@@ -99,9 +100,63 @@ function openWeekReview(start = lastWeekStart()) {
 $("review-ok").addEventListener("click", () => ($("review-modal").hidden = true));
 $("month-review-btn").addEventListener("click", () => openWeekReview());
 
+// ---------- ときめくふりかえり（12/6）：画面いっぱいのページを、タップでめくる ----------
+// ① 先週の瓶が1本ずつ棚にならぶ ② 合計の分数がカウントアップ ③ がんばったこと（運動した日・満タン・花まる・いちばん・新しい色）
+// ④ 燃えたカロリーと脂肪 ⑤ Kのメッセージ。めくるたびにキラン
+const RW_WD = ["月", "火", "水", "木", "金", "土", "日"];
+function openWeekReview(start = lastWeekStart()) {
+  const c = weekReview(start);
+  if (!c.total) return openWeekReviewCard(start); // 記録がない週は、今までのカード（やさしいひとこと）
+  const keys = Array.from({ length: 7 }, (_, i) => reviewAddDays(start, i));
+  const newSet = new Set(c.newColors);
+  const shelf = (anim) => `<div class="rw-shelf">${keys.map((d, i) => {
+    const has = data.logs.some((l) => l.date === d);
+    const s = typeof dayShake === "function" ? dayShake(d) : null;
+    const bottle = has ? bottleHtml(dayBottleLayers(d), smallBottleShape(d), daySnackFree(d) ? 1 : 0, SMALL_FULL_MIN, s ? s.hex : null, false) : `<span class="rw-empty"></span>`;
+    return `<div class="rw-day${s && newSet.has(s.name) ? " new" : ""}${has ? "" : " rest"}"${anim ? ` style="animation-delay:${0.25 + i * 0.18}s"` : ""}>${bottle}<small>${RW_WD[i]}</small></div>`;
+  }).join("")}</div>`;
+  const tile = (ic, big, unit, label) => `<div class="rw-b"><span class="ic">${ic}</span><b>${big}<small>${unit}</small></b><span>${label}</span></div>`;
+  const dayWord = c.days >= 7 ? "毎日動いたね！" : c.days >= 5 ? `${c.days}日も動いたね！` : `${c.days}日、ちゃんと動いたね！`;
+  const topColor = c.top ? (SPORTS.find((x) => x.name === c.top) || {}).color || "#f6a5c1" : "#f6a5c1";
+  const newCols = c.colorList.filter((x) => x.isNew);
+  const butter = Math.round(c.fat / 10) / 10; // 脂肪の量を、バター（10gの小さいもの）に
+  const pages = [
+    `<span class="rw-tag">WEEKLY MAGIC ✦ ${shortDate(c.start)}〜${shortDate(c.end)}</span><h2 class="rw-h">先週、あなたが作った<br>${c.days}本の瓶だよ</h2>${shelf(true)}<p class="rw-sub">${c.colorList.length >= 2 ? "毎日ちがう色の、魔法の瓶ができたね" : "がんばった日が、瓶になってならんでるよ"}</p>`,
+    `<span class="rw-tag">TOTAL</span><h2 class="rw-h">先週動いたのは…</h2><div class="rw-big"><span class="rw-count" data-to="${c.total}">0</span><small>分</small></div>${c.up ? `<span class="rw-up">先週より${c.up}分多い！</span>` : ""}<p class="rw-sub2">📅 運動した日 <b>${c.days}</b>日<br>${dayWord}</p>`,
+    `<span class="rw-tag">HIGHLIGHT</span><h2 class="rw-h">がんばったことリスト</h2><div class="rw-badges">${tile("📅", c.days, "日", "運動した日")}${c.full ? tile("🫙", c.full, "日", "満タン") : ""}${c.hanamaru ? tile("✿", c.hanamaru, "日", "花まる") : ""}${c.bigs ? tile("🏺", c.bigs, "本", "大瓶に進化") : ""}</div>
+      ${c.top ? `<div class="rw-top"><span class="dot" style="background:${topColor}"></span><div><small>いちばんやったのは</small><b>${c.top} ${c.topMin}分</b></div></div>` : ""}
+      ${newCols.length ? `<div class="rw-top"><span class="dot" style="background:${newCols.length > 1 ? `linear-gradient(135deg,${newCols.map((x) => x.hex).join(",")})` : newCols[0].hex}"></span><div><small>新しく見つけた色</small><b>${newCols.length}色 ✨ ${newCols.slice(0, 2).map((x) => x.name).join("・")}${newCols.length > 2 ? "…" : ""}</b></div></div>` : ""}`,
+    `<span class="rw-tag">BURN</span><h2 class="rw-h">こんなに燃えたよ！</h2><div class="rw-fire">🔥</div><div class="rw-big kcal"><span class="rw-count" data-to="${c.kcal}">0</span><small>kcal</small></div><div class="rw-fat"><span class="rw-fat-jar"><i style="height:${Math.min(100, c.fat / 2).toFixed(0)}%"></i></span><div><small>燃えた脂肪</small><b>約<span class="rw-count" data-to="${Math.round(c.fat)}">0</span>g</b><small>${butter >= 0.5 ? `小さいバター約${butter}個分！` : "少しずつ、ちゃんと燃えてるよ"}</small></div></div>${c.honki ? `<p class="rw-sub">本気モードの計算だよ</p>` : ""}`,
+    `<span class="rw-tag">MESSAGE</span><div class="rw-k"><div class="kimg">${nCharacterHtml(c.lots ? "jump" : "hands")}</div><p class="rw-bub">${reviewLine(c).replace(/\n/g, "<br>")}</p></div>${shelf(false)}<button type="button" class="rw-btn">今週も魔法をかけよう！</button>`,
+  ];
+  let el = $("rw");
+  if (!el) { el = document.createElement("div"); el.id = "rw"; el.className = "rw"; document.body.append(el); }
+  let n = 0;
+  const sparks = Array.from({ length: 12 }, (_, i) => `<span class="rw-spark" style="left:${6 + ((i * 37) % 88)}%;top:${10 + ((i * 53) % 76)}%;font-size:${11 + (i % 3) * 6}px;animation-delay:${(i * 0.37) % 2.4}s">✦</span>`).join("");
+  const count = (box) => box.querySelectorAll(".rw-count").forEach((x) => {
+    const to = +x.dataset.to, t0 = performance.now(), dur = reduceMotionRw() ? 0 : 1100;
+    const step = (t) => { const k = dur ? Math.min(1, (t - t0) / dur) : 1; x.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString(); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  const draw = () => {
+    el.innerHTML = `<div class="rw-dots">${pages.map((_, i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</div><button type="button" class="rw-x" aria-label="とじる">✕</button>${sparks}<div class="rw-in rw-page">${pages[n]}</div>${n < pages.length - 1 ? `<p class="rw-hint">タップで次へ ›</p>` : ""}`;
+    count(el);
+    if (typeof sfx === "function") sfx(n === 0 ? "fanfare" : "kiran", { soft: true });
+    const btn = el.querySelector(".rw-btn");
+    if (btn) btn.addEventListener("click", (e) => { e.stopPropagation(); close(); });
+    el.querySelector(".rw-x").addEventListener("click", (e) => { e.stopPropagation(); close(); });
+  };
+  const close = () => { el.hidden = true; el.onclick = null; };
+  el.onclick = () => { if (n < pages.length - 1) { n++; draw(); } };
+  el.hidden = false;
+  draw();
+}
+const reduceMotionRw = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 // ---------- その週にはじめて開いたとき ----------
 // ほかの画面（お知らせ・チュートリアル・使い方ガイドなど）が出ているあいだは待って、なくなってから出す
 function reviewBusy() {
+  if ($("rw") && !$("rw").hidden) return true;
   if (document.querySelector(".modal-backdrop:not([hidden]), .news-backdrop:not([hidden])")) return true;
   const tour = document.querySelector(".tour");
   if (tour && !tour.hidden) return true;
