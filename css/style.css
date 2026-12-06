@@ -3097,3 +3097,10 @@ html.pcam-open, html.pcam-open body { overflow: hidden; }
 .zk-items { padding-top: 12px; }
 .zk-items-head { margin-bottom: 12px; }
 .zk-grid { gap: 10px; }
+/* ガチャ図鑑：シリーズの見出しをつめる・％のかわりにコンプリートの数（12/6） */
+.zk-done-line { margin: 4px 0 8px; font-size: 12px; color: #b07a90; }
+.zk-done-line b { color: #c79a2b; font-size: 14px; }
+.zk-sec { padding: 8px 0 6px 12px; }
+.zk-sec-head { align-items: center; }
+.zk-sec-head small { font-size: 11px; }
+.zk-series { padding-top: 9px; }

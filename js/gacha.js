@@ -952,7 +952,7 @@ function drawZukan(banner) {
   let got = 0, tot = 0;
   all.forEach(({ list }) => { tot += list.length; got += list.filter(isOwned).length; });
   if (!all.some((x) => x.s.id === zkSel[zkCat])) zkSel[zkCat] = all[0] ? all[0].s.id : null;
-  const pct = tot ? Math.round((got / tot) * 100) : 0;
+  const doneN = all.filter(({ list }) => list.every(isOwned)).length; // 12/6 ％はやめて、コンプリートしたシリーズの数（ガチャが増えても100%にならないので）
   const short = (n) => n.replace(/シリーズ$/, "");
   const cards = all.map(({ s, list }) => {
     const h = list.filter(isOwned).length, done = h === list.length;
@@ -968,9 +968,9 @@ function drawZukan(banner) {
   }).join("");
   banner.innerHTML = `<div class="zk">
     <div class="zk-head"><div class="zk-head-top"><h3>📖 ガチャ図鑑</h3><span class="zk-num">${got} / ${tot}</span></div>
-      <div class="zk-bar-row"><span class="zk-bar"><i style="width:${pct}%"></i></span><small>${pct}%</small></div>
+      <p class="zk-done-line">${doneN ? `👑 コンプリート <b>${doneN}</b> シリーズ` : "シリーズをぜんぶ集めると👑がつくよ"}</p>
       <div class="zk-seg" role="tablist"><button type="button" data-cat="charm" aria-pressed="${zkCat === "charm"}">チャーム</button><button type="button" data-cat="ribbon" aria-pressed="${zkCat === "ribbon"}">リボン</button></div></div>
-    ${all.length ? `<div class="zk-sec"><div class="zk-sec-head"><b>シリーズ</b><small>${all.length}シリーズ${all.length > 3 ? `<em>横にスクロール</em>` : ""}</small></div><div class="zk-series">${cards}</div></div>
+    ${all.length ? `<div class="zk-sec"><div class="zk-sec-head"><b>シリーズ</b><small>${all.length}シリーズ${all.length > 3 ? " ・ 横にスクロール" : ""}</small></div><div class="zk-series">${cards}</div></div>
     <div class="zk-items"><div class="zk-items-head"><b>${short(cur.s.name)}</b><small>${cur.list.filter(isOwned).length} / ${cur.list.length} 集めたよ</small></div><div class="zk-grid">${grid(cur.list)}</div></div>` : `<p class="zk-empty">まだシリーズがないよ。お楽しみに！</p>`}
     <p class="zk-note">ここは見るだけ。${zkCat === "ribbon" ? "リボンはリボンガチャ" : "チャームはピックアップガチャ"}から出るよ</p>
   </div>`;
