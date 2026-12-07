@@ -143,6 +143,10 @@ function openWeekReview(start = lastWeekStart(), onClose = null) {
   if (c.top) medal(icCrown(topCol), `${c.top}名人`, `いちばんやった ${c.topMin}分`, topCol);
   const newCols = c.colorList.filter((x) => x.isNew);
   if (newCols.length) medal(icPal(newCols.map((x) => x.hex)), "色さがし賞", `新しい色 ${newCols.length}色`, newCols[0].hex);
+  // 本気モード：食事（1日の赤字）をがんばった週（js/diet.js）
+  const dw = typeof dietWeek === "function" && honkiOn() ? dietWeek(c.end) : null;
+  const icPlate = svg(`<ellipse cx="20" cy="27" rx="15" ry="6" fill="#fff" stroke="#f0a7bd" stroke-width="2"/><path d="M9 26c0-7 5-12 11-12s11 5 11 12z" fill="#bfe6c9"/><circle cx="15" cy="21" r="3.2" fill="#ff9db8"/><circle cx="24" cy="19" r="3" fill="#ffd36e"/><path d="M19 24c2-3 6-3 8 0" stroke="#5cc08a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M28 7c-2 2-2 4 0 6M32 8c-2 2-2 4 0 6" stroke="#f6b0c6" stroke-width="1.6" fill="none" stroke-linecap="round"/>`);
+  if (dw && dw.good) medal(icPlate, "ちょうどいい赤字賞", `ちょうどいい日 ${dw.good}日`, "#5cc08a");
   const medalHtml = medals.map((m, i) => `<div class="rw-medal" style="--mc:${m.col};animation-delay:${0.2 + i * 0.15}s"><span class="rw-medal-ic"><i>${m.ic}</i></span><div><b>${m.name}</b><small>${m.what}</small></div></div>`).join("");
   const week = `<div class="rw-week">${keys.map((d, i) => `<span class="${data.logs.some((l) => l.date === d) ? "on" : ""}"><i>${data.logs.some((l) => l.date === d) ? "✓" : ""}</i>${RW_WD[i]}</span>`).join("")}</div>`;
   const dayWord = c.days >= 7 ? "毎日動いたね！" : c.days >= 5 ? `${c.days}日も動いたね！` : `${c.days}日、ちゃんと動いたね！`;
@@ -152,6 +156,7 @@ function openWeekReview(start = lastWeekStart(), onClose = null) {
     `<span class="rw-tag">ACHIEVEMENT</span><h2 class="rw-h">先週はこんなに動いたよ！</h2><div class="rw-halo"><span class="rw-rays"></span><i>★</i><i>✦</i><i>★</i><i>✧</i><div class="rw-big"><span class="rw-count" data-to="${c.total}">0</span><small>分</small></div></div>${c.up ? `<span class="rw-up"><small>先週より</small>＋${c.up}分 アップ！</span>` : ""}${week}<p class="rw-sub2">運動した日 <b>${c.days}</b>日 ── ${dayWord}</p>`,
     `<span class="rw-tag">MEDALS</span><h2 class="rw-h">先週の勲章</h2><div class="rw-medals">${medalHtml}</div><p class="rw-sub">がんばったことに、名前がついたよ</p>`,
     `<span class="rw-tag">CRYSTAL</span><h2 class="rw-h">がんばりの結晶</h2><div class="rw-gem"><span class="rw-gem-in"></span><i>✦</i><i>✧</i><i>✦</i></div><div class="rw-big kcal"><span class="rw-count" data-to="${c.kcal}">0</span><small>kcal</small></div><p class="rw-sub2">先週、あなたが燃やしたエネルギー</p><div class="rw-fat"><span class="rw-fat-jar"><i style="height:${Math.min(100, c.fat / 2).toFixed(0)}%"></i></span><div><small>脂肪にすると（目安）</small><b>約<span class="rw-count" data-to="${Math.round(c.fat)}">0</span>g分</b><small>${butter >= 0.5 ? `小さいバター約${butter}個分！` : "少しずつ、ちゃんと燃えてるよ"}</small></div></div>${c.honki ? `<p class="rw-sub">本気モードの計算だよ</p>` : ""}`,
+    ...(dw && dw.n ? [`<span class="rw-tag">MEAL</span><h2 class="rw-h">${HONKI_DIET_LINES.reviewTitle}</h2><div class="rw-diet">${dietChartHtml(dw, null)}</div><div class="hd-sums rw-diet-sums"><div><small>ちょうどいい日</small><b>${dw.good}/${dw.n}日</b></div><div><small>1週間の赤字</small><b>${dw.total < 0 ? "−" : ""}${Math.round(Math.abs(dw.total)).toLocaleString()}kcal</b></div><div><small>脂肪にすると</small><b>約${Math.round(dw.fat)}g</b></div></div><p class="rw-sub2">${HONKI_DIET_LINES.reviewGood(dw.good)}</p>`] : []),
     `<span class="rw-tag">MESSAGE</span><h2 class="rw-h rw-final">先週の努力が、<br>ちゃんと瓶になったね</h2><div class="rw-k"><div class="kimg">${nCharacterHtml(c.lots ? "jump" : "hands")}</div><p class="rw-bub">${reviewLine(c).replace(/\n/g, "<br>")}</p></div>${shelf(false)}<button type="button" class="rw-btn">今週もいっしょにがんばろう！</button>`,
   ];
   let el = $("rw");

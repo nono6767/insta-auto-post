@@ -131,7 +131,7 @@ function dietPaceHtml() {
   const p = dietPace();
   if (!p.n) return "";
   const goal = honki().goal && honki().goal.lossKg > 0;
-  return `<div class="hd-pace"><span>これまでのペース：直近${DIET_PACE_DAYS}日の赤字の平均 <b>${p.avg < 0 ? "−" : ""}${fmt(Math.abs(p.avg))}</b>kcal<small>（食事を入れた${p.n}日分）</small></span>
+  return `<div class="hd-pace"><span>直近${DIET_PACE_DAYS}日の平均 <b>${p.avg < 0 ? "−" : ""}${fmt(Math.abs(p.avg))}</b>kcal<small>（食事を入れた${p.n}日分）</small></span>
     ${goal ? `<small>${p.when ? HONKI_DIET_LINES.paceGoal(p.when) : p.n < DIET_PACE_MIN ? HONKI_DIET_LINES.paceFew(p.n) : ""}</small>` : ""}</div>`;
 }
 const dietFormHtml = (k, cls) => {
@@ -153,7 +153,80 @@ function bindDietForm(form, after) {
   });
 }
 
+// ---------- 直近1週間・体重とくらべる ----------
+const dietDaysBack = (n, end = dateKey()) => Array.from({ length: n }, (_, i) => { const d = parseKey(end); d.setDate(d.getDate() - (n - 1 - i)); return dateKey(d); });
+// 1週間（end をふくむ7日）のまとめ
+function dietWeek(end = dateKey()) {
+  const keys = dietDaysBack(7, end);
+  const days = keys.map((k) => ({ k, c: dietEntry(k) ? dietCalc(k) : null }));
+  const has = days.filter((d) => d.c);
+  const total = has.reduce((t, d) => t + d.c.deficit, 0);
+  return { days, n: has.length, good: has.filter((d) => d.c.verdict === "good").length, total, fat: Math.max(0, total) / KCAL_PER_FAT_G };
+}
+// 7日の赤字の棒グラフ（緑の帯＝ちょうどいい 240〜500）
+function dietChartHtml(w, todayKey = dateKey()) {
+  const max = Math.max(700, ...w.days.filter((d) => d.c).map((d) => d.c.deficit));
+  const H = 80, y = (v) => ((Math.max(0, v) / max) * H).toFixed(1);
+  const WD = ["日", "月", "火", "水", "木", "金", "土"];
+  return `<div class="hd-chart" style="--h:${H}px">
+    <span class="hd-zone" style="bottom:calc(18px + ${y(DIET_LOW)}px);height:${(y(DIET_HIGH) - y(DIET_LOW)).toFixed(1)}px"><span>${DIET_LOW}〜${DIET_HIGH}</span></span>
+    ${w.days.map((d) => `<span class="hd-col${d.k === todayKey ? " today" : ""}">${d.c ? `<i class="${d.c.verdict}${d.c.deficit <= 0 ? " minus" : ""}" style="height:${d.c.deficit > 0 ? y(d.c.deficit) : 4}px"></i>` : `<em></em>`}<small>${d.k === todayKey ? "今日" : WD[parseKey(d.k).getDay()]}</small></span>`).join("")}
+  </div>`;
+}
+function dietWeekHtml() {
+  const w = dietWeek();
+  if (!w.n) return "";
+  return `<div class="hd-week"><div class="hd-week-t"><b>この1週間の赤字</b><small>緑の帯が「ちょうどいい」</small></div>${dietChartHtml(w)}</div>
+    <div class="hd-sums"><div><small>ちょうどいい日</small><b>${w.good}/${w.n}日</b></div><div><small>1週間の赤字</small><b>${w.total < 0 ? "−" : ""}${fmt(Math.abs(w.total))}</b></div><div><small>脂肪にすると</small><b>約${fmt(w.fat)}g</b></div></div>`;
+}
+// 体重とくらべる：直近28日（食事を入れた最初の日から）の「赤字から計算した体重の変化」と「じっさいの体重の変化」
+const DIET_CHECK_DAYS = 28;
+function dietWeightCheck() {
+  const keys = dietDaysBack(DIET_CHECK_DAYS).filter((k) => dietEntry(k));
+  if (keys.length < DIET_PACE_MIN) return null;
+  const start = keys[0], today = dateKey();
+  const span = Math.round((parseKey(today) - parseKey(start)) / 86400000) + 1;
+  if (span < 7) return null;
+  const body = honki().body.filter((r) => r.kg > 0).sort((a, b) => (a.date < b.date ? -1 : 1));
+  // はじめの体重：食事を入れた最初の日か、その前のいちばん近い記録（なければ、3日あとまでの記録）
+  const near = (r) => Math.round((parseKey(r.date) - parseKey(start)) / 86400000) <= 3;
+  const first = [...body].reverse().find((r) => r.date <= start) || body.find((r) => r.date > start && near(r));
+  const last = body.at(-1);
+  if (!first || !last || last.date <= first.date || Math.round((parseKey(last.date) - parseKey(first.date)) / 86400000) < 7) return null;
+  const avg = keys.reduce((t, k) => t + dietCalc(k).deficit, 0) / keys.length;
+  const calc = (avg * span) / HONKI_MONTH_KCAL; // 入れていない日も同じくらいの赤字だったとして
+  return { days: span, calc, real: first.kg - last.kg };
+}
+function dietWeightHtml() {
+  const r = dietWeightCheck();
+  if (!r) return "";
+  const kg = (v) => `${v > 0 ? "−" : v < 0 ? "+" : "±"}${Math.abs(v).toFixed(1)}kg`;
+  return `<div class="hd-wcheck"><b>体重とくらべる <small>（直近${r.days}日）</small></b><span>赤字から計算すると <em>${kg(r.calc)}</em>・じっさいの体重 <em>${kg(r.real)}</em></span><small>${HONKI_DIET_LINES.weightNote(r.calc, r.real)}</small></div>`;
+}
+
 // ---------- ホームの「今日の食事」 ----------
+const dietUi = { edit: null, open: false, calc: false }; // edit：入力する日（きのうを入れるとき）／open：食べたあとに「直す」を開いたか／calc：内訳を出すか
+const dietYesterday = () => { const d = parseKey(dateKey()); d.setDate(d.getDate() - 1); return dateKey(d); };
+function dietHeroHtml(c) {
+  if (c.eat == null) {
+    const t = c.target;
+    const lo = Math.max(DIET_MIN_EAT, t.lo), hi = t.hi != null ? Math.max(DIET_MIN_EAT, t.hi) : null;
+    return `<div class="hd-hero before"><small>今日の食べる目安</small><b>${hi != null && hi > lo ? `${fmt(lo)}〜${fmt(hi)}` : `約${fmt(lo)}`}<i>kcal</i></b><span>${c.few ? HONKI_DIET_LINES.beforeFew : HONKI_DIET_LINES.beforeMoved}</span></div>`;
+  }
+  const L = HONKI_DIET_LINES;
+  return `<button type="button" class="hd-hero ${c.verdict}" id="hd-calc-btn"><span class="hd-num"><small>今日の赤字</small><b>${c.deficit < 0 ? "−" : ""}${fmt(Math.abs(c.deficit))}<i>kcal</i></b></span><span class="hd-chip"><span>${L.chip[c.verdict]}</span><small>${L.chipSub[c.verdict]}</small></span>
+    ${dietUi.calc ? `<small class="hd-calc">使う ${fmt(c.use)}（基礎代謝${fmt(diet().bmr)}＋生活${fmt(diet().neat)}＋運動${fmt(c.ex)}＋食べた量の10% ${fmt(c.eat * DIET_TEF)}）− 食べた ${fmt(c.eat)}</small>` : `<small class="hd-calc">タップで内訳</small>`}</button>`;
+}
+function dietMetersHtml(c) {
+  const t = c.target, lo = Math.max(DIET_MIN_EAT, t.lo), hi = t.hi != null ? Math.max(DIET_MIN_EAT, t.hi) : lo;
+  const emax = Math.max(hi, c.eat) * 1.15, pmax = Math.max(c.proteinHi, c.protein || 0) * 1.15;
+  const bar = (v, a, b, max, ok) => `<span class="hd-bar"><i class="${ok ? "ok" : ""}" style="width:${Math.min(100, (v / max) * 100).toFixed(1)}%"></i><em style="left:${((a / max) * 100).toFixed(1)}%;width:${Math.max(1.5, ((b - a) / max) * 100).toFixed(1)}%"></em></span>`;
+  const p = c.protein;
+  return `<div class="hd-meters">
+    <div class="hd-m"><small>食べた</small><b>${fmt(c.eat)}<i>/ 目安 ${hi > lo ? `${fmt(lo)}〜${fmt(hi)}` : fmt(lo)}</i></b>${bar(c.eat, lo, hi, emax, c.eat >= lo && c.eat <= hi * 1.02)}</div>
+    <div class="hd-m"><small>たんぱく質</small><b>${p != null ? p : "—"}<i>g / ${c.proteinLo}〜${c.proteinHi}g</i></b>${bar(p || 0, c.proteinLo, c.proteinHi, pmax, p >= c.proteinLo)}</div>
+  </div>`;
+}
 function renderDietCard() {
   let card = $("honki-diet-card");
   if (!honkiOn()) { if (card) card.hidden = true; return; }
@@ -165,11 +238,23 @@ function renderDietCard() {
   }
   // 入力中は書きなおさない（打っている数字が消えないように）
   if (card.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
-  const k = dateKey(), c = dietCalc(k);
+  const k = dateKey(), c = dietCalc(k), y = dietYesterday();
+  const editK = dietUi.edit || k;
+  const showForm = editK !== k || c.eat == null || dietUi.open;
+  const forgot = !dietEntry(y) && editK !== y;
   card.hidden = false;
-  card.innerHTML = `<div class="hd-head"><span class="honki-card-tag">本気モード</span><b>今日の食事</b><small>1日の赤字</small></div>
-    ${dietResultHtml(c)}${dietKHtml()}${c.protein != null ? dietProteinHtml(c) : ""}${dietFormHtml(k)}${dietPaceHtml()}`;
-  bindDietForm(card.querySelector(".hd-form"), () => { document.activeElement && document.activeElement.blur(); renderAll(); });
+  card.innerHTML = `<div class="hd-head"><span class="honki-card-tag">本気モード</span><b>今日の食事</b>${c.eat != null && !showForm ? `<button type="button" class="hd-edit" id="hd-edit">✎ 直す</button>` : ""}</div>
+    ${dietHeroHtml(c)}${dietKHtml()}${c.eat != null ? dietMetersHtml(c) : ""}
+    ${showForm ? `${editK !== k ? `<p class="hd-for">きのう（${Number(editK.slice(5, 7))}/${Number(editK.slice(8))}）の食事を入れるよ <button type="button" class="hd-link" id="hd-back">今日にもどる</button></p>` : ""}${dietFormHtml(editK)}` : ""}
+    ${forgot ? `<button type="button" class="hd-forgot" id="hd-forgot">💡 ${HONKI_DIET_LINES.forgot}</button>` : ""}
+    ${dietWeekHtml()}${dietPaceHtml()}${dietWeightHtml()}`;
+  const form = card.querySelector(".hd-form");
+  if (form) bindDietForm(form, () => { dietUi.edit = null; dietUi.open = false; document.activeElement && document.activeElement.blur(); renderAll(); });
+  const on = (id, fn) => { const el = card.querySelector("#" + id); if (el) el.addEventListener("click", fn); };
+  on("hd-edit", () => { dietUi.open = true; renderDietCard(); });
+  on("hd-calc-btn", () => { dietUi.calc = !dietUi.calc; renderDietCard(); });
+  on("hd-forgot", () => { dietUi.edit = y; renderDietCard(); const f = card.querySelector(".hd-form input"); if (f) f.focus(); });
+  on("hd-back", () => { dietUi.edit = null; renderDietCard(); });
 }
 {
   const base = renderAll;
@@ -197,7 +282,7 @@ renderDietCard();
     const k = monthPick, c = dietCalc(k);
     const div = document.createElement("div");
     div.className = "md-diet";
-    div.innerHTML = `<div class="md-diet-head"><span class="honki-card-tag">本気</span><b>食事</b>${c.eat != null ? `<span class="hd-mini ${c.verdict}">赤字 ${c.deficit < 0 ? "−" : ""}${fmt(Math.abs(c.deficit))}kcal・${dietVerdictText(c.verdict)}</span>` : `<small>まだ入れていないよ</small>`}</div>
+    div.innerHTML = `<div class="md-diet-head"><span class="honki-card-tag">本気</span><b>食事</b>${c.eat != null ? `<span class="hd-mini ${c.verdict}">赤字 ${c.deficit < 0 ? "−" : ""}${fmt(Math.abs(c.deficit))}kcal・${HONKI_DIET_LINES.chip[c.verdict]}</span>` : `<small>まだ入れていないよ</small>`}</div>
       ${c.protein != null ? `<small class="md-diet-pro">たんぱく質 ${c.protein}g（目安 ${c.proteinLo}〜${c.proteinHi}g）</small>` : ""}${dietFormHtml(k, "small")}`;
     (box.querySelector(".md-honki-day") || box.querySelector("h3")).after(div);
     bindDietForm(div.querySelector(".hd-form"), () => { document.activeElement && document.activeElement.blur(); drawMonthDay(); renderDietCard(); });
