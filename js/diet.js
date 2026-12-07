@@ -191,7 +191,7 @@ renderDietCard();
   drawMonthDay = function () {
     baseDay();
     if (!honkiOn() || !monthPick || monthPick > dateKey()) return;
-    if (!(monthTab === "all" || monthTab === "meals")) return;
+    if (!(monthTab === "all" || monthTab === "meals" || monthTab === "exercise")) return; // ホームの「📅 月で見る」は運動のタブで開くので、運動のタブにも出す
     const box = $("month-day");
     if (box.hidden) return;
     const k = monthPick, c = dietCalc(k);
