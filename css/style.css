@@ -3258,3 +3258,53 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 /* 本気モード：ふりかえりのおためしボタン（12/6） */
 .honki-review-try { display: grid; gap: 2px; width: 100%; margin: 0 0 12px; padding: 12px 14px; border: 0; border-radius: 16px; background: linear-gradient(90deg, #ffe1ec, #fff1dc); color: #b0476f; font: inherit; font-weight: 800; font-size: 15px; text-align: left; box-shadow: 0 2px 8px rgba(214, 110, 150, 0.18); cursor: pointer; }
 .honki-review-try small { color: #a07080; font-weight: 600; font-size: 11px; }
+
+/* ---------- 本気モード：1日の赤字（12/7） ---------- */
+.honki-diet { display: grid; gap: 10px; margin-top: 10px; padding: 14px; background: linear-gradient(135deg, #fff, #fff6ec); }
+.honki-diet[hidden] { display: none; }
+.hd-head { display: flex; align-items: center; gap: 8px; }
+.hd-head b { font-size: 16px; }
+.hd-head small { margin-left: auto; color: var(--muted); font-size: 12px; }
+.hd-guide, .hd-res { display: grid; justify-items: center; gap: 2px; padding: 10px 12px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px #f6e2c8; text-align: center; }
+.hd-guide > small:first-child, .hd-res > small:first-child { font-size: 12px; color: var(--muted); font-weight: 700; }
+.hd-guide b, .hd-res b { font-size: 30px; line-height: 1.15; color: #d98a2b; font-variant-numeric: tabular-nums; }
+.hd-guide b small, .hd-res b small { font-size: 13px; margin-left: 2px; }
+.hd-guide > span { font-size: 12.5px; color: #8d6070; }
+.hd-calc { font-size: 10.5px; color: #a8909a; line-height: 1.5; }
+.hd-res.good b { color: #3fa36b; }
+.hd-res.low b { color: #7a9cc6; }
+.hd-res.over b { color: #e0566f; }
+.hd-verdict { padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; color: #fff; background: #7a9cc6; }
+.hd-res.good .hd-verdict { background: linear-gradient(90deg, #5cc08a, #3fa36b); }
+.hd-res.over .hd-verdict { background: #e0566f; }
+.hd-k { display: flex; align-items: center; gap: 8px; }
+.hd-k-img { flex: none; width: 54px; height: 70px; overflow: hidden; }
+.hd-k-img .n-char { height: 70px; width: auto; }
+.hd-k-bub { position: relative; margin: 0; padding: 8px 12px; border-radius: 14px; background: #fff0f5; font-size: 13.5px; font-weight: 700; color: #b0476f; line-height: 1.5; }
+.hd-k-bub::before { content: ""; position: absolute; left: -6px; top: 50%; translate: 0 -50%; border: 6px solid transparent; border-left: 0; border-right-color: #fff0f5; }
+.hd-pro { display: grid; gap: 4px; }
+.hd-pro-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 13px; font-weight: 700; }
+.hd-pro-head b { font-size: 17px; color: #b0476f; }
+.hd-pro-head small, .hd-pro > small { font-size: 11px; color: var(--muted); font-weight: 600; }
+.hd-pro-bar { position: relative; height: 12px; border-radius: 999px; background: #f6ece6; overflow: hidden; }
+.hd-pro-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, #f6c26b, #f0a04b); }
+.hd-pro-bar i.ok { background: linear-gradient(90deg, #7fd3a0, #3fa36b); }
+.hd-pro-bar em { position: absolute; top: 0; bottom: 0; border-left: 2px solid #3fa36b; border-right: 2px solid #3fa36b; background: rgb(63 163 107 / .12); }
+.hd-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.hd-form label { display: grid; gap: 2px; flex: 1 1 100px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.hd-form label > span { padding-left: 2px; }
+.hd-form input { width: 100%; min-height: 40px; padding: 0 8px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; font-size: 16px; background: #fff; }
+.hd-form label { position: relative; }
+.hd-form label small { position: absolute; right: 10px; bottom: 11px; font-size: 12px; }
+.hd-form button { flex: none; min-height: 40px; }
+.hd-pace { display: grid; gap: 2px; padding-top: 8px; border-top: 1px dashed #f0d9c6; font-size: 12.5px; color: #8d6070; }
+.hd-pace b { font-size: 15px; color: #d98a2b; }
+.hd-pace small { font-size: 11.5px; color: #a07080; }
+.md-diet { display: grid; gap: 6px; margin: 8px 0; padding: 10px; border-radius: 14px; background: #fff8ef; }
+.md-diet-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; }
+.md-diet-head small, .md-diet-pro { font-size: 11.5px; color: var(--muted); }
+.hd-mini { padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; color: #fff; background: #7a9cc6; }
+.hd-mini.good { background: #3fa36b; }
+.hd-mini.over { background: #e0566f; }
+.menu-big { margin-bottom: 8px; }
+.hd-form input::placeholder { color: #d6c4cc; }

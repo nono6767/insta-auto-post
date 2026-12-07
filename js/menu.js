@@ -15,7 +15,7 @@ const MENU_STRENGTH_WEEK = 3;
 const MENU_STRENGTH_MIN = 15;
 const MENU_BURN = ["stepper", "walking", "running", "dance"];
 const MENU_MODES = [["normal", "ふつう"], ["short", "みじかめ"], ["off", "休み"]];
-const MENU_TAGS = { burn: ["燃やす", "#a991e3"], grow: ["育てる", "#e8668f"], fix: ["整える", "#d8a92a"] };
+const MENU_TAGS = { burn: ["おまけ", "#a991e3"], grow: ["育てる", "#e8668f"], fix: ["整える", "#d8a92a"] }; // burn（ウォーキング・ステッパーなど）は「おまけ」として、筋トレ・ピラティスのあとに
 const MENU_WD = ["日", "月", "火", "水", "木", "金", "土"];
 // 姿勢の結果 → ピラティスで意識するところ
 const MENU_FOCUS = {
@@ -148,7 +148,7 @@ function menuDay(k) {
   const room = Math.max(5, cap - used);
   let bmin = Math.ceil(Math.max(0, target - fixed) / burn.per / 5) * 5;
   bmin = Math.min(room, Math.max(10, bmin));
-  items.unshift({ type: burn.type, lv: burn.lv, min: bmin, tag: "burn" });
+  items.push({ type: burn.type, lv: burn.lv, min: bmin, tag: "burn" }); // 筋トレ・ピラティスを先に。燃やす種目は「おまけ」としてあと
   items.forEach((i) => (i.kcal = Math.round(i.min * menuPerMin(i.type, i.lv))));
   const kcal = items.reduce((t, i) => t + i.kcal, 0);
   return { mode, target, items, kcal, min: items.reduce((t, i) => t + i.min, 0), rest: Math.max(0, target - kcal) };
@@ -217,7 +217,10 @@ function menuTodayHtml() {
     return sec(head, `<p class="menu-off">今日はお休みの日。ゆっくり休んでね<br><small>動いた分は、ちゃんとボーナスになるよ</small></p>
       <button type="button" class="choice-btn menu-wide" id="menu-today-on">やっぱり今日も動く</button>`) + menuWhyHtml(d);
   }
-  const items = d.items.map((it) => {
+  // 今日の運動が目標の2倍以上：もう追加の運動はすすめない（やった種目だけ出す）
+  const big = typeof dietBigMove === "function" && dietBigMove();
+  const shown = big ? d.items.filter((it) => logs.some((l) => l.type === it.type)) : d.items;
+  const items = (big ? `<div class="hd-k menu-big"><span class="hd-k-img">${nCharacterHtml("jump")}</span><p class="hd-k-bub">${HONKI_DIET_LINES.bigMove}</p></div>` : "") + shown.map((it) => {
     const sp = sportById(it.type);
     const doneMin = logs.filter((l) => l.type === it.type).reduce((t, l) => t + l.min, 0);
     const done = doneMin >= it.min - 2; // ほぼやったら「やった」
@@ -230,6 +233,7 @@ function menuTodayHtml() {
     </div>`;
   }).join("");
   const walk = menuPerMin("walking", "light");
+  if (big) return sec(`${head}`, items + `<div class="menu-sum">今日の目標 <b>${d.target.toLocaleString()}kcal</b> → いま <b>${Math.round(doneKcal).toLocaleString()}kcal</b><small>今日はもう十分！追加の運動はしなくて大丈夫だよ</small></div>`) + menuWhyHtml(d);
   const sum = `<div class="menu-sum">今日の目標 <b>${d.target.toLocaleString()}kcal</b> → このメニューで <b>約${d.kcal.toLocaleString()}kcal</b>
     ${d.rest > 0 ? `<small>のこり${d.rest}kcalは、お買いものの歩きでもOK（約${Math.ceil(d.rest / walk / 5) * 5}分）</small>` : d.target === 0 ? `<small>今月の目標はクリア！ここからはぜんぶボーナス</small>` : ""}
     <small>いま ${Math.round(doneKcal)}kcal ${doneKcal >= d.target && d.target ? "・今日の分クリア！" : ""}</small></div>`;
@@ -243,7 +247,7 @@ function menuWhyHtml(d) {
   const lastMus = [...honki().body].sort((a, b) => (a.date < b.date ? -1 : 1)).reverse().find((x) => x.muscle);
   const p = menuPosture();
   const lines = [
-    `<b>燃やす</b>：今月あと${Math.round(m.left).toLocaleString()}kcal。${sportById(burn.type).name}（${lvName(burn.lv)}）が、いちばん効率よく燃える${r.length ? `（Apple Watch で ×${(r.reduce((t, x) => t + x, 0) / r.length).toFixed(1)}）` : ""}`,
+    `<b>おまけ</b>：今月あと${Math.round(m.left).toLocaleString()}kcal。${sportById(burn.type).name}（${lvName(burn.lv)}）が、いちばん効率よく燃える${r.length ? `（Apple Watch で ×${(r.reduce((t, x) => t + x, 0) / r.length).toFixed(1)}）` : ""}。筋トレ・ピラティスのあと、時間があればどうぞ`,
     `<b>育てる</b>：へらす時期は筋肉も落ちやすいから、筋トレは週${MENU_STRENGTH_WEEK}回${lastMus ? `。骨格筋量 ${lastMus.muscle}kg をキープ` : ""}`,
     p ? `<b>整える</b>：${Number(p.date.slice(5, 7))}月の姿勢チェックで${p.ids.length ? p.ids.slice(0, 3).map((id) => `「${MENU_FOCUS[id][0]}」`).join("") : "大きな偏りはなし。体幹をキープ"}` : `<b>整える</b>：姿勢チェックをすると、ピラティスで意識するところが出るよ`,
   ];
@@ -368,6 +372,10 @@ function menuMeHtml() {
     row("身長", "menu-height", p.height, "cm", "基礎代謝の目安に使う（なくてもOK）", 'type="number" inputmode="decimal" min="100" max="220" step="0.1" placeholder="—"') +
     sel("1日の上限", "menu-max", [[30, "30分"], [45, "45分"], [60, "60分"], [75, "75分"], [90, "90分"]], p.maxMin, "続けられる長さに") +
     sel("運動する日", "menu-days", [[7, "週7"], [6, "週6"], [5, "週5"], [4, "週4"]], p.days, "休みの日は1週間でならす")) +
+    (typeof diet === "function" ? sec("1日の赤字の計算に使う数字",
+      row("基礎代謝", "menu-bmr", diet().bmr, "kcal", "InBody の数字（はじめは1143）", 'type="number" inputmode="numeric" min="800" max="3000" step="1"') +
+      row("生活活動代謝", "menu-neat", diet().neat, "kcal", "家事・通勤など、運動以外で動く分（はじめは300）", 'type="number" inputmode="numeric" min="0" max="1500" step="1"') +
+      `<p class="hint">食事誘発性熱産生は、食べた量の10%で自動計算。たんぱく質の目安は、最新の体重 ${honkiWeight()}kg × 1.2〜1.6g ＝ ${Math.round(honkiWeight() * 1.2)}〜${Math.round(honkiWeight() * 1.6)}g</p>`) : "") +
     sec("自動で使っている記録", `<ul class="menu-why">
       <li>体重 <b>${kg}</b>kg${fat ? `・体脂肪率 <b>${fat.fat}</b>%` : ""}</li>
       <li>骨格筋量 ${mus ? `<b>${mus.muscle}</b>kg（${shortDay(mus.date)} InBody）` : "まだなし（InBody で測ると出るよ）"}</li>
@@ -386,6 +394,14 @@ function bindMe(body) {
   });
   num("menu-age", "age", 10, 99);
   num("menu-height", "height", 100, 220);
+  // 1日の赤字の計算に使う数字（data.honki.diet）
+  const dnum = (id, key, lo, hi) => { const el = body.querySelector("#" + id); if (el) el.addEventListener("change", (e) => {
+    const v = Number(e.target.value);
+    if (v >= lo && v <= hi) { diet()[key] = Math.round(v); saveData(); showToast("変えたよ"); } else showToast(`${lo}〜${hi}で入れてね`);
+    renderMenuPage(); renderAll();
+  }); };
+  dnum("menu-bmr", "bmr", 800, 3000);
+  dnum("menu-neat", "neat", 0, 1500);
   body.querySelector("#menu-max").addEventListener("change", (e) => { p.maxMin = Number(e.target.value); saveData(); renderMenuPage(); renderHonkiCard(); });
   body.querySelector("#menu-days").addEventListener("change", (e) => { p.days = Number(e.target.value); saveData(); renderMenuPage(); renderHonkiCard(); });
 }

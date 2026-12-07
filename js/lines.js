@@ -27,6 +27,9 @@ const GACHA_TALK_MAX = 4; // ホームでのガチャの声かけは、1日に�
 const WEATHER_IMPORTANT = "weather-important", WEATHER_NORMAL = "weather-normal";
 const LINES = {
   home: [
+    // 本気モード：1日の赤字（js/diet.js）。食べた量が少なすぎる日・たくさん動いた日は、まずこれ
+    { when: (c) => c.dietLow, pose: "hands", say: () => HONKI_DIET_LINES.low1200 },
+    { when: (c) => c.bigMove, pose: "jump", say: () => HONKI_DIET_LINES.bigMove },
     { when: (c) => c.full, pose: "jump", say: (c) => `小瓶が${c.pool}分たまったよ！瓶の棚で合成できるよ` },
     { when: () => ORGANZA_NEWS(), pose: "surprise", say: ["緊急追加！オーガンジーリボンが出たよ！引いてみよう", "緊急追加！ふんわり透けるオーガンジーリボン、リボンガチャに入ったよ！", "透明で可愛い！オーガンジーリボン、もう見た？"] },
     { when: () => ORGANZA_NEWS(), pose: "wink", say: ["透明で可愛い〜！オーガンジーリボン、9色あるよ", "透けるリボン、瓶の色が見えてきれいだよ"] },
@@ -218,6 +221,9 @@ function talkContext() {
     lastDraw: talkState.lastDraw,
     upcoming: (() => { const u = typeof upcomingPickups === "function" ? upcomingPickups().filter((p) => SERIES[p.series]?.type !== "ribbon")[0] : null; return u ? { name: SERIES[u.series].name, date: shortDate(u.start) } : null; })(),
     wx: typeof weatherFacts === "function" ? weatherFacts() : null,
+    // 本気モード：今日の食べた量が1200kcal未満／今日の運動が目標の2倍以上（js/diet.js）
+    dietLow: typeof dietLowToday === "function" && dietLowToday(),
+    bigMove: typeof dietBigMove === "function" && dietBigMove(),
   };
 }
 
@@ -438,4 +444,27 @@ const WEEK_REVIEW_LINES = {
     { when: (c) => c.hanamaru > 0, say: (c) => `花まるの日もあったね。おやつもえらい！` },
     { when: (c) => !!c.top, say: (c) => `いちばんは${c.top}（${c.topMin}分）だったね` },
   ],
+};
+
+// =========================================================
+// 本気モード：1日の赤字（js/diet.js）のセリフ
+// =========================================================
+const HONKI_DIET_LINES = {
+  low1200: "1200kcalは最低ラインだよ。もう少し食べよう",
+  bigMove: "今日はたくさん動いたね！しっかり食べてね",
+  // 赤字の判定
+  verdict: {
+    low: "ゆるやか",
+    good: "ちょうどいい！",
+    over: "赤字が大きすぎるよ。もう少し食べてね",
+  },
+  // 食べる前の目安のひとこと
+  beforeFew: "運動がまだ少ない日は、赤字240になるくらいが目安だよ",
+  beforeMoved: "動いた日は、赤字240〜500のあいだになるように食べよう",
+  // たんぱく質
+  proteinOk: "たんぱく質、目安に届いたね！",
+  proteinShort: (g) => `たんぱく質はあと${g}gで目安に届くよ`,
+  // ペース
+  paceGoal: (when) => `このペースなら、${when}ごろに目標に届きそう`,
+  paceFew: (n) => `食事を入れた日が7日になると、目標に届く目安が出るよ（いま${n}日）`,
 };

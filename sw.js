@@ -9,7 +9,7 @@
 // ★ プログラムを直したら CODE_VERSION を、今ある画像を描き直したら IMAGE_VERSION を、必ず1つ上げる。
 //   （新しい画像を足しただけなら IMAGE_VERSION はそのまま。足した分だけダウンロードされる）
 importScripts("js/bottles.js", "js/bigbottles.js", "js/series.js");
-const CODE_VERSION = 425;
+const CODE_VERSION = 426;
 const IMAGE_VERSION = 19;
 const CODE_CACHE = `n-app-cache-v${CODE_VERSION}`;
 const IMAGE_CACHE = `n-app-images-v${IMAGE_VERSION}`;
@@ -44,6 +44,7 @@ const CODE_FILES = [
   "js/sound.js",
   "js/honki.js",
   "js/menu.js",
+  "js/diet.js",
   "js/sweets.js",
   "js/review.js",
   "js/bottles.js",
