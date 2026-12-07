@@ -163,20 +163,37 @@ function dietWeek(end = dateKey()) {
   const total = has.reduce((t, d) => t + d.c.deficit, 0);
   return { days, n: has.length, good: has.filter((d) => d.c.verdict === "good").length, total, fat: Math.max(0, total) / KCAL_PER_FAT_G };
 }
-// 7日の赤字の棒グラフ（緑の帯＝ちょうどいい 240〜500）
+// 7日の赤字のグラフ（点と線）。上＝食べ多め（ゆるやか）、まん中の緑＝ちょうどいい、下＝赤字が大きすぎ（食べ足りない）
+// 「上にあがる＝たくさん食べた」に見えるように、赤字が大きいほど下に置く
 function dietChartHtml(w, todayKey = dateKey()) {
-  const max = Math.max(700, ...w.days.filter((d) => d.c).map((d) => d.c.deficit));
-  const H = 80, y = (v) => ((Math.max(0, v) / max) * H).toFixed(1);
+  const vals = w.days.filter((d) => d.c).map((d) => d.c.deficit);
+  const top = Math.min(0, ...vals) - 20, bottom = Math.max(760, ...vals) + 40;
+  const W = 300, H = 126, T = 4, B = 108, L = 8, R = 8;
+  const y = (v) => T + ((v - top) / (bottom - top)) * (B - T);
+  const x = (i) => L + 4 + (i * (W - L - R - 8)) / 6;
   const WD = ["日", "月", "火", "水", "木", "金", "土"];
-  return `<div class="hd-chart" style="--h:${H}px">
-    <span class="hd-zone" style="bottom:calc(18px + ${y(DIET_LOW)}px);height:${(y(DIET_HIGH) - y(DIET_LOW)).toFixed(1)}px"><span>${DIET_LOW}〜${DIET_HIGH}</span></span>
-    ${w.days.map((d) => `<span class="hd-col${d.k === todayKey ? " today" : ""}">${d.c ? `<i class="${d.c.verdict}${d.c.deficit <= 0 ? " minus" : ""}" style="height:${d.c.deficit > 0 ? y(d.c.deficit) : 4}px"></i>` : `<em></em>`}<small>${d.k === todayKey ? "今日" : WD[parseKey(d.k).getDay()]}</small></span>`).join("")}
-  </div>`;
+  const zone = (a, b, fill) => `<rect x="0" y="${y(a).toFixed(1)}" width="${W}" height="${(y(b) - y(a)).toFixed(1)}" fill="${fill}"/>`;
+  let s = `<svg class="hd-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="1週間の赤字のグラフ">`;
+  s += zone(top, DIET_LOW, "#eef4fb", "ゆるやか（食べ多め）", "#6f94c4");
+  s += zone(DIET_LOW, DIET_HIGH, "#e3f5ea", "ちょうどいい", "#3fa36b");
+  s += zone(DIET_HIGH, bottom, "#fdecef", "赤字が大きすぎ（食べ足りない）", "#d0435f");
+  const pts = w.days.map((d, i) => (d.c ? [x(i), y(d.c.deficit), d] : null)).filter(Boolean);
+  if (pts.length > 1) s += `<polyline points="${pts.map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`).join(" ")}" fill="none" stroke="#d9b9c6" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+  const C = { low: "#6f94c4", good: "#3fa36b", over: "#e0566f" };
+  w.days.forEach((d, i) => {
+    const cx = x(i).toFixed(1);
+    if (d.c) s += `<circle cx="${cx}" cy="${y(d.c.deficit).toFixed(1)}" r="5.5" fill="${C[d.c.verdict]}" stroke="#fff" stroke-width="2"/>`;
+    else s += `<circle cx="${cx}" cy="${y((DIET_LOW + DIET_HIGH) / 2).toFixed(1)}" r="4" fill="none" stroke="#cdb7c1" stroke-width="1.3" stroke-dasharray="2 2"/>`;
+    const today = d.k === todayKey;
+    s += `<text x="${cx}" y="${H - 3}" text-anchor="middle" font-size="10" font-weight="${today ? 900 : 600}" fill="${today ? "#e8668f" : "#a07080"}">${today ? "今日" : WD[parseKey(d.k).getDay()]}</text>`;
+  });
+  // どこが何かは、グラフの下に（点とかさならないように）
+  return s + `</svg><div class="hd-legend"><span class="low"><i></i>上：ゆるやか（食べ多め）</span><span class="good"><i></i>ちょうどいい</span><span class="over"><i></i>下：赤字が大きすぎ（食べ足りない）</span></div>`;
 }
 function dietWeekHtml() {
   const w = dietWeek();
   if (!w.n) return "";
-  return `<div class="hd-week"><div class="hd-week-t"><b>この1週間の赤字</b><small>緑の帯が「ちょうどいい」</small></div>${dietChartHtml(w)}</div>
+  return `<div class="hd-week"><div class="hd-week-t"><b>この1週間の赤字</b><small>点が緑の帯に入ればOK</small></div>${dietChartHtml(w)}</div>
     <div class="hd-sums"><div><small>ちょうどいい日</small><b>${w.good}/${w.n}日</b></div><div><small>1週間の赤字</small><b>${w.total < 0 ? "−" : ""}${fmt(Math.abs(w.total))}</b></div><div><small>脂肪にすると</small><b>約${fmt(w.fat)}g</b></div></div>`;
 }
 // 体重とくらべる：直近28日（食事を入れた最初の日から）の「赤字から計算した体重の変化」と「じっさいの体重の変化」
