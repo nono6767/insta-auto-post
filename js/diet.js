@@ -246,13 +246,18 @@ function dietMetersHtml(c) {
 }
 function renderDietCard() {
   let card = $("honki-diet-card");
-  if (!honkiOn()) { if (card) card.hidden = true; return; }
+  if (!honkiOn()) { if (card) card.hidden = true; if ($("honki-row")) $("honki-row").hidden = true; return; }
   if (!card) {
     card = document.createElement("section");
     card.id = "honki-diet-card";
     card.className = "card honki-diet";
-    ($("honki-card") || document.querySelector("#page-home .today.card")).after(card);
   }
+  // 本気モードのカードと2つならべる（ふだんは四角が2つ。食事を開いたときは、下に大きく）
+  let row = $("honki-row");
+  if (!row) { row = document.createElement("div"); row.id = "honki-row"; row.className = "honki-row"; document.querySelector("#page-home .today.card").after(row); }
+  row.hidden = false;
+  if ($("honki-card") && $("honki-card").parentNode !== row) row.prepend($("honki-card"));
+  if (card.parentNode !== row) row.append(card);
   // 入力中は書きなおさない（打っている数字が消えないように）
   if (card.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
   const k = dateKey(), c = dietCalc(k), y = dietYesterday();
@@ -265,9 +270,9 @@ function renderDietCard() {
     const t = c.target, lo = Math.max(DIET_MIN_EAT, t.lo), hi = t.hi != null ? Math.max(DIET_MIN_EAT, t.hi) : null;
     const main = c.eat == null
       ? `<span class="hd-mini-l">食べる目安</span><b>${hi != null && hi > lo ? `${fmt(lo)}〜${fmt(hi)}` : `約${fmt(lo)}`}</b><small>kcal</small>`
-      : `<span class="hd-mini-l">赤字</span><b class="${c.verdict}">${c.deficit < 0 ? "−" : ""}${fmt(Math.abs(c.deficit))}</b><small>kcal</small><span class="hd-mini ${c.verdict}">${HONKI_DIET_LINES.chip[c.verdict]}</span>`;
+      : `<span class="hd-mini-l">赤字</span><b class="${c.verdict}">${c.deficit < 0 ? "−" : ""}${fmt(Math.abs(c.deficit))}</b><small>kcal</small><span class="hd-mini ${c.verdict} hd-fold-chip">${HONKI_DIET_LINES.chip[c.verdict]}</span>`;
     card.classList.add("folded");
-    card.innerHTML = `<button type="button" class="hd-fold" id="hd-open"><span class="honki-card-tag">食事</span>${main}${forgot ? `<span class="hd-dot" title="きのうがまだ">きのう未</span>` : ""}<span class="hd-go">${c.eat == null ? "入れる" : "ひらく"} ›</span></button>`;
+    card.innerHTML = `<button type="button" class="hd-fold" id="hd-open"><span class="hd-fold-top"><span class="honki-card-tag">今日の食事</span>${forgot ? `<span class="hd-dot" title="きのうがまだ">きのう未</span>` : ""}</span><span class="hd-fold-main">${main}</span><span class="hd-go">${c.eat == null ? "入れる" : "ひらく"} ›</span></button>`;
     card.querySelector("#hd-open").addEventListener("click", () => { dietUi.full = true; renderDietCard(); });
     return;
   }

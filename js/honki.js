@@ -302,11 +302,12 @@ function renderHonkiCard() {
   const m = honkiMonth();
   const pct = Math.min(100, (m.kcal / HONKI_MONTH_KCAL) * 100);
   card.hidden = false;
+  // ホームでは、今日の食事と2つならべる四角（js/diet.js）。今日の目標のところをタップするとメニュー
+  const t = honkiToday();
   card.innerHTML = `<span class="honki-card-tag">本気モード</span>
-    <span class="honki-card-main">${m.left > 0 ? `今月あと <b>${Math.round(m.left).toLocaleString()}</b>kcal` : `<b>今月の目標クリア！</b>`}</span>
-    ${honkiTodayHtml(honkiToday())}
-    <span class="honki-card-sub">脂肪 ${Math.round(m.fat)}g 燃えたよ</span>
-    <span class="honki-bar"><i style="width:${pct.toFixed(1)}%"></i></span><span class="honki-card-go">›</span>`;
+    <span class="honki-card-main">${m.left > 0 ? `今月あと<b>${Math.round(m.left).toLocaleString()}</b>kcal` : `<b>今月クリア！</b>`}</span>
+    <span class="honki-bar"><i style="width:${pct.toFixed(1)}%"></i></span>
+    <span class="honki-today hk-tile-today">${t.off && !t.done ? `今日は<b>お休み</b>` : `今日 <b>${t.goal.toLocaleString()}</b>kcal<small>${t.goal ? (t.left > 0 ? `あと${Math.round(t.left)}` : "クリア！") : ""}</small>`}<span class="honki-menu-go">メニュー ›</span></span>`;
 }
 
 // ---------- 本気モードのページ ----------
