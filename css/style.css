@@ -3401,3 +3401,16 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .hd-fold-chip { flex-basis: auto; }
 .honki-row .hd-go { margin: auto 0 0; align-self: stretch; justify-self: stretch; padding: 4px 0; border-radius: 999px; background: #fff1dc; color: #c07a2a; text-align: center; font-size: 11.5px; }
 .honki-row:has(.honki-diet:not(.folded)) .honki-card { grid-column: 1 / -1; }
+/* 今日の食事の四角：余白をなくす（下のボタンを本気モードのメニューとそろえる・1週間の点）（12/8） */
+.honki-row .honki-diet.folded { display: flex; }
+.honki-row .hd-fold { display: flex; flex-direction: column; align-items: flex-start; flex: 1; height: auto; }
+.honki-row .hd-go { margin-top: auto; width: 100%; padding: 7px 0; font-size: 12.5px; }
+.hd-fold-week { display: grid; gap: 3px; }
+.hd-fold-week small { font-size: 10.5px; color: #a07080; font-weight: 700; }
+.hd-fold-week > span { display: flex; gap: 5px; }
+.hd-fold-week i { width: 12px; height: 12px; border-radius: 50%; }
+.hd-fold-week i.good { background: #3fa36b; }
+.hd-fold-week i.low { background: #6f94c4; }
+.hd-fold-week i.over { background: #e0566f; }
+.hd-fold-week i.none { border: 1.5px dashed #d8c3cc; }
+.hd-fold-week i.today { outline: 2px solid #f6b8cb; outline-offset: 1px; }

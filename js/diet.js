@@ -222,6 +222,11 @@ function dietWeightHtml() {
 }
 
 // ---------- ホームの「今日の食事」 ----------
+// たたんだ四角の中の、この1週間の小さな点（緑＝ちょうどいい・水色＝ゆるやか・ピンク＝大きすぎ・点線＝まだ）
+function dietFoldWeek() {
+  const w = dietWeek();
+  return `<span class="hd-fold-week"><small>この1週間</small><span>${w.days.map((d) => `<i class="${d.c ? d.c.verdict : "none"}${d.k === dateKey() ? " today" : ""}"></i>`).join("")}</span></span>`;
+}
 const dietUi = { edit: null, open: false, calc: false, full: false }; // full：カードを大きく開いているか（ふだんは1行にたたんで、運動のボタンをすぐ押せるように） // edit：入力する日（きのうを入れるとき）／open：食べたあとに「直す」を開いたか／calc：内訳を出すか
 const dietYesterday = () => { const d = parseKey(dateKey()); d.setDate(d.getDate() - 1); return dateKey(d); };
 function dietHeroHtml(c) {
@@ -272,7 +277,7 @@ function renderDietCard() {
       ? `<span class="hd-mini-l">食べる目安</span><b>${hi != null && hi > lo ? `${fmt(lo)}〜${fmt(hi)}` : `約${fmt(lo)}`}</b><small>kcal</small>`
       : `<span class="hd-mini-l">赤字</span><b class="${c.verdict}">${c.deficit < 0 ? "−" : ""}${fmt(Math.abs(c.deficit))}</b><small>kcal</small><span class="hd-mini ${c.verdict} hd-fold-chip">${HONKI_DIET_LINES.chip[c.verdict]}</span>`;
     card.classList.add("folded");
-    card.innerHTML = `<button type="button" class="hd-fold" id="hd-open"><span class="hd-fold-top"><span class="honki-card-tag">今日の食事</span>${forgot ? `<span class="hd-dot" title="きのうがまだ">きのう未</span>` : ""}</span><span class="hd-fold-main">${main}</span><span class="hd-go">${c.eat == null ? "入れる" : "ひらく"} ›</span></button>`;
+    card.innerHTML = `<button type="button" class="hd-fold" id="hd-open"><span class="hd-fold-top"><span class="honki-card-tag">今日の食事</span>${forgot ? `<span class="hd-dot" title="きのうがまだ">きのう未</span>` : ""}</span><span class="hd-fold-main">${main}</span>${dietFoldWeek()}<span class="hd-go">${c.eat == null ? "入れる" : "ひらく"} ›</span></button>`;
     card.querySelector("#hd-open").addEventListener("click", () => { dietUi.full = true; renderDietCard(); });
     return;
   }
