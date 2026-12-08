@@ -3370,3 +3370,14 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .hd-legend .low { color: #6f94c4; } .hd-legend .low i { background: #6f94c4; }
 .hd-legend .good { color: #3fa36b; } .hd-legend .good i { background: #3fa36b; }
 .hd-legend .over { color: #d0435f; } .hd-legend .over i { background: #e0566f; }
+/* 今日の食事：ふだんは1行にたたむ（12/8） */
+.honki-diet.folded { padding: 0; gap: 0; }
+.hd-fold { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 48px; padding: 8px 14px; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; text-align: left; }
+.hd-fold b { font-size: 18px; color: #d98a2b; font-variant-numeric: tabular-nums; }
+.hd-fold b.good { color: #3fa36b; } .hd-fold b.low { color: #6f94c4; } .hd-fold b.over { color: #e0566f; }
+.hd-fold small { font-size: 11px; color: #a07080; }
+.hd-mini-l { font-size: 12px; font-weight: 700; color: #8d6070; }
+.hd-dot { padding: 1px 6px; border-radius: 999px; background: #fff1dc; color: #b8742a; font-size: 10.5px; font-weight: 800; }
+.hd-go { margin-left: auto; flex: none; font-size: 12.5px; font-weight: 800; color: #e8668f; }
+.hd-close { margin-left: auto; padding: 3px 8px; border: 0; background: none; color: #a07080; font: inherit; font-size: 12px; font-weight: 700; }
+.hd-edit + .hd-close { margin-left: 4px; }

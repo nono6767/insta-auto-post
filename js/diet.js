@@ -222,7 +222,7 @@ function dietWeightHtml() {
 }
 
 // ---------- ホームの「今日の食事」 ----------
-const dietUi = { edit: null, open: false, calc: false }; // edit：入力する日（きのうを入れるとき）／open：食べたあとに「直す」を開いたか／calc：内訳を出すか
+const dietUi = { edit: null, open: false, calc: false, full: false }; // full：カードを大きく開いているか（ふだんは1行にたたんで、運動のボタンをすぐ押せるように） // edit：入力する日（きのうを入れるとき）／open：食べたあとに「直す」を開いたか／calc：内訳を出すか
 const dietYesterday = () => { const d = parseKey(dateKey()); d.setDate(d.getDate() - 1); return dateKey(d); };
 function dietHeroHtml(c) {
   if (c.eat == null) {
@@ -260,15 +260,28 @@ function renderDietCard() {
   const showForm = editK !== k || c.eat == null || dietUi.open;
   const forgot = !dietEntry(y) && editK !== y;
   card.hidden = false;
-  card.innerHTML = `<div class="hd-head"><span class="honki-card-tag">本気モード</span><b>今日の食事</b>${c.eat != null && !showForm ? `<button type="button" class="hd-edit" id="hd-edit">✎ 直す</button>` : ""}</div>
+  // たたんでいるとき：1行だけ（タップで開く）
+  if (!dietUi.full && !dietUi.edit) {
+    const t = c.target, lo = Math.max(DIET_MIN_EAT, t.lo), hi = t.hi != null ? Math.max(DIET_MIN_EAT, t.hi) : null;
+    const main = c.eat == null
+      ? `<span class="hd-mini-l">食べる目安</span><b>${hi != null && hi > lo ? `${fmt(lo)}〜${fmt(hi)}` : `約${fmt(lo)}`}</b><small>kcal</small>`
+      : `<span class="hd-mini-l">赤字</span><b class="${c.verdict}">${c.deficit < 0 ? "−" : ""}${fmt(Math.abs(c.deficit))}</b><small>kcal</small><span class="hd-mini ${c.verdict}">${HONKI_DIET_LINES.chip[c.verdict]}</span>`;
+    card.classList.add("folded");
+    card.innerHTML = `<button type="button" class="hd-fold" id="hd-open"><span class="honki-card-tag">食事</span>${main}${forgot ? `<span class="hd-dot" title="きのうがまだ">きのう未</span>` : ""}<span class="hd-go">${c.eat == null ? "入れる" : "ひらく"} ›</span></button>`;
+    card.querySelector("#hd-open").addEventListener("click", () => { dietUi.full = true; renderDietCard(); });
+    return;
+  }
+  card.classList.remove("folded");
+  card.innerHTML = `<div class="hd-head"><span class="honki-card-tag">本気モード</span><b>今日の食事</b>${c.eat != null && !showForm ? `<button type="button" class="hd-edit" id="hd-edit">✎ 直す</button>` : ""}<button type="button" class="hd-close" id="hd-close" aria-label="たたむ">たたむ ︿</button></div>
     ${dietHeroHtml(c)}${dietKHtml()}${c.eat != null ? dietMetersHtml(c) : ""}
     ${showForm ? `${editK !== k ? `<p class="hd-for">きのう（${Number(editK.slice(5, 7))}/${Number(editK.slice(8))}）の食事を入れるよ <button type="button" class="hd-link" id="hd-back">今日にもどる</button></p>` : ""}${dietFormHtml(editK)}` : ""}
     ${forgot ? `<button type="button" class="hd-forgot" id="hd-forgot">💡 ${HONKI_DIET_LINES.forgot}</button>` : ""}
     ${dietWeekHtml()}${dietPaceHtml()}${dietWeightHtml()}`;
   const form = card.querySelector(".hd-form");
-  if (form) bindDietForm(form, () => { dietUi.edit = null; dietUi.open = false; document.activeElement && document.activeElement.blur(); renderAll(); });
+  if (form) bindDietForm(form, () => { dietUi.edit = null; dietUi.open = false; dietUi.full = true; document.activeElement && document.activeElement.blur(); renderAll(); });
   const on = (id, fn) => { const el = card.querySelector("#" + id); if (el) el.addEventListener("click", fn); };
   on("hd-edit", () => { dietUi.open = true; renderDietCard(); });
+  on("hd-close", () => { dietUi.full = false; dietUi.open = false; dietUi.edit = null; dietUi.calc = false; renderDietCard(); });
   on("hd-calc-btn", () => { dietUi.calc = !dietUi.calc; renderDietCard(); });
   on("hd-forgot", () => { dietUi.edit = y; renderDietCard(); const f = card.querySelector(".hd-form input"); if (f) f.focus(); });
   on("hd-back", () => { dietUi.edit = null; renderDietCard(); });
