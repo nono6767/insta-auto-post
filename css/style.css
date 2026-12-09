@@ -685,7 +685,7 @@ main {
 .shelf-board {
   position: relative;
   width: 100%;
-  aspect-ratio: 864 / 1156;
+  aspect-ratio: 864 / 1196;
   border-radius: 18px;
   overflow: hidden;
   background: #f3c9cf url("../img/shelf-bg.webp") center / 100% 100% no-repeat;
@@ -3455,8 +3455,8 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 @media (prefers-reduced-motion: reduce) { .so-door { display: none; } .so-confetti { display: none; } .so-in, .so-tag, .so-mini, .so-new, .so-reveal .so-btn { animation: none; } }
 /* コンプリート：扉がしまる（扉の絵 img/door-full.webp）／新しい棚：そめた扉がひらく（img/door-empty.webp）（12/9） */
 .so-close-stage { width: 170px; animation: rw-pop .6s .15s cubic-bezier(.2, 1.6, .4, 1) both; }
-.so-door.full.l { animation: so-close-l 1.1s .5s cubic-bezier(.5, 0, .2, 1) both; }
-.so-door.full.r { animation: so-close-r 1.1s .5s cubic-bezier(.5, 0, .2, 1) both; }
+.so-door.full.l { animation: so-close-l .8s .5s cubic-bezier(.5, 0, .2, 1) both; }
+.so-door.full.r { animation: so-close-r .8s .5s cubic-bezier(.5, 0, .2, 1) both; }
 @keyframes so-close-l { from { transform: rotateY(-105deg); } to { transform: rotateY(0); } }
 @keyframes so-close-r { from { transform: rotateY(105deg); } to { transform: rotateY(0); } }
 .so-door::after { display: none; }
@@ -3465,6 +3465,9 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .shelf-tab.replay { border-style: dashed; color: #c08a2c; }
 
 /* 扉がしまりきる瞬間に、ぱっと光る（瓶の見える扉にかわるのが自然に見えるように）（12/9） */
-.so-flash { position: absolute; z-index: 9; inset: -24px; border-radius: 50%; background: radial-gradient(circle, rgb(255 255 255 / .98) 0 30%, rgb(255 240 200 / .75) 50%, transparent 70%); opacity: 0; pointer-events: none; animation: so-flash .7s 1.3s ease-out both; }
-@keyframes so-flash { 0% { opacity: 0; transform: scale(.7); } 45% { opacity: 1; transform: scale(1.05); } 100% { opacity: 0; transform: scale(1.2); } }
+.so-flash { position: absolute; z-index: 9; inset: -24px; border-radius: 50%; background: radial-gradient(circle, #fff 0 48%, rgb(255 244 214 / .85) 60%, transparent 72%); opacity: 0; pointer-events: none; animation: so-flash 1.4s .75s ease-in-out both; }
+@keyframes so-flash { 0% { opacity: 0; transform: scale(.7); } 30% { opacity: 1; transform: scale(1.1); } 65% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0; transform: scale(1.25); } }
 @media (prefers-reduced-motion: reduce) { .so-flash { display: none; } }
+
+/* 小瓶の棚：絵の下に板をのばす（いちばん下の札が切れないように）（12/9） */
+#small-shelf { background: url("../img/shelf-bg.webp") top / 100% auto no-repeat, linear-gradient(#cc777b, #bd6a6f); }

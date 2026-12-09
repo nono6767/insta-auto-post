@@ -14,10 +14,12 @@ const SHELF_THEMES = [
   { name: "そら", icon: "☁️", tint: "rgb(150 195 240 / .65)", color: "#4f86c6" },
 ];
 const SHELF_DONE_COIN = 5;
+// 棚の絵（上にぴったり）＋ 下にのばした板（いちばん下の札が切れないように）
+const SHELF_BG = `url("img/shelf-bg.webp") top / 100% auto no-repeat, linear-gradient(#cc777b, #bd6a6f)`;
 const shelfTheme = (i) => SHELF_THEMES[i % SHELF_THEMES.length];
 const shelfBg = (i) => {
   const t = shelfTheme(i);
-  return t.tint ? `linear-gradient(${t.tint}, ${t.tint}), url("img/shelf-bg.webp") center / 100% 100% no-repeat` : "";
+  return t.tint ? `linear-gradient(${t.tint}, ${t.tint}), ${SHELF_BG}` : "";
 };
 const shelfLabel = (i) => `${i + 1}つ目の棚 ${shelfTheme(i).icon} ${shelfTheme(i).name}`;
 function paintShelfBoard(el, i) {
@@ -130,7 +132,11 @@ function openShelfCelebration(prev, next, coins) {
     smallPage = keep;
     // 扉は、しまるあいだはガラスの中が空の扉。しまりきったら、瓶が見える扉にかわる
     paintDoors(el, "img/door-empty.webp", prev);
-    setTimeout(() => { if (el.querySelector(".so-close-stage")) paintDoors(el, "img/door-full.webp", prev); }, 1650);
+    // 扉がしまりきったとき（光がいちばん強いあいだ）に切りかえる。アニメーションの終わりに合わせるので、iPhoneで時間がずれても光にかくれる
+    let swapped = false;
+    const swap = () => { if (swapped || !el.querySelector(".so-close-stage")) return; swapped = true; paintDoors(el, "img/door-full.webp", prev); };
+    el.querySelector(".so-door.full.l").addEventListener("animationend", swap);
+    setTimeout(swap, 1500);
     if (typeof sfx === "function") sfx("fanfare", { soft: true });
     el.querySelector("#so-next").addEventListener("click", step2);
   };
