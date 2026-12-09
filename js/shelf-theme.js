@@ -27,6 +27,7 @@ function paintShelfBoard(el, i) {
 // これまでに埋めた棚の数（21本目が入ったら1つ目がコンプリート）
 const shelfCompleted = () => { const n = shelfSmallBottles().length; return n > 0 ? Math.floor((n - 1) / SMALL_PER_PAGE) : 0; };
 
+const baseDrawSmallShelf = drawSmallShelf; // 棚の絵だけ描く（お祝いの中で、コンプリートした棚の瓶を見せるのに使う）
 {
   const base = drawSmallShelf;
   drawSmallShelf = function () {
@@ -51,6 +52,17 @@ const shelfCompleted = () => { const n = shelfSmallBottles().length; return n > 
       return `<button type="button" class="shelf-tab${i === smallPage ? " on" : ""}${full ? " full" : ""}" data-i="${i}" style="--c:${shelfTheme(i).color}">${shelfTheme(i).icon} ${shelfTheme(i).name}<small>${cnt}本${full ? " ✓" : ""}</small></button>`;
     }).join("");
     tabs.querySelectorAll("[data-i]").forEach((b) => b.addEventListener("click", () => { smallPage = Number(b.dataset.i); drawSmallShelf(); }));
+    // コンプリートの演出を、もう一度見る（コインはふえない）
+    const done = shelfCompleted();
+    if (done >= 1) {
+      const re = document.createElement("button");
+      re.type = "button";
+      re.className = "shelf-tab replay";
+      re.innerHTML = `✨ 演出<small>もう一度見る</small>`;
+      re.addEventListener("click", () => openShelfCelebration(done - 1, done, 0));
+      tabs.append(re);
+      tabs.hidden = false;
+    }
     const on = tabs.querySelector(".on");
     if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });
     // 次の棚に入ったら、お祝い（棚の画面を見ているときに）
@@ -107,8 +119,17 @@ function openShelfCelebration(prev, next, coins) {
         ${coins ? `<p class="so-coin"><span class="coin mini"></span> コイン +${coins}</p>` : ""}
         <button type="button" class="primary-btn so-btn" id="so-next">次の棚をひらく ›</button>
       </div>`;
-    paintShelfBoard(el.querySelector(".so-board"), prev);
-    paintDoors(el, "img/door-full.webp", prev);
+    // うしろに、コンプリートした棚の本物の瓶（20本）をならべる
+    const stageBoard = el.querySelector(".so-board");
+    paintShelfBoard(stageBoard, prev);
+    const keep = smallPage;
+    smallPage = prev;
+    baseDrawSmallShelf();
+    stageBoard.append(...[...$("small-shelf").querySelectorAll(".small-slot")].map((x) => x.cloneNode(true)));
+    smallPage = keep;
+    // 扉は、しまるあいだはガラスの中が空の扉。しまりきったら、瓶が見える扉にかわる
+    paintDoors(el, "img/door-empty.webp", prev);
+    setTimeout(() => { if (el.querySelector(".so-close-stage")) paintDoors(el, "img/door-full.webp", prev); }, 1650);
     if (typeof sfx === "function") sfx("fanfare", { soft: true });
     el.querySelector("#so-next").addEventListener("click", step2);
   };
@@ -127,6 +148,7 @@ function openShelfCelebration(prev, next, coins) {
     paintDoors(el, "img/door-empty.webp", next);
     if (typeof sfx === "function") setTimeout(() => sfx("kiran", { soft: true }), 500);
     el.querySelector("#so-go").addEventListener("click", () => { el.hidden = true; smallPage = null; drawSmallShelf(); });
+    el.querySelector("#so-skip")?.remove();
   };
   el.hidden = false;
   step1();
