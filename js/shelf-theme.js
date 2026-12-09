@@ -1,0 +1,123 @@
+// =========================================================
+// 小瓶の棚：棚ごとに色と名前がかわる・これまでの棚・コンプリートと新しい棚のオープン
+// ・1つの棚に小瓶20本（js/shelf.js の SMALL_PER_PAGE）。21本目で次の棚へ
+// ・棚の色は SHELF_THEMES の順。6つ目からはまた1つ目の色から（名前の数字はふえていく）
+// ・次の棚に入ったら、前の棚の「コンプリート！」→ 扉がひらいて新しい棚のお披露目（1回だけ）
+//   見たかどうかは data.shelfCelebrated（お祝いした棚の数）。コインは1つの棚につき SHELF_DONE_COIN（data.gacha.given の "sh:番号"）
+// =========================================================
+
+const SHELF_THEMES = [
+  { name: "さくら", icon: "🌸", tint: null, color: "#e8668f" },                       // 今までの棚（画像そのまま）
+  { name: "ミント", icon: "🍃", tint: "rgb(150 214 190 / .6)", color: "#3fa37c" },
+  { name: "ラベンダー", icon: "🔮", tint: "rgb(190 165 235 / .6)", color: "#8a62d0" },
+  { name: "はちみつ", icon: "🍯", tint: "rgb(255 236 200 / .75)", color: "#c08a2c" },
+  { name: "そら", icon: "☁️", tint: "rgb(150 195 240 / .65)", color: "#4f86c6" },
+];
+const SHELF_DONE_COIN = 5;
+const shelfTheme = (i) => SHELF_THEMES[i % SHELF_THEMES.length];
+const shelfBg = (i) => {
+  const t = shelfTheme(i);
+  return t.tint ? `linear-gradient(${t.tint}, ${t.tint}), url("img/shelf-bg.webp") center / 100% 100% no-repeat` : "";
+};
+const shelfLabel = (i) => `${i + 1}つ目の棚 ${shelfTheme(i).icon} ${shelfTheme(i).name}`;
+function paintShelfBoard(el, i) {
+  el.style.background = shelfBg(i);
+  el.style.backgroundBlendMode = shelfTheme(i).tint ? "color, normal" : "";
+}
+// これまでに埋めた棚の数（21本目が入ったら1つ目がコンプリート）
+const shelfCompleted = () => { const n = shelfSmallBottles().length; return n > 0 ? Math.floor((n - 1) / SMALL_PER_PAGE) : 0; };
+
+{
+  const base = drawSmallShelf;
+  drawSmallShelf = function () {
+    base();
+    const board = $("small-shelf");
+    const n = shelfSmallBottles().length;
+    const pages = Math.max(1, Math.ceil(n / SMALL_PER_PAGE));
+    paintShelfBoard(board, smallPage);
+    // 棚の名前の札
+    const name = document.createElement("span");
+    name.className = "shelf-name";
+    name.style.setProperty("--c", shelfTheme(smallPage).color);
+    name.textContent = shelfLabel(smallPage);
+    board.append(name);
+    // これまでの棚（タップでその棚へ）
+    let tabs = $("shelf-tabs");
+    if (!tabs) { tabs = document.createElement("div"); tabs.id = "shelf-tabs"; tabs.className = "shelf-tabs"; board.before(tabs); }
+    tabs.hidden = pages <= 1;
+    tabs.innerHTML = Array.from({ length: pages }, (_, i) => {
+      const cnt = Math.min(SMALL_PER_PAGE, n - i * SMALL_PER_PAGE);
+      const full = cnt >= SMALL_PER_PAGE;
+      return `<button type="button" class="shelf-tab${i === smallPage ? " on" : ""}${full ? " full" : ""}" data-i="${i}" style="--c:${shelfTheme(i).color}">${shelfTheme(i).icon} ${shelfTheme(i).name}<small>${cnt}本${full ? " ✓" : ""}</small></button>`;
+    }).join("");
+    tabs.querySelectorAll("[data-i]").forEach((b) => b.addEventListener("click", () => { smallPage = Number(b.dataset.i); drawSmallShelf(); }));
+    const on = tabs.querySelector(".on");
+    if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });
+    // 次の棚に入ったら、お祝い（棚の画面を見ているときに）
+    if (!$("page-shelf").hidden && !$("small-view").hidden) setTimeout(checkShelfDone, 400);
+  };
+}
+
+// ---------- コンプリート → 新しい棚のオープン ----------
+function checkShelfDone() {
+  const done = shelfCompleted();
+  if (data.shelfCelebrated == null) data.shelfCelebrated = 0;
+  if (done <= data.shelfCelebrated) return;
+  if ($("shelf-open") && !$("shelf-open").hidden) return;
+  // コイン（1つの棚につき1回）
+  const g = ensureGacha();
+  let coins = 0;
+  for (let k = data.shelfCelebrated + 1; k <= done; k++) {
+    if (g.given["sh:" + k]) continue;
+    g.given["sh:" + k] = true;
+    g.coins += SHELF_DONE_COIN;
+    coins += SHELF_DONE_COIN;
+  }
+  const prev = done - 1; // コンプリートした棚（いちばん新しいもの）
+  data.shelfCelebrated = done;
+  saveData();
+  updateCoinBadge();
+  openShelfCelebration(prev, done, coins);
+}
+
+function openShelfCelebration(prev, next, coins) {
+  let el = $("shelf-open");
+  if (!el) { el = document.createElement("div"); el.id = "shelf-open"; el.className = "shelf-open"; document.body.append(el); }
+  const confetti = Array.from({ length: 18 }, (_, i) => `<i style="left:${(i * 53) % 100}%;background:${["#f6a5c1", "#ffd36e", "#9ad7c0", "#b9a3ec", "#9cc8f0"][i % 5]};animation-delay:${((i * 0.17) % 1.4).toFixed(2)}s;--r:${(i * 47) % 360}deg"></i>`).join("");
+  const step1 = () => {
+    el.innerHTML = `<div class="so-confetti">${confetti}</div>
+      <div class="so-in">
+        <span class="so-tag">COMPLETE!</span>
+        <div class="so-mini" style="--c:${shelfTheme(prev).color}"><span class="so-mini-board"></span><b>20本</b></div>
+        <h2>${shelfTheme(prev).icon} ${shelfTheme(prev).name}の棚<br>コンプリート！</h2>
+        <p>小瓶が20本ならんだよ。がんばった日がぜんぶ、ここにあるね</p>
+        ${coins ? `<p class="so-coin"><span class="coin mini"></span> コイン +${coins}</p>` : ""}
+        <button type="button" class="primary-btn so-btn" id="so-next">次の棚をひらく ›</button>
+      </div>`;
+    paintShelfBoard(el.querySelector(".so-mini-board"), prev);
+    if (typeof sfx === "function") sfx("fanfare", { soft: true });
+    el.querySelector("#so-next").addEventListener("click", step2);
+  };
+  const step2 = () => {
+    el.innerHTML = `<div class="so-in so-reveal">
+        <div class="so-stage">
+          <span class="so-board"><span class="shelf-name" style="--c:${shelfTheme(next).color}">${shelfLabel(next)}</span></span>
+          <span class="so-door l"></span><span class="so-door r"></span>
+          <span class="so-glow"></span>
+        </div>
+        <h2 class="so-new" style="--c:${shelfTheme(next).color}">${next + 1}つ目の棚<br>${shelfTheme(next).icon} ${shelfTheme(next).name} オープン！</h2>
+        <button type="button" class="primary-btn so-btn" id="so-go">新しい棚へ！</button>
+      </div>`;
+    paintShelfBoard(el.querySelector(".so-board"), next);
+    // 扉：前の棚の色の板を、左右に半分ずつ
+    const t = shelfTheme(prev);
+    el.querySelectorAll(".so-door").forEach((d, i) => {
+      d.style.background = `${t.tint ? `linear-gradient(${t.tint}, ${t.tint}), ` : ""}url("img/shelf-bg.webp") ${i ? "right" : "left"} / 200% 100% no-repeat`;
+      d.style.backgroundBlendMode = t.tint ? "color, normal" : "";
+    });
+    if (typeof sfx === "function") setTimeout(() => sfx("kiran", { soft: true }), 500);
+    el.querySelector("#so-go").addEventListener("click", () => { el.hidden = true; smallPage = null; drawSmallShelf(); });
+  };
+  el.hidden = false;
+  step1();
+}

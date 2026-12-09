@@ -3414,3 +3414,42 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .hd-fold-week i.over { background: #e0566f; }
 .hd-fold-week i.none { border: 1.5px dashed #d8c3cc; }
 .hd-fold-week i.today { outline: 2px solid #f6b8cb; outline-offset: 1px; }
+
+/* ---------- 小瓶の棚：棚ごとの色・名前・これまでの棚・コンプリート（12/9） ---------- */
+.shelf-name { position: absolute; left: 50%; top: 1.4%; translate: -50% 0; z-index: 5; padding: 3px 14px; border-radius: 999px; background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .15); font-size: 12px; font-weight: 800; color: var(--c, #b0476f); white-space: nowrap; pointer-events: none; }
+.shelf-tabs { display: flex; gap: 6px; margin: 0 0 8px; padding: 2px 2px 4px; overflow-x: auto; scrollbar-width: none; }
+.shelf-tabs[hidden] { display: none; }
+.shelf-tabs::-webkit-scrollbar { display: none; }
+.shelf-tab { flex: none; display: grid; justify-items: center; gap: 0; padding: 5px 12px; border: 1.5px solid #f0d9e2; border-radius: 14px; background: #fff; color: var(--c); font: inherit; font-size: 12.5px; font-weight: 800; }
+.shelf-tab small { font-size: 10.5px; color: #a07080; font-weight: 700; }
+.shelf-tab.full small { color: var(--c); }
+.shelf-tab.on { border-color: var(--c); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 25%, transparent); }
+.shelf-open { position: fixed; inset: 0; z-index: 86; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at 50% 35%, #fff6fa, #fbd9e7 65%, #f0c4dc); overflow: hidden; text-align: center; color: #6a3a50; }
+.shelf-open[hidden] { display: none; }
+.so-in { position: relative; z-index: 2; display: grid; justify-items: center; gap: 10px; width: min(92vw, 360px); animation: rw-in .45s cubic-bezier(.2, 1.2, .4, 1) both; }
+.so-in h2 { margin: 0; font-size: 24px; line-height: 1.4; color: #d4547f; text-shadow: 0 2px 0 #fff; }
+.so-in p { margin: 0; font-size: 13.5px; color: #8d6070; line-height: 1.6; }
+.so-tag { padding: 4px 16px; border-radius: 999px; background: linear-gradient(90deg, #ffc94d, #f78fb0); color: #fff; font-weight: 900; letter-spacing: .14em; box-shadow: 0 3px 10px rgb(240 140 120 / .35); animation: rw-pop .6s .2s cubic-bezier(.2, 1.6, .4, 1) both; }
+.so-mini { position: relative; width: 130px; aspect-ratio: 896 / 1200; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--c), 0 8px 20px rgb(200 100 150 / .3); animation: rw-pop .7s .35s cubic-bezier(.2, 1.6, .4, 1) both; }
+.so-mini-board { position: absolute; inset: 0; background: url("../img/shelf-bg.webp") center / 100% 100%; }
+.so-mini b { position: absolute; left: 50%; bottom: 8px; translate: -50% 0; padding: 2px 12px; border-radius: 999px; background: #fff; color: var(--c); font-size: 15px; }
+.so-coin { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #c08a2c !important; font-size: 15px !important; }
+.so-btn { min-height: 48px; padding: 0 30px; font-size: 16px; }
+.so-confetti { position: absolute; inset: 0; pointer-events: none; }
+.so-confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; rotate: var(--r); animation: so-fall 2.6s linear infinite; }
+@keyframes so-fall { to { transform: translateY(110vh) rotate(540deg); } }
+.so-stage { position: relative; width: 190px; aspect-ratio: 896 / 1200; perspective: 700px; }
+.so-board { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; background: url("../img/shelf-bg.webp") center / 100% 100%; box-shadow: 0 10px 24px rgb(200 100 150 / .3); }
+.so-board .shelf-name { font-size: 10px; top: 3%; padding: 2px 8px; }
+.so-door { position: absolute; z-index: 6; top: 0; bottom: 0; width: 50%; background: url("../img/shelf-bg.webp") left / 200% 100%; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .5); backface-visibility: hidden; }
+.so-door::after { content: ""; position: absolute; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6cf, #d8a24a); }
+.so-door.l { left: 0; border-radius: 14px 0 0 14px; transform-origin: left center; animation: so-open-l 1.3s .35s cubic-bezier(.5, 0, .2, 1) both; }
+.so-door.r { right: 0; border-radius: 0 14px 14px 0; transform-origin: right center; animation: so-open-r 1.3s .35s cubic-bezier(.5, 0, .2, 1) both; }
+.so-door.l::after { right: 8px; } .so-door.r::after { left: 8px; }
+@keyframes so-open-l { to { transform: rotateY(-105deg); } }
+@keyframes so-open-r { to { transform: rotateY(105deg); } }
+.so-glow { position: absolute; z-index: 7; inset: -30px; border-radius: 50%; background: radial-gradient(circle, rgb(255 246 200 / .9), transparent 65%); opacity: 0; animation: so-glow 1.6s .9s ease-out both; pointer-events: none; }
+@keyframes so-glow { 30% { opacity: 1; } to { opacity: 0; } }
+.so-new { color: var(--c) !important; animation: rw-pop .6s 1.3s cubic-bezier(.2, 1.6, .4, 1) both; }
+.so-reveal .so-btn { animation: rw-in .5s 1.6s both; }
+@media (prefers-reduced-motion: reduce) { .so-door { display: none; } .so-confetti { display: none; } .so-in, .so-tag, .so-mini, .so-new, .so-reveal .so-btn { animation: none; } }
