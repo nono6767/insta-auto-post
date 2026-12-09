@@ -112,6 +112,7 @@ function openShelfCelebration(prev, next, coins) {
         <div class="so-stage so-close-stage" style="--c:${shelfTheme(prev).color}">
           <span class="so-board"></span>
           <span class="so-door full l"></span><span class="so-door full r"></span>
+          <span class="so-flash"></span>
           <b class="so-count">20本</b>
         </div>
         <h2>${shelfTheme(prev).icon} ${shelfTheme(prev).name}の棚<br>コンプリート！</h2>

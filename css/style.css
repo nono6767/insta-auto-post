@@ -685,7 +685,7 @@ main {
 .shelf-board {
   position: relative;
   width: 100%;
-  aspect-ratio: 896 / 1200;
+  aspect-ratio: 864 / 1156;
   border-radius: 18px;
   overflow: hidden;
   background: #f3c9cf url("../img/shelf-bg.webp") center / 100% 100% no-repeat;
@@ -3430,7 +3430,7 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .so-in h2 { margin: 0; font-size: 24px; line-height: 1.4; color: #d4547f; text-shadow: 0 2px 0 #fff; }
 .so-in p { margin: 0; font-size: 13.5px; color: #8d6070; line-height: 1.6; }
 .so-tag { padding: 4px 16px; border-radius: 999px; background: linear-gradient(90deg, #ffc94d, #f78fb0); color: #fff; font-weight: 900; letter-spacing: .14em; box-shadow: 0 3px 10px rgb(240 140 120 / .35); animation: rw-pop .6s .2s cubic-bezier(.2, 1.6, .4, 1) both; }
-.so-mini { position: relative; width: 130px; aspect-ratio: 896 / 1200; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--c), 0 8px 20px rgb(200 100 150 / .3); animation: rw-pop .7s .35s cubic-bezier(.2, 1.6, .4, 1) both; }
+.so-mini { position: relative; width: 130px; aspect-ratio: 864 / 1156; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--c), 0 8px 20px rgb(200 100 150 / .3); animation: rw-pop .7s .35s cubic-bezier(.2, 1.6, .4, 1) both; }
 .so-mini-board { position: absolute; inset: 0; background: url("../img/shelf-bg.webp") center / 100% 100%; }
 .so-mini b { position: absolute; left: 50%; bottom: 8px; translate: -50% 0; padding: 2px 12px; border-radius: 999px; background: #fff; color: var(--c); font-size: 15px; }
 .so-coin { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #c08a2c !important; font-size: 15px !important; }
@@ -3438,7 +3438,7 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .so-confetti { position: absolute; inset: 0; pointer-events: none; }
 .so-confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; rotate: var(--r); animation: so-fall 2.6s linear infinite; }
 @keyframes so-fall { to { transform: translateY(110vh) rotate(540deg); } }
-.so-stage { position: relative; width: 190px; aspect-ratio: 896 / 1200; perspective: 700px; }
+.so-stage { position: relative; width: 190px; aspect-ratio: 864 / 1156; perspective: 700px; }
 .so-board { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; background: url("../img/shelf-bg.webp") center / 100% 100%; box-shadow: 0 10px 24px rgb(200 100 150 / .3); }
 .so-board .shelf-name { font-size: 10px; top: 3%; padding: 2px 8px; }
 .so-door { position: absolute; z-index: 6; top: 0; bottom: 0; width: 50%; background: url("../img/shelf-bg.webp") left / 200% 100%; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .5); backface-visibility: hidden; }
@@ -3463,3 +3463,8 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .so-count { position: absolute; z-index: 8; left: 50%; bottom: -12px; translate: -50% 0; padding: 2px 12px; border-radius: 999px; background: #fff; color: var(--c); font-size: 15px; box-shadow: 0 2px 6px rgb(0 0 0 / .15); animation: rw-pop .5s 1.5s cubic-bezier(.2, 1.6, .4, 1) both; }
 .so-board .small-slot { pointer-events: none; }
 .shelf-tab.replay { border-style: dashed; color: #c08a2c; }
+
+/* 扉がしまりきる瞬間に、ぱっと光る（瓶の見える扉にかわるのが自然に見えるように）（12/9） */
+.so-flash { position: absolute; z-index: 9; inset: -24px; border-radius: 50%; background: radial-gradient(circle, rgb(255 255 255 / .98) 0 30%, rgb(255 240 200 / .75) 50%, transparent 70%); opacity: 0; pointer-events: none; animation: so-flash .7s 1.3s ease-out both; }
+@keyframes so-flash { 0% { opacity: 0; transform: scale(.7); } 45% { opacity: 1; transform: scale(1.05); } 100% { opacity: 0; transform: scale(1.2); } }
+@media (prefers-reduced-motion: reduce) { .so-flash { display: none; } }
