@@ -80,6 +80,15 @@ function checkShelfDone() {
   openShelfCelebration(prev, done, coins);
 }
 
+// 扉の絵（左右に半分ずつ）。棚の色にそめる（さくらは絵のまま）
+function paintDoors(el, src, i) {
+  const t = shelfTheme(i);
+  el.querySelectorAll(".so-door").forEach((d) => {
+    const side = d.classList.contains("l") ? "left" : "right";
+    d.style.background = `${t.tint ? `linear-gradient(${t.tint}, ${t.tint}), ` : ""}url("${src}") ${side} center / 200% 100% no-repeat`;
+    d.style.backgroundBlendMode = t.tint ? "color, normal" : "";
+  });
+}
 function openShelfCelebration(prev, next, coins) {
   let el = $("shelf-open");
   if (!el) { el = document.createElement("div"); el.id = "shelf-open"; el.className = "shelf-open"; document.body.append(el); }
@@ -88,13 +97,18 @@ function openShelfCelebration(prev, next, coins) {
     el.innerHTML = `<div class="so-confetti">${confetti}</div>
       <div class="so-in">
         <span class="so-tag">COMPLETE!</span>
-        <div class="so-mini" style="--c:${shelfTheme(prev).color}"><span class="so-mini-board"></span><b>20本</b></div>
+        <div class="so-stage so-close-stage" style="--c:${shelfTheme(prev).color}">
+          <span class="so-board"></span>
+          <span class="so-door full l"></span><span class="so-door full r"></span>
+          <b class="so-count">20本</b>
+        </div>
         <h2>${shelfTheme(prev).icon} ${shelfTheme(prev).name}の棚<br>コンプリート！</h2>
         <p>小瓶が20本ならんだよ。がんばった日がぜんぶ、ここにあるね</p>
         ${coins ? `<p class="so-coin"><span class="coin mini"></span> コイン +${coins}</p>` : ""}
         <button type="button" class="primary-btn so-btn" id="so-next">次の棚をひらく ›</button>
       </div>`;
-    paintShelfBoard(el.querySelector(".so-mini-board"), prev);
+    paintShelfBoard(el.querySelector(".so-board"), prev);
+    paintDoors(el, "img/door-full.webp", prev);
     if (typeof sfx === "function") sfx("fanfare", { soft: true });
     el.querySelector("#so-next").addEventListener("click", step2);
   };
@@ -109,12 +123,8 @@ function openShelfCelebration(prev, next, coins) {
         <button type="button" class="primary-btn so-btn" id="so-go">新しい棚へ！</button>
       </div>`;
     paintShelfBoard(el.querySelector(".so-board"), next);
-    // 扉：前の棚の色の板を、左右に半分ずつ
-    const t = shelfTheme(prev);
-    el.querySelectorAll(".so-door").forEach((d, i) => {
-      d.style.background = `${t.tint ? `linear-gradient(${t.tint}, ${t.tint}), ` : ""}url("img/shelf-bg.webp") ${i ? "right" : "left"} / 200% 100% no-repeat`;
-      d.style.backgroundBlendMode = t.tint ? "color, normal" : "";
-    });
+    // 扉：新しい棚の色にそめた扉（ガラスの中は空っぽ）が、左右にひらく
+    paintDoors(el, "img/door-empty.webp", next);
     if (typeof sfx === "function") setTimeout(() => sfx("kiran", { soft: true }), 500);
     el.querySelector("#so-go").addEventListener("click", () => { el.hidden = true; smallPage = null; drawSmallShelf(); });
   };
