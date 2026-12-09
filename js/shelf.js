@@ -8,9 +8,9 @@
 const SHELF_PER_PAGE = 9; // 大瓶のショーケース：3段 × 3つ（小瓶の棚より少なくして、ゆったり飾る）
 const SHELF_COLS = 3;
 // 背景画像（896×1200）の中で、棚板の上面のまん中（瓶の底を置く高さ）と、板の前面のまん中（名札の高さ）
-const SHELF_BOARD = { w: 864, h: 1196 }; // 絵は1156の高さ。下に40だけ板をのばして、いちばん下の札が切れないように // 12/9 端まで棚板がある絵に（両はしは、あとで飾りを置く場所）
-const SHELF_BASE_Y = [362, 601, 843, 1094]; // 板の上面の、少し手前より
-const SHELF_PLATE_Y = [393, 632, 873, 1131];
+const SHELF_BOARD = { w: 896, h: 1236 }; // 絵は1200の高さ。下に36だけのばして、いちばん下の札（2行）が切れないように
+const SHELF_BASE_Y = [375, 625, 874, 1128]; // 板の上面の、少し手前より
+const SHELF_PLATE_Y = [409, 658, 907, 1167];
 const SHELF_COL_X = [178, 358, 538, 718]; // 左右の側板の内側を4等分したまん中
 
 let shelfPage = null; // 表示中の棚（null＝いちばん新しい棚）
@@ -501,8 +501,8 @@ $("shelf-next").addEventListener("click", () => {
 
 const SMALL_PER_PAGE = 20;
 const SMALL_COLS = 5;
-const SMALL_COL_X = [154, 293, 432, 571, 710]; // まん中に5本（両はしは飾りの場所）
-const SMALL_H = 145;                            // 小瓶の高さ（背景画像1156pxのうち）
+const SMALL_COL_X = [160, 304, 448, 592, 736]; // 側板の内側を5等分したまん中
+const SMALL_H = 150;                            // 小瓶の高さ（背景画像1200pxのうち）
 let smallPage = null;
 
 // 棚に並べる小瓶：運動した日ぜんぶ（大瓶に合成した日も、記録として残して並べる）

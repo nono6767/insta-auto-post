@@ -15,7 +15,7 @@ const SHELF_THEMES = [
 ];
 const SHELF_DONE_COIN = 5;
 // 棚の絵（上にぴったり）＋ 下にのばした板（いちばん下の札が切れないように）
-const SHELF_BG = `url("img/shelf-bg.webp") top / 100% auto no-repeat, linear-gradient(#cc777b, #bd6a6f)`;
+const SHELF_BG = `url("img/shelf-bg.webp") top / 100% auto no-repeat, linear-gradient(#ae6368, #a35a5f)`;
 const shelfTheme = (i) => SHELF_THEMES[i % SHELF_THEMES.length];
 const shelfBg = (i) => {
   const t = shelfTheme(i);
