@@ -3489,3 +3489,11 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .so-door.r { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .45), inset 3px 0 6px rgb(80 30 40 / .18); }
 
 #small-shelf { background: url("../img/shelf-bg.webp") top / 100% auto no-repeat, linear-gradient(#ae6368, #a35a5f); }
+
+/* 小瓶の棚：瓶の下に棚板へ落ちるやわらかい影・ときどき舞う光の粒（12/10） */
+.small-slot::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: -3.5%; height: 9%; border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, rgb(100 35 50 / .45), rgb(100 35 50 / .18) 55%, transparent 74%); pointer-events: none; }
+.small-slot.merged::before { opacity: .7; }
+.shelf-motes { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.shelf-motes i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe8 0 35%, rgb(255 236 170 / .7) 60%, transparent 72%); box-shadow: 0 0 8px 3px rgb(255 242 205 / .75); opacity: 0; animation: shelf-mote 10s ease-in-out infinite; }
+@keyframes shelf-mote { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 15% { opacity: .9; } 45% { opacity: .75; transform: translate(6px, -26px) scale(1); } 70% { opacity: 0; transform: translate(-4px, -48px) scale(.8); } 100% { opacity: 0; transform: translate(-4px, -48px) scale(.8); } }
+@media (prefers-reduced-motion: reduce) { .shelf-motes { display: none; } }

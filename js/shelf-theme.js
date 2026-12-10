@@ -38,6 +38,11 @@ const baseDrawSmallShelf = drawSmallShelf; // 棚の絵だけ描く（お祝い�
     const n = shelfSmallBottles().length;
     const pages = Math.max(1, Math.ceil(n / SMALL_PER_PAGE));
     paintShelfBoard(board, smallPage);
+    // 棚の中に、ふわっと光の粒がときどき舞う（場所と時間はばらばら）
+    const motes = document.createElement("span");
+    motes.className = "shelf-motes";
+    motes.innerHTML = Array.from({ length: 9 }, (_, i) => `<i style="left:${8 + ((i * 37) % 84)}%;top:${18 + ((i * 53) % 70)}%;--s:${(4 + (i % 3) * 2).toFixed(1)}px;animation-delay:${((i * 2.3) % 11).toFixed(1)}s;animation-duration:${(9 + (i % 4) * 1.7).toFixed(1)}s"></i>`).join("");
+    board.append(motes);
     // 棚の名前の札
     const name = document.createElement("span");
     name.className = "shelf-name";

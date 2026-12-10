@@ -339,7 +339,7 @@ function renderHonkiPage() {
         <div><small>燃えた脂肪</small><b>${Math.round(m.fat)}<small>g</small></b><small>1kgまであと ${Math.round(fatLeft)}g</small></div>
       </div>
     </div>
-    <p class="honki-line">今月 ${Math.round(m.kcal).toLocaleString()} / ${HONKI_MONTH_KCAL.toLocaleString()}kcal（脂肪1kg分）・のこり${daysLeft}日${m.left > 0 ? `・1日あたり約${Math.round(m.left / daysLeft)}kcal` : ""}</p>${m.sweet ? `<p class="honki-line">うち スイーツ貯金 ${m.sweet > 0 ? "+" : "−"}${Math.abs(Math.round(m.sweet)).toLocaleString()}kcal（がまん＝＋・食べた＝−）</p>` : ""}`;
+    <p class="honki-line">今月 ${Math.round(m.kcal).toLocaleString()} / ${HONKI_MONTH_KCAL.toLocaleString()}kcal（脂肪1kg分）・のこり${daysLeft}日${m.left > 0 && td.goal ? `・今日の目標 ${td.goal.toLocaleString()}kcal（休みの日をのぞいて、のこりの日にならした数字。ホームと同じ）` : ""}</p>${m.sweet ? `<p class="honki-line">うち スイーツ貯金 ${m.sweet > 0 ? "+" : "−"}${Math.abs(Math.round(m.sweet)).toLocaleString()}kcal（がまん＝＋・食べた＝−）</p>` : ""}`;
   // 2. 目安：あと何分
   const per = (type, lv = 1) => Math.max(0.1, HONKI_METS[type][lv] - 1) * kg / 60 * honkiRatio(type); // Apple Watch の補正もかける
   const ex = [["walking", "ウォーキング"], ["running", "ランニング"], ["pilates", "ピラティス"], ["dance", "ダンス"]];
@@ -350,8 +350,8 @@ function renderHonkiPage() {
   $("honki-guide").innerHTML = m.left > 0
     ? `<p class="honki-hint">今月のこりを、それだけでやるなら（ふつうの強さ）</p><div class="honki-guide-grid">${ex.map(([t, n]) => {
         const all = Math.round(m.left / per(t));
-        const day = Math.round(m.left / daysLeft / per(t));
-        return `<div class="honki-guide-item"><span class="dot" style="--c:${sportById(t).color}"></span><b>${n}</b><span>あと ${all >= 60 ? `${Math.floor(all / 60)}時間${all % 60 ? `${all % 60}分` : ""}` : `${all}分`}</span><small>1日 約${day}分</small></div>`;
+        const day = Math.round(td.goal / per(t)); // 1日の目安は、ホームの「今日の目標」と同じ数字から
+        return `<div class="honki-guide-item"><span class="dot" style="--c:${sportById(t).color}"></span><b>${n}</b><span>あと ${all >= 60 ? `${Math.floor(all / 60)}時間${all % 60 ? `${all % 60}分` : ""}` : `${all}分`}</span><small>今日の目標なら 約${day}分</small></div>`;
       }).join("")}</div>`
     : `<p class="honki-hint">今月の目標はクリア！ここからは、ぜんぶボーナスだよ</p>`;
   // 3. 体重・体脂肪率
