@@ -3495,5 +3495,9 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .small-slot.merged::before { opacity: .7; }
 .shelf-motes { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
 .shelf-motes i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fffbe8 0 35%, rgb(255 236 170 / .7) 60%, transparent 72%); box-shadow: 0 0 8px 3px rgb(255 242 205 / .75); opacity: 0; animation: shelf-mote 10s ease-in-out infinite; }
-@keyframes shelf-mote { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 15% { opacity: .9; } 45% { opacity: .75; transform: translate(6px, -26px) scale(1); } 70% { opacity: 0; transform: translate(-4px, -48px) scale(.8); } 100% { opacity: 0; transform: translate(-4px, -48px) scale(.8); } }
+@keyframes shelf-mote { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 15% { opacity: 1; } 50% { opacity: .85; transform: translate(6px, -30px) scale(1); } 80% { opacity: 0; transform: translate(-4px, -54px) scale(.8); } 100% { opacity: 0; transform: translate(-4px, -54px) scale(.8); } }
 @media (prefers-reduced-motion: reduce) { .shelf-motes { display: none; } }
+
+/* 光の粒：キラッと十字に光る星（12/10） */
+.shelf-motes b { position: absolute; width: 20px; height: 20px; translate: -50% -50%; background: radial-gradient(circle, #fff 0 12%, transparent 13%), linear-gradient(transparent 46%, rgb(255 250 225 / .95) 46% 54%, transparent 54%), linear-gradient(90deg, transparent 46%, rgb(255 250 225 / .95) 46% 54%, transparent 54%); filter: drop-shadow(0 0 3px rgb(255 236 170 / .9)); opacity: 0; animation: shelf-twinkle 4s ease-in-out infinite; }
+@keyframes shelf-twinkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 18% { opacity: 1; transform: scale(1) rotate(20deg); } 36% { opacity: 0; transform: scale(.4) rotate(45deg); } }

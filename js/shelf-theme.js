@@ -41,7 +41,9 @@ const baseDrawSmallShelf = drawSmallShelf; // 棚の絵だけ描く（お祝い�
     // 棚の中に、ふわっと光の粒がときどき舞う（場所と時間はばらばら）
     const motes = document.createElement("span");
     motes.className = "shelf-motes";
-    motes.innerHTML = Array.from({ length: 9 }, (_, i) => `<i style="left:${8 + ((i * 37) % 84)}%;top:${18 + ((i * 53) % 70)}%;--s:${(4 + (i % 3) * 2).toFixed(1)}px;animation-delay:${((i * 2.3) % 11).toFixed(1)}s;animation-duration:${(9 + (i % 4) * 1.7).toFixed(1)}s"></i>`).join("");
+    motes.innerHTML = Array.from({ length: 22 }, (_, i) => `<i style="left:${5 + ((i * 37) % 90)}%;top:${12 + ((i * 53) % 80)}%;--s:${(4 + (i % 4) * 1.8).toFixed(1)}px;animation-delay:${((i * 1.3) % 7).toFixed(1)}s;animation-duration:${(5.5 + (i % 5) * 1.1).toFixed(1)}s"></i>`).join("")
+      // 星の形のキラッ（十字に光る）も少しまぜる
+      + Array.from({ length: 8 }, (_, i) => `<b style="left:${10 + ((i * 41) % 80)}%;top:${16 + ((i * 29) % 74)}%;animation-delay:${((i * 1.7) % 6).toFixed(1)}s;animation-duration:${(3.2 + (i % 3) * .9).toFixed(1)}s"></b>`).join("");
     board.append(motes);
     // 棚の名前の札
     const name = document.createElement("span");
