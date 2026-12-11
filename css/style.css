@@ -3518,8 +3518,11 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 
 /* ---------- 小瓶の液体の見え方（12/11）：見た目だけ。形・中身・色・星・泡・キラキラの条件は変えない ----------
    --lc：その瓶のいちばん上の層の色（シェイクした日は、まざった色） */
-.small-bottle .glass { opacity: .8; }                                                    /* 輪郭を少しやわらかく（透明感） */
-.small-bottle .glass-shine { opacity: .95; filter: contrast(1.35) brightness(1.08); }    /* ガラスのツヤは硬くくっきり */
+.small-bottle .glass { opacity: .92; }                                                   /* 瓶の線と色は、ほぼもとの濃さ */
+.small-bottle .glass-shine { opacity: .7; filter: none;                                  /* ツヤは左上だけ残して、右下へうすく（白い縁取り・発光をおさえる） */
+  -webkit-mask-image: linear-gradient(135deg, #000 0, #000 30%, rgb(0 0 0 / .35) 55%, rgb(0 0 0 / .08) 80%);
+  mask-image: linear-gradient(135deg, #000 0, #000 30%, rgb(0 0 0 / .35) 55%, rgb(0 0 0 / .08) 80%); }
+.small-bottle.overflow { filter: none; }                                                   /* 満タンの日の白い光の膜はなし（キラキラはそのまま） */
 .small-bottle .layer-stack { opacity: .9; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 2.2%); mask-image: linear-gradient(to bottom, transparent 0, #000 2.2%); } /* 液面の境目をやわらかく */
 /* 液体の厚み：まん中は同じ色の明るい色で透けて見え、左右とふち・下は少し深い */
 .small-bottle .lq-body { position: absolute; inset: 0; pointer-events: none;
@@ -3563,10 +3566,19 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .small-bottle .bottle-bubble { box-shadow: inset 0 0 2px rgb(255 255 255 / .9), 0 0 2px rgb(255 255 255 / .6); }
 @media (prefers-reduced-motion: reduce) { .small-bottle .lq-dust i { animation: none; } }
 
-/* 小瓶の棚だけ（12/11）：ガラスの白い縁取り・発光をおさえる。液体の描き方はそのまま
-   ・瓶の線と色はほぼもとの濃さ ・ツヤは左上だけ残して右下へうすく ・満タンの日の白い光の膜はなし（キラキラはそのまま） */
-#small-shelf .small-bottle .glass { opacity: .92; }
-#small-shelf .small-bottle .glass-shine { opacity: .7; filter: none;
-  -webkit-mask-image: linear-gradient(135deg, #000 0, #000 30%, rgb(0 0 0 / .35) 55%, rgb(0 0 0 / .08) 80%);
-  mask-image: linear-gradient(135deg, #000 0, #000 30%, rgb(0 0 0 / .35) 55%, rgb(0 0 0 / .08) 80%); }
-#small-shelf .small-bottle.overflow { filter: none; }
+/* （12/11 小瓶の棚だけで試したガラスの調整は、上の .small-bottle にまとめて、ぜんぶの画面にそろえた） */
+
+/* ---------- 小瓶の棚：棚の影と映りこみ（12/11）。瓶が主役なので控えめに ----------
+   --liq：その瓶のシェイクした色（していない日は影の色だけ） */
+/* 瓶の足もと：真下がいちばん濃く、外へ自然にうすく。色はほんのり */
+#small-shelf .small-slot::before { left: 10%; right: 10%; bottom: -3%; height: 10%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%,
+    color-mix(in srgb, var(--liq, rgb(95 32 48)) 28%, rgb(95 32 48 / .66)) 0,
+    color-mix(in srgb, var(--liq, rgb(95 32 48)) 22%, rgb(95 32 48 / .34)) 35%,
+    color-mix(in srgb, var(--liq, rgb(95 32 48)) 15%, rgb(95 32 48 / .1)) 62%, transparent 76%); }
+/* 棚への映りこみ：ごく控えめ */
+#small-shelf .small-slot::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: -6%; height: 5%; border-radius: 50%; pointer-events: none; opacity: .22; filter: blur(1.5px);
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--liq, #fff) 60%, transparent), transparent 70%); }
+/* 棚板の手前側：ごく薄い影（日付札のまわりは暗くしない） */
+.shelf-shade { position: absolute; left: 3%; right: 3%; z-index: 0; pointer-events: none;
+  background: linear-gradient(rgb(110 40 55 / 0), rgb(110 40 55 / .09) 45%, rgb(110 40 55 / 0)); }

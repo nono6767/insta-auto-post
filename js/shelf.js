@@ -557,6 +557,7 @@ function drawSmallShelf() {
     plate.style.top = `${(SHELF_PLATE_Y[row] / SHELF_BOARD.h) * 100}%`;
     plate.textContent = (sb.merged ? "✦" : "") + (sb.day === today ? "今日" : shortDate(sb.day));
     // シェイクした日は、札がその日の色になって、色の名前も出る
+    if (shaken) slot.style.setProperty("--liq", shaken.hex); // 足もとの影に、その日の色をほんのり（見た目だけ）
     if (shaken) {
       plate.classList.add("colored");
       plate.style.background = shaken.hex;

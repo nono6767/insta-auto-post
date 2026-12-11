@@ -38,6 +38,14 @@ const baseDrawSmallShelf = drawSmallShelf; // 棚の絵だけ描く（お祝い�
     const n = shelfSmallBottles().length;
     const pages = Math.max(1, Math.ceil(n / SMALL_PER_PAGE));
     paintShelfBoard(board, smallPage);
+    // 棚板の手前側の、ごく薄い影（瓶と札のうしろ。札の少し上でうすく消える）
+    SHELF_BASE_Y.forEach((y, r) => {
+      const sh = document.createElement("span");
+      sh.className = "shelf-shade";
+      sh.style.top = `${((y - 6) / SHELF_BOARD.h) * 100}%`;
+      sh.style.height = `${((SHELF_PLATE_Y[r] - y - 14) / SHELF_BOARD.h) * 100}%`;
+      board.prepend(sh);
+    });
     // 棚の中に、ふわっと光の粒がときどき舞う（場所と時間はばらばら）
     const motes = document.createElement("span");
     motes.className = "shelf-motes";
