@@ -109,6 +109,7 @@ function paintDoors(el, src, i) {
     d.style.background = `${t.tint ? `linear-gradient(${t.tint}, ${t.tint}), ` : ""}url("${src}") ${side} center / 200% 100% no-repeat`;
     d.style.backgroundBlendMode = t.tint ? "color, normal" : "";
     d.style.setProperty("--edge", t.tint ? `color-mix(in srgb, ${t.color} 55%, #6b4a3a)` : "#a85a62"); // 扉の厚みの色
+    d.style.setProperty("--back", t.tint ? `color-mix(in srgb, ${t.color} 38%, #efe6dc)` : "#d99aa0"); // 扉の裏側（無地の板）の色
   });
 }
 function openShelfCelebration(prev, next, coins) {
