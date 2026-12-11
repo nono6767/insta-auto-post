@@ -36,7 +36,7 @@ const KCAL_PER_FAT_G = 7.2;  // 体脂肪1gあたりのカロリー
 // 保存名はすべて「n-app-」で始める（同じサイト上のほかのアプリとまざらないように）
 const STORAGE_KEY = "n-app-data";
 const LEGACY_STORAGE_KEY = "n-undou-bin.v1"; // 前の保存名（自動で引っ越す）
-const APP_VERSION = "12/11-339"; // 更新するたびに変える（設定画面に表示）
+const APP_VERSION = "12/11-340"; // 更新するたびに変える（設定画面に表示）
 
 // ---------- データの読み書き ----------
 
@@ -322,7 +322,7 @@ function bottleHtml(logs, bottle, flowerCount = 0, capacity = WEEK_GOAL_MIN, mix
   const overflow = total > capacity;
   if (mix && total > 0) bands.splice(0, bands.length, { color: liquidColor(mix), min: total });
 
-  let layers = "";
+  let layers = "", liquidFx = "", liquidColorTop = "";
   if (total > 0) {
     // 中身の高さ（中身が入る高さに対する%）：満タンまでは分数どおり、こえたら100%
     let fill = Math.min(1, total / capacity) * SMALL_FULL_LEVEL;
@@ -347,7 +347,18 @@ function bottleHtml(logs, bottle, flowerCount = 0, capacity = WEEK_GOAL_MIN, mix
       stops.push(`${bands[i].color} ${a.toFixed(2)}%`, `${bands[i].color} ${z.toFixed(2)}%`);
     });
     const heightPct = (fill / 100) * range;
-    layers = `<span class="layer-stack" style="bottom:${(100 - bottle.bottom).toFixed(2)}%;height:${(heightPct + 0.3).toFixed(2)}%;background:linear-gradient(to top, ${stops.join(", ")})"></span>`;
+    layers = `<span class="layer-stack" style="bottom:${(100 - bottle.bottom).toFixed(2)}%;height:${(heightPct + 0.3).toFixed(2)}%;background:linear-gradient(to top, ${stops.join(", ")})"><span class="lq-body"></span></span>`;
+    // 12/11 液体の見え方（見た目だけ）：瓶の形にそった楕円の液面・液面のふちの光・液体の中のやわらかい光・底へのうつりこみ
+    const top = bottle.bottom - heightPct;
+    const eh = (9 * bottle.w) / bottle.h; // 液面の楕円の高さ（瓶の高さの%）
+    const box = `top:${(top - eh / 2).toFixed(2)}%;height:${eh.toFixed(2)}%`;
+    liquidFx = `<span class="lq-surface" style="${box}"></span><span class="lq-rim" style="${box}"></span>
+      <span class="lq-glow" style="left:24%;top:${(top + heightPct * 0.25).toFixed(2)}%"></span>
+      <span class="lq-base" style="bottom:${(100 - bottle.bottom - 1).toFixed(2)}%"></span><span class="lq-caustic" style="bottom:${(100 - bottle.bottom + 3).toFixed(2)}%"></span>`;
+    // 満タンをこえた日：液体の中に、大きさ・ピントのちがう光の粒（条件は今までのキラキラと同じ）
+    if (overflow) liquidFx += `<span class="lq-dust">${[[30, 0.55, 2.2, 0], [62, 0.4, 1.4, 0.3], [45, 0.75, 3, 0.7], [70, 0.7, 1.8, 1.1], [38, 0.3, 1.2, 1.6], [55, 0.6, 2.6, 2]]
+      .map(([x, y, sz, d]) => `<i class="${sz > 2.5 ? "far" : ""}" style="left:${x}%;top:${(top + heightPct * y).toFixed(1)}%;width:${(sz * 2).toFixed(1)}%;animation-delay:${d}s"></i>`).join("")}</span>`;
+    liquidColorTop = bands[bands.length - 1].color;
   }
 
   const mask = `url(bottles/${bottle.id}-mask.webp)`;
@@ -366,8 +377,8 @@ function bottleHtml(logs, bottle, flowerCount = 0, capacity = WEEK_GOAL_MIN, mix
         .join("")
     : "";
   const label = `${bottle.name}${mix ? "（シェイクずみ）" : ""}${overflow ? "（満タン！）" : ""}${flowerCount > 0 ? `（星${Math.min(flowerCount, STAR_SHOW_MAX)}つ）` : ""}`;
-  return `<div class="bottle small-bottle${overflow ? " overflow" : ""}${mix ? " mixed" : ""}" style="aspect-ratio:${bottle.w}/${bottle.h}" role="img" aria-label="${label}">
-    <div class="liquid" style="-webkit-mask-image:${mask};mask-image:${mask}">${layers}${flowers}</div>
+  return `<div class="bottle small-bottle${overflow ? " overflow" : ""}${mix ? " mixed" : ""}" data-g="${bottle.group || bottle.id}" style="aspect-ratio:${bottle.w}/${bottle.h}${liquidColorTop ? `;--lc:${liquidColorTop}` : ""}" role="img" aria-label="${label}">
+    <div class="liquid" style="-webkit-mask-image:${mask};mask-image:${mask}">${layers}${liquidFx}${flowers}</div>
     <img class="glass" src="bottles/${bottle.id}.webp" alt="" width="${bottle.w}" height="${bottle.h}">
     <img class="glass-shine" src="bottles/${bottle.shine || bottle.id + "-shine"}.webp" alt="" width="${bottle.w}" height="${bottle.h}">
     ${sparks}
