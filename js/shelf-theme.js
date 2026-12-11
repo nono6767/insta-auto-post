@@ -121,7 +121,7 @@ function openShelfCelebration(prev, next, coins) {
         <span class="so-tag">COMPLETE!</span>
         <div class="so-stage so-close-stage" style="--c:${shelfTheme(prev).color}">
           <span class="so-board"></span>
-          <span class="so-door full l"></span><span class="so-door full r"></span>
+          <span class="so-door full l"><i class="so-back"></i></span><span class="so-door full r"><i class="so-back"></i></span>
           <span class="so-flash"></span>
           <b class="so-count">20本</b>
         </div>
@@ -152,7 +152,7 @@ function openShelfCelebration(prev, next, coins) {
     el.innerHTML = `<div class="so-in so-reveal">
         <div class="so-stage">
           <span class="so-board"><span class="shelf-name" style="--c:${shelfTheme(next).color}">${shelfLabel(next)}</span></span>
-          <span class="so-door l"></span><span class="so-door r"></span>
+          <span class="so-door l"><i class="so-back"></i></span><span class="so-door r"><i class="so-back"></i></span>
           <span class="so-glow"></span>
         </div>
         <h2 class="so-new" style="--c:${shelfTheme(next).color}">${next + 1}つ目の棚<br>${shelfTheme(next).icon} ${shelfTheme(next).name} オープン！</h2>
