@@ -3562,3 +3562,11 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 /* 星・泡：液体の中になじむように */
 .small-bottle .bottle-bubble { box-shadow: inset 0 0 2px rgb(255 255 255 / .9), 0 0 2px rgb(255 255 255 / .6); }
 @media (prefers-reduced-motion: reduce) { .small-bottle .lq-dust i { animation: none; } }
+
+/* 小瓶の棚だけ（12/11）：ガラスの白い縁取り・発光をおさえる。液体の描き方はそのまま
+   ・瓶の線と色はほぼもとの濃さ ・ツヤは左上だけ残して右下へうすく ・満タンの日の白い光の膜はなし（キラキラはそのまま） */
+#small-shelf .small-bottle .glass { opacity: .92; }
+#small-shelf .small-bottle .glass-shine { opacity: .7; filter: none;
+  -webkit-mask-image: linear-gradient(135deg, #000 0, #000 30%, rgb(0 0 0 / .35) 55%, rgb(0 0 0 / .08) 80%);
+  mask-image: linear-gradient(135deg, #000 0, #000 30%, rgb(0 0 0 / .35) 55%, rgb(0 0 0 / .08) 80%); }
+#small-shelf .small-bottle.overflow { filter: none; }
