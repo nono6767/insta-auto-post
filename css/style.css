@@ -3587,7 +3587,7 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
    --lc：その大瓶のいちばん上の層の色（1色の大瓶は、その色） */
 .big-bottle .layer-stack { opacity: .86; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 1.6%); mask-image: linear-gradient(to bottom, transparent 0, #000 1.6%); }
 .big-bottle .layer-stack.solid::after { display: none; }                 /* 上の白いもやはなし（液体の描き方にまかせる） */
-.big-iris { opacity: .1; }                                               /* 虹色のツヤはほんのり（色が黄色っぽくならないように） */
+.big-iris { opacity: .1; } .layer-stack.solid .big-iris { opacity: .04; }                                               /* 虹色のツヤはほんのり（色が黄色っぽくならないように） */
 .big-bottle .glitter { opacity: .75; }
 .big-bottle .lq-body { position: absolute; inset: 0; pointer-events: none;
   background:
@@ -3635,3 +3635,12 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
   background: radial-gradient(circle, #fff 0 14%, transparent 15%), linear-gradient(transparent 45%, rgb(255 244 210 / .95) 45% 55%, transparent 55%), linear-gradient(90deg, transparent 45%, rgb(255 244 210 / .95) 45% 55%, transparent 55%);
   filter: drop-shadow(0 0 2px rgb(255 230 160 / .9)); animation: case-twinkle 3s ease-in-out infinite both; }
 @media (prefers-reduced-motion: reduce) { .case-spark { animation: none; opacity: .8; } }
+
+/* ショーケースの名前：子どもっぽい黄色いプレートをやめて、額縁の上辺のまん中に、アンティークの真鍮プレート風の小さな札（12/12）
+   スポットライトの根元にかからないように、額縁の金のふちの上にのせる */
+.showcase-title { top: 0; translate: -50% -50%; line-height: 1; }
+.showcase-title span { padding: 2px 12px 3px; border-radius: 3px; border: .6px solid #8c6a34;
+  background: linear-gradient(#efdcae, #c9a467 55%, #b38d4f);
+  box-shadow: inset 0 .6px 0 rgb(255 248 225 / .8), inset 0 -.6px 0 rgb(90 60 25 / .35), 0 1px 2px rgb(60 30 15 / .35);
+  color: #4f3714; font-family: "Cormorant Garamond", "Georgia", "Times New Roman", serif; font-style: italic; font-size: 10px; font-weight: 600; letter-spacing: .16em; text-shadow: 0 .6px 0 rgb(255 245 215 / .55); }
+.showcase-title span::before, .showcase-title span::after { content: "·"; margin: 0 6px; color: #7a5a2a; font-style: normal; }
