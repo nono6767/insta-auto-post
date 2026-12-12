@@ -381,6 +381,22 @@ function freezeMixLooks() {
   saveData();
 }
 freezeMixLooks();
+// 12/12 いちばん新しい大瓶が、ひとつ前の大瓶と同じ「まぜた色」になっていたら、次に近い色に（1回だけ。あなたの希望で、その1本だけ）
+(function fixRepeatedMix() {
+  if (data.mixRepeatFixed1212) return;
+  data.mixRepeatFixed1212 = true;
+  const list = [...(data.bigBottles || [])].sort((a, b) => (a.date === b.date ? (a.ts || 0) - (b.ts || 0) : a.date < b.date ? -1 : 1));
+  const last = list[list.length - 1], prev = list[list.length - 2];
+  const nameOf = (b) => (b && b.look ? (b.look.mode === "mix" ? bigMixColor(b).name : b.look.name) : null);
+  if (last && prev && last.look && last.look.mode === "mix" && nameOf(last) === nameOf(prev)) {
+    const old = last.look.name;
+    const next = bigMixColor({ ...last, look: null }, null, old);
+    last.look = { mode: "mix", name: next.name };
+    ensureBottleData();
+    if (!data.colorBook[next.name]) data.colorBook[next.name] = dateKey();
+  }
+  saveData();
+})();
 // 大瓶の中身の見た目：b.look = { mode: "mix" }（まぜた1色）／{ mode: "color", name }（色図鑑の色）／なし（層）
 function bigLookColor(b) {
   const look = b.look;
