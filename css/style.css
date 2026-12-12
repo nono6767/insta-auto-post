@@ -3693,3 +3693,18 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .big-bottle.layered .lq-body { background: linear-gradient(90deg, rgb(70 25 45 / .12), transparent 24%, rgb(255 255 255 / .16) 38%, rgb(255 255 255 / .04) 52%, transparent 66%, rgb(70 25 45 / .14)); }
 .big-bottle.layered .lq-glow { background: radial-gradient(circle, rgb(255 255 255 / .35), transparent 65%); }
 .big-bottle.layered .lq-base { background: radial-gradient(ellipse, rgb(255 255 255 / .3), transparent 70%); opacity: .6; }
+/* 1日の赤字：計算のしかた（12/12） */
+.hd-how-btn { justify-self: start; padding: 4px 10px; border: 1px solid #f0d9c6; border-radius: 999px; background: #fffaf3; color: #9a6a3a; font: inherit; font-size: 12px; font-weight: 700; }
+.hd-how { display: grid; gap: 4px; padding: 10px 12px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px #f3e2d4; font-size: 12.5px; color: #6a4a55; line-height: 1.6; }
+.hd-how-t { margin: 6px 0 0; font-weight: 800; color: #b0476f; font-size: 13px; }
+.hd-how-t:first-child { margin-top: 0; }
+.hd-how-p { margin: 0; }
+.hd-how-p small, .hd-how-note { font-size: 11px; color: #a07080; }
+.hd-how-note { margin: 6px 0 0; }
+.hd-how-ul { margin: 0; padding-left: 1.2em; }
+.hd-how-tb { width: 100%; border-collapse: collapse; font-size: 12px; }
+.hd-how-tb td { padding: 3px 4px; border-bottom: 1px dashed #f1e2d8; vertical-align: top; }
+.hd-how-tb td:nth-child(1) { white-space: nowrap; font-weight: 700; }
+.hd-how-tb td:nth-child(2) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: #d98a2b; font-weight: 800; }
+.hd-how-tb td:nth-child(3) { font-size: 10.5px; color: #a07080; }
+.hd-how-tb tr.sum td { border-bottom: 0; border-top: 1.5px solid #f0d9c6; }

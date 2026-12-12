@@ -221,13 +221,52 @@ function dietWeightHtml() {
   return `<div class="hd-wcheck"><b>体重とくらべる <small>（直近${r.days}日）</small></b><span>赤字から計算すると <em>${kg(r.calc)}</em>・じっさいの体重 <em>${kg(r.real)}</em></span><small>${HONKI_DIET_LINES.weightNote(r.calc, r.real)}</small></div>`;
 }
 
+// ---------- 計算のしかた（今日の数字で、ひとつずつ） ----------
+function dietHowHtml(c) {
+  const d = diet(), n = (v) => fmt(v);
+  const base = d.bmr + d.neat + c.ex;
+  const lo = Math.max(DIET_MIN_EAT, dietEatFor(base, DIET_HIGH)), hi = Math.max(DIET_MIN_EAT, dietEatFor(base, DIET_LOW));
+  const head = `<button type="button" class="hd-how-btn" id="hd-how">📐 計算のしかた ${dietUi.how ? "︿" : "›"}</button>`;
+  if (!dietUi.how) return head;
+  return head + `<div class="hd-how">
+    <p class="hd-how-t">① 1日に使うカロリー</p>
+    <table class="hd-how-tb">
+      <tr><td>基礎代謝</td><td>${n(d.bmr)}</td><td>何もしなくても使う分（InBody の数字）</td></tr>
+      <tr><td>生活活動</td><td>${n(d.neat)}</td><td>家事・通勤など、運動以外で動く分</td></tr>
+      <tr><td>今日の運動</td><td>${n(c.ex)}</td><td>記録した運動（Apple Watch の数字があればそれ）</td></tr>
+      <tr><td>食事で使う分</td><td>${c.eat != null ? n(c.eat * DIET_TEF) : "食べた量×10%"}</td><td>食べたものを消化するのに使う分（食べた量の10%）</td></tr>
+      <tr class="sum"><td>合計</td><td>${c.eat != null ? n(c.use) : `${n(base)}＋食べた量×10%`}</td><td></td></tr>
+    </table>
+    <p class="hd-how-t">② 赤字</p>
+    <p class="hd-how-p">赤字 ＝ 使うカロリー − 食べたカロリー${c.eat != null ? `<br>今日：${n(c.use)} − ${n(c.eat)} ＝ <b>${n(c.deficit)}kcal</b>` : ""}</p>
+    <p class="hd-how-t">③ どのくらいがいい？</p>
+    <ul class="hd-how-ul">
+      <li><b>赤字 240〜500kcal</b> が「ちょうどいい」。むりなく脂肪がへるペース</li>
+      <li>240未満は「ゆるやか」、500をこえると食べ足りなくて、筋肉や体調に負担がかかりやすい</li>
+      <li>運動がまだ少ない日（運動 ${DIET_FEW_EX}kcal 未満）は、<b>赤字240</b> を目安に</li>
+      <li>どんな日も、食べるのは <b>${DIET_MIN_EAT}kcal 以上</b>（最低ライン）</li>
+    </ul>
+    <p class="hd-how-t">④ 今日の食べる目安の出し方</p>
+    <p class="hd-how-p">食べる量 ＝（基礎代謝＋生活活動＋運動 − ほしい赤字）÷ 0.9<br>
+      <small>÷0.9 は、食べた量の10%を消化で使うぶん</small><br>
+      今日：（${n(d.bmr)}＋${n(d.neat)}＋${n(c.ex)} − 500）÷0.9 ＝ ${n(dietEatFor(base, DIET_HIGH))}<br>
+      　　　（${n(d.bmr)}＋${n(d.neat)}＋${n(c.ex)} − 240）÷0.9 ＝ ${n(dietEatFor(base, DIET_LOW))}<br>
+      → <b>${c.few ? `約${n(Math.max(DIET_MIN_EAT, dietEatFor(base, DIET_LOW)))}kcal` : `${n(lo)}〜${n(hi)}kcal`}</b>${lo === DIET_MIN_EAT || hi === DIET_MIN_EAT ? `（${DIET_MIN_EAT}kcal より少なくならないように）` : ""}</p>
+    <p class="hd-how-t">⑤ たんぱく質</p>
+    <p class="hd-how-p">体重 ${honkiWeight()}kg × 1.2〜1.6g ＝ <b>${c.proteinLo}〜${c.proteinHi}g</b>（へらす時期も筋肉を守るため）</p>
+    <p class="hd-how-t">⑥ 体重にすると</p>
+    <p class="hd-how-p">脂肪1kg ＝ 約7,200kcal。赤字300kcalの日が続くと、約24日で脂肪1kg分</p>
+    <p class="hd-how-note">基礎代謝・生活活動の数字は「わたしのメニュー」→「わたしのこと」で変えられるよ</p>
+  </div>`;
+}
+
 // ---------- ホームの「今日の食事」 ----------
 // たたんだ四角の中の、この1週間の小さな点（緑＝ちょうどいい・水色＝ゆるやか・ピンク＝大きすぎ・点線＝まだ）
 function dietFoldWeek() {
   const w = dietWeek();
   return `<span class="hd-fold-week"><small>この1週間</small><span>${w.days.map((d) => `<i class="${d.c ? d.c.verdict : "none"}${d.k === dateKey() ? " today" : ""}"></i>`).join("")}</span></span>`;
 }
-const dietUi = { edit: null, open: false, calc: false, full: false }; // full：カードを大きく開いているか（ふだんは1行にたたんで、運動のボタンをすぐ押せるように） // edit：入力する日（きのうを入れるとき）／open：食べたあとに「直す」を開いたか／calc：内訳を出すか
+const dietUi = { edit: null, open: false, calc: false, full: false, how: false }; // how：計算のしかたを開いているか // full：カードを大きく開いているか（ふだんは1行にたたんで、運動のボタンをすぐ押せるように） // edit：入力する日（きのうを入れるとき）／open：食べたあとに「直す」を開いたか／calc：内訳を出すか
 const dietYesterday = () => { const d = parseKey(dateKey()); d.setDate(d.getDate() - 1); return dateKey(d); };
 function dietHeroHtml(c) {
   if (c.eat == null) {
@@ -286,7 +325,7 @@ function renderDietCard() {
     ${dietHeroHtml(c)}${dietKHtml()}${c.eat != null ? dietMetersHtml(c) : ""}
     ${showForm ? `${editK !== k ? `<p class="hd-for">きのう（${Number(editK.slice(5, 7))}/${Number(editK.slice(8))}）の食事を入れるよ <button type="button" class="hd-link" id="hd-back">今日にもどる</button></p>` : ""}${dietFormHtml(editK)}` : ""}
     ${forgot ? `<button type="button" class="hd-forgot" id="hd-forgot">💡 ${HONKI_DIET_LINES.forgot}</button>` : ""}
-    ${dietWeekHtml()}${dietPaceHtml()}${dietWeightHtml()}`;
+    ${dietWeekHtml()}${dietPaceHtml()}${dietWeightHtml()}${dietHowHtml(c)}`;
   const form = card.querySelector(".hd-form");
   if (form) bindDietForm(form, () => { dietUi.edit = null; dietUi.open = false; dietUi.full = true; document.activeElement && document.activeElement.blur(); renderAll(); });
   const on = (id, fn) => { const el = card.querySelector("#" + id); if (el) el.addEventListener("click", fn); };
@@ -295,6 +334,7 @@ function renderDietCard() {
   on("hd-calc-btn", () => { dietUi.calc = !dietUi.calc; renderDietCard(); });
   on("hd-forgot", () => { dietUi.edit = y; renderDietCard(); const f = card.querySelector(".hd-form input"); if (f) f.focus(); });
   on("hd-back", () => { dietUi.edit = null; renderDietCard(); });
+  on("hd-how", () => { dietUi.how = !dietUi.how; renderDietCard(); });
 }
 {
   const base = renderAll;
