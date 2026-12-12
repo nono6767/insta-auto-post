@@ -252,6 +252,12 @@ function dietHowHtml(c) {
       今日：（${n(d.bmr)}＋${n(d.neat)}＋${n(c.ex)} − 500）÷0.9 ＝ ${n(dietEatFor(base, DIET_HIGH))}<br>
       　　　（${n(d.bmr)}＋${n(d.neat)}＋${n(c.ex)} − 240）÷0.9 ＝ ${n(dietEatFor(base, DIET_LOW))}<br>
       → <b>${c.few ? `約${n(Math.max(DIET_MIN_EAT, dietEatFor(base, DIET_LOW)))}kcal` : `${n(lo)}〜${n(hi)}kcal`}</b>${lo === DIET_MIN_EAT || hi === DIET_MIN_EAT ? `（${DIET_MIN_EAT}kcal より少なくならないように）` : ""}</p>
+    <p class="hd-how-t">★ 運動の分は、ぜんぶ足しているよ</p>
+    <p class="hd-how-p">今日の運動のカロリーは、半分ではなく<b>ぜんぶ</b>「使うカロリー」に入れています。<br>
+      <small>本気モードの運動のカロリーは、もともと「運動でふえた分だけ」（何もしなくても使う分はのぞいてある）で、Apple Watch の数字で補正もしているので、そのまま足しても多すぎにならないよ</small></p>
+    <p class="hd-how-t">★ 「今月の目標（脂肪1kg分）」とのちがい</p>
+    <p class="hd-how-p">今月の目標は<b>運動で燃やした分だけ</b>を数える「運動の目標」。この赤字は<b>食事もふくめた、からだ全体の出入り</b>。<br>
+      体脂肪がへるかどうかは、この赤字で決まるよ。運動はどちらにも入っているけど、運動した分たくさん食べると、目標は進んでも赤字はふえないよ</p>
     <p class="hd-how-t">⑤ たんぱく質</p>
     <p class="hd-how-p">体重 ${honkiWeight()}kg × 1.2〜1.6g ＝ <b>${c.proteinLo}〜${c.proteinHi}g</b>（へらす時期も筋肉を守るため）</p>
     <p class="hd-how-t">⑥ 体重にすると</p>

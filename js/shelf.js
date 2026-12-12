@@ -329,7 +329,7 @@ function caseTwinklesHtml(seed) {
 // 反対の色どうしで打ち消しあってグレーにならないよう、あざやかさは層の平均くらいに保つ
 // 12/5 より前の色図鑑（74色）。前から「まぜる」にしていた大瓶の色を、そのときの色のままにするために使う
 const PRE_1205_COLORS = [{"name": "ベビーピンク", "hex": "#f8d3d6"}, {"name": "サクラピンク", "hex": "#f6c4cf"}, {"name": "ローズピンク", "hex": "#f0a9b8"}, {"name": "コーラルピンク", "hex": "#f5b0a2"}, {"name": "ストロベリーソーダ", "hex": "#f4a2a6"}, {"name": "チェリー", "hex": "#ef8a90"}, {"name": "サーモンピンク", "hex": "#f8bea4"}, {"name": "オールドローズ", "hex": "#dfa9b0"}, {"name": "ナデシコ", "hex": "#eeb7cc"}, {"name": "ピーチ", "hex": "#fbcfb2"}, {"name": "アプリコット", "hex": "#f8c08f"}, {"name": "パパイヤ", "hex": "#f9d2a0"}, {"name": "バニラ", "hex": "#f7ebcb"}, {"name": "クリーム", "hex": "#f2e3a6"}, {"name": "カスタード", "hex": "#f6d98a"}, {"name": "レモンシフォン", "hex": "#f5f2c8"}, {"name": "カナリヤ", "hex": "#ece497"}, {"name": "マリーゴールド", "hex": "#f4cc72"}, {"name": "ハニー", "hex": "#ead19a"}, {"name": "ピスタチオ", "hex": "#d4e2a6"}, {"name": "メロン", "hex": "#c5e2a8"}, {"name": "ライム", "hex": "#e2edb8"}, {"name": "ミントグリーン", "hex": "#b3e2c6"}, {"name": "ペールグリーン", "hex": "#cbe8c6"}, {"name": "セラドン", "hex": "#bcd6c3"}, {"name": "シーグリーン", "hex": "#a6dac8"}, {"name": "アクアミント", "hex": "#aee2d9"}, {"name": "ターコイズ", "hex": "#a3dce2"}, {"name": "オパール", "hex": "#c8e6e6"}, {"name": "アイスブルー", "hex": "#d2e9f2"}, {"name": "ベビーブルー", "hex": "#c0dbf2"}, {"name": "スカイブルー", "hex": "#a9d3ee"}, {"name": "ホリゾンブルー", "hex": "#b2d6e0"}, {"name": "ワスレナグサ", "hex": "#a7c3ea"}, {"name": "ペリウィンクル", "hex": "#b8bfea"}, {"name": "アジサイ", "hex": "#b9c4e0"}, {"name": "ラベンダー", "hex": "#cdc0e8"}, {"name": "ライラック", "hex": "#d9c3e3"}, {"name": "フジ", "hex": "#bba8e4"}, {"name": "オーキッド", "hex": "#e2c1e1"}, {"name": "モーブピンク", "hex": "#e6bcd4"}, {"name": "アイボリー", "hex": "#f2eedf"}, {"name": "ミルクティー", "hex": "#e3cfbb"}, {"name": "ローズグレー", "hex": "#ddc8ce"}, {"name": "テラコッタピンク", "hex": "#eeb39f"}, {"name": "マンゴーシャーベット", "hex": "#f7c89c"}, {"name": "ストロベリーミルク", "hex": "#f3bdbf"}, {"name": "ローズティー", "hex": "#e2b2aa"}, {"name": "キャラメルラテ", "hex": "#dfbe9f"}, {"name": "シアーモーブ", "hex": "#d9b6c1"}, {"name": "コットンキャンディ", "hex": "#f6c9dc"}, {"name": "フラミンゴ", "hex": "#f2aac4"}, {"name": "ピーチローズ", "hex": "#f4bcb3"}, {"name": "ラベンダーグレー", "hex": "#d6ccd8"}, {"name": "シャーベットオレンジ", "hex": "#f8c4a0"}, {"name": "シャンパンピンク", "hex": "#f1d0c8"}, {"name": "ミントラベンダー", "hex": "#c9d4e6"}, {"name": "ラムネ", "hex": "#b9e0e6"}, {"name": "フローズンミント", "hex": "#c8ead9"}, {"name": "ブルーベリーミルク", "hex": "#c9cdef"}, {"name": "グレープソーダ", "hex": "#d8b4dc"}, {"name": "ピーチミント", "hex": "#d9eed6"}, {"name": "サファイア", "hex": "#6b8fe0"}, {"name": "パンプキン", "hex": "#f28c3c"}, {"name": "エメラルド", "hex": "#4fc495"}, {"name": "ベリーピンク", "hex": "#e46a9a"}, {"name": "ラズベリー", "hex": "#dd5f86"}, {"name": "ルビー", "hex": "#e0607a"}, {"name": "レッド", "hex": "#e86a6a"}, {"name": "アメジスト", "hex": "#b465c0"}, {"name": "バイオレット", "hex": "#7c7ae3"}, {"name": "レモンイエロー", "hex": "#f2d43c"}, {"name": "グリーンアップル", "hex": "#8fd36a"}, {"name": "クローバー", "hex": "#6cc77f"}];
-function bigMixColor(b, palette = null) {
+function bigMixColor(b, palette = null, avoid = null) { // avoid：この色の名前は選ばない（ひとつ前の大瓶と同じ色にならないように）
   // もう「まぜる」で色が決まっている大瓶は、その色のまま（色図鑑の色がふえても変わらない）
   if (!palette && b.look && b.look.mode === "mix" && b.look.name) {
     const fixed = DAY_COLORS.find((c) => c.name === b.look.name);
@@ -361,6 +361,7 @@ function bigMixColor(b, palette = null) {
   const labs = palette ? palette.map((c) => rgbToOklab(hexToRgb(c.hex))) : DAY_COLORS_LAB;
   let best = 0, bestD = Infinity;
   labs.forEach(([L2, a2, b2], i) => {
+    if (avoid && list[i].name === avoid) return;
     const d = (lab[0] - L2) ** 2 * 0.5 + ((lab[1] - a2) ** 2 + (lab[2] - b2) ** 2) * 1.6;
     if (d < bestD) (bestD = d), (best = i);
   });
@@ -886,7 +887,10 @@ function shakeBigBottle() {
   if (!mergeView || mergeView.busy) return;
   mergeView.busy = true;
   const { big, bigEl, stage } = mergeView;
-  const mix = bigMixColor(big);
+  // ひとつ前の大瓶と同じ色が2回つづかないように、いちばん近い色がそれなら、次に近い色に（12/12）
+  const prevBig = bigBottlesOldestFirst().filter((x) => x.id !== big.id).pop();
+  const prevName = prevBig && prevBig.look ? (prevBig.look.mode === "mix" ? bigMixColor(prevBig).name : prevBig.look.name) : null;
+  const mix = bigMixColor(big, null, prevName);
   $("merge-choices").hidden = true;
   $("merge-h").textContent = "シャカシャカ…";
   $("merge-note").textContent = "中身がまざっていくよ";
