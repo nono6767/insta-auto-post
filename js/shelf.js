@@ -418,7 +418,14 @@ function bigBottleHtml(b) {
   });
   const fillH = range * (bottle.fill || BIG_FILL); // 瓶によって、中身の高さを変える（星は上の腕が広いので、多めに）
   // 中身：パステルの層 ＋ 虹色にゆらめくツヤ ＋ 中でまたたくラメ（大瓶だけのスペシャル感）
-  const layers = `<span class="layer-stack${one ? " solid" : ""}" style="bottom:${(100 - bottle.bottom).toFixed(2)}%;height:${(fillH + 0.3).toFixed(2)}%;background:linear-gradient(to top, ${stops.join(", ")})"><span class="big-iris"></span></span>`;
+  const layers = `<span class="layer-stack${one ? " solid" : ""}" style="bottom:${(100 - bottle.bottom).toFixed(2)}%;height:${(fillH + 0.3).toFixed(2)}%;background:linear-gradient(to top, ${stops.join(", ")})"><span class="big-iris"></span><span class="lq-body"></span></span>`;
+  // 12/12 小瓶と同じ液体の見え方（見た目だけ）：液面の楕円・ふちの光・液体の中のやわらかい光・底へのうつりこみ。大瓶は大きいので、楕円と光は少し小さめ
+  const liqTop = bottle.bottom - fillH;
+  const eh = (7 * bottle.w) / bottle.h;
+  const lbox = `top:${(liqTop - eh / 2).toFixed(2)}%;height:${eh.toFixed(2)}%`;
+  const liquidFx = `<span class="lq-surface" style="${lbox}"></span><span class="lq-rim" style="${lbox}"></span><span class="lq-glow" style="left:26%;top:${(liqTop + fillH * 0.22).toFixed(2)}%"></span>`
+    + `<span class="lq-base" style="bottom:${(100 - bottle.bottom - 0.5).toFixed(2)}%"></span><span class="lq-caustic" style="bottom:${(100 - bottle.bottom + 2.5).toFixed(2)}%"></span>`;
+  const lc = colors[colors.length - 1] || colors[0];
   const glitter = glitterHtml(bottle.bottom - fillH, bottle.bottom, seedOf((b.id || b.bottle) + "g"));
   // おやつを食べなかった日の星（合成した小瓶の合計。液体の中に浮かぶ。星の大きさ：瓶の高さの8.5%）
   const poopDays = (b.days || []).filter((d) => typeof dayPoop === "function" && dayPoop(d)).length; // お通じが出た日の数ぶん、泡
@@ -428,8 +435,8 @@ function bigBottleHtml(b) {
   // 台（車輪など）が瓶の下にはみ出すときは、棚の上では瓶ごと持ち上げて、全体が枠におさまるよう少し小さくする
   const drop = charms.baseDrop || 0;
   const lift = drop > 0 ? `;--base-scale:${(100 / (100 + drop)).toFixed(3)};--base-lift:${(-drop * 100 / (100 + drop)).toFixed(2)}%` : "";
-  return `<div class="bottle big-bottle${drop > 0 ? " has-base" : ""}" style="aspect-ratio:${bottle.w}/${bottle.h}${lift}">
-    <div class="liquid" style="-webkit-mask-image:${mask};mask-image:${mask}">${layers}${flowers}</div>
+  return `<div class="bottle big-bottle${drop > 0 ? " has-base" : ""}" style="aspect-ratio:${bottle.w}/${bottle.h}${lift};--lc:${lc}">
+    <div class="liquid" style="-webkit-mask-image:${mask};mask-image:${mask}">${layers}${liquidFx}${flowers}</div>
     <img class="glass" src="big/${bottle.id}.webp" alt="" width="${bottle.w}" height="${bottle.h}"${charms.hasTop ? ` style="clip-path:inset(${charms.topClip ?? bottle.cap}% 0 0 0)"` : ""}>
     <div class="liquid glitter-box" aria-hidden="true" style="-webkit-mask-image:${mask};mask-image:${mask}">${glitter}</div>
     ${charms.html}
@@ -462,6 +469,7 @@ function drawShelf() {
       item.type = "button";
       item.className = "case-bottle" + (b.id === justEvolvedId ? " just-evolved" : "");
       item.style.aspectRatio = `${bottle.w}/${bottle.h}`;
+      item.style.setProperty("--ar", (bottle.w / bottle.h).toFixed(4)); // 大きさは CSS で：1段の高さの78%まで・横に広い瓶はアーチの内側まで
       item.setAttribute("aria-label", `${shortDate(b.date)}に進化した${bottle.name}${names.length ? `（${names.join("・")}）` : ""}。タップでチャームを選ぶ`);
       item.innerHTML = `<span class="case-glow" aria-hidden="true"></span>` + bigBottleHtml(b) + `<span class="case-twinkles" aria-hidden="true">${caseTwinklesHtml(seedOf(b.id || b.bottle))}</span>`;
       // ガラスの形にそって、ときどき光がすーっと流れる（瓶ごとに時間をずらす）
@@ -470,11 +478,29 @@ function drawShelf() {
       shine.style.webkitMaskImage = shine.style.maskImage = `url(big/${bottle.id}-mask.webp)`;
       shine.style.animationDelay = `${(i * 1.7 + Math.random()).toFixed(1)}s`;
       item.querySelector(".bottle").append(shine);
+      // ガラスのツヤ：左上に細い反射（瓶の形の中だけ）
+      const gloss = document.createElement("span");
+      gloss.className = "big-gloss";
+      gloss.style.webkitMaskImage = gloss.style.maskImage = `url(big/${bottle.id}-mask.webp)`;
+      item.querySelector(".bottle").append(gloss);
+      item.style.setProperty("--lc", item.querySelector(".big-bottle").style.getPropertyValue("--lc"));
       item.addEventListener("click", () => openCharmPicker(b));
       const plate = document.createElement("span");
       plate.className = "case-plate" + (b.date === today ? " today" : "");
       plate.textContent = b.date === today ? "今日" : shortDate(b.date);
-      cell.append(item, plate);
+      // 1本ずつの展示スペース：アーチ・瓶が乗る天板・まわりの小さなキラキラ
+      const arch = document.createElement("span");
+      arch.className = "case-arch";
+      const top = document.createElement("span");
+      top.className = "case-top";
+      cell.append(arch, top, item, plate);
+      [[14, 22], [86, 30], [10, 62], [90, 70], [50, 8]].forEach(([x, y], k) => {
+        const sp = document.createElement("span");
+        sp.className = "case-spark";
+        sp.style.left = `${x}%`; sp.style.top = `${y}%`;
+        sp.style.animationDelay = `${((i * 0.7 + k * 0.9) % 3).toFixed(1)}s`;
+        cell.append(sp);
+      });
     }
     board.append(cell);
   }

@@ -3582,3 +3582,56 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 /* 棚板の手前側：ごく薄い影（日付札のまわりは暗くしない） */
 .shelf-shade { position: absolute; left: 3%; right: 3%; z-index: 0; pointer-events: none;
   background: linear-gradient(rgb(110 40 55 / 0), rgb(110 40 55 / .09) 45%, rgb(110 40 55 / 0)); }
+
+/* ---------- 大瓶：小瓶と同じ質感（12/12）。どの画面の大瓶も（棚・合成・着せ替えなど） ----------
+   --lc：その大瓶のいちばん上の層の色（1色の大瓶は、その色） */
+.big-bottle .layer-stack { opacity: .86; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 1.6%); mask-image: linear-gradient(to bottom, transparent 0, #000 1.6%); }
+.big-bottle .layer-stack.solid::after { display: none; }                 /* 上の白いもやはなし（液体の描き方にまかせる） */
+.big-iris { opacity: .1; }                                               /* 虹色のツヤはほんのり（色が黄色っぽくならないように） */
+.big-bottle .glitter { opacity: .75; }
+.big-bottle .lq-body { position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 28% 50% at 42% 50%, color-mix(in srgb, var(--lc) 45%, rgb(255 255 255 / .55)), transparent 72%),
+    radial-gradient(ellipse 55% 70% at 50% 55%, color-mix(in srgb, var(--lc) 55%, transparent), transparent 75%),
+    radial-gradient(ellipse 75% 95% at 50% 35%, transparent 50%, rgb(70 25 45 / .22) 100%),
+    linear-gradient(transparent 55%, rgb(70 25 45 / .13)); }
+.big-bottle .lq-surface { position: absolute; left: -4%; right: -4%; border-radius: 50%; pointer-events: none; opacity: .9; filter: blur(.5px);
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, color-mix(in srgb, var(--lc) 55%, #fff) 0, color-mix(in srgb, var(--lc) 75%, #fff) 60%, var(--lc) 88%, transparent 100%); }
+.big-bottle .lq-rim { position: absolute; left: -2%; right: -2%; border-radius: 50%; border-bottom: 1.6px solid rgb(255 255 255 / .8); pointer-events: none; filter: blur(.3px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 6%, #000 20%, rgb(0 0 0 / .3) 46%, rgb(0 0 0 / .55) 58%, #000 74%, transparent 93%);
+  mask-image: linear-gradient(90deg, transparent 6%, #000 20%, rgb(0 0 0 / .3) 46%, rgb(0 0 0 / .55) 58%, #000 74%, transparent 93%); }
+.big-bottle .lq-glow { position: absolute; width: 22%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; filter: blur(3px);
+  background: radial-gradient(circle, color-mix(in srgb, var(--lc) 35%, rgb(255 255 255 / .5)), transparent 65%); }
+.big-bottle .lq-base { position: absolute; left: 20%; right: 20%; height: 5%; border-radius: 50%; pointer-events: none; opacity: .7;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--lc) 70%, #fff) 0, transparent 70%); }
+.big-bottle .lq-caustic { position: absolute; left: 25%; right: 25%; height: 3%; border-radius: 50%; pointer-events: none; background: radial-gradient(ellipse, rgb(255 255 255 / .5), transparent 70%); }
+
+/* ---------- ごほうびショーケース：1本ずつの展示（12/12） ---------- */
+#big-view .showcase-grid { --row: 184px; grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: radial-gradient(ellipse at 50% 22%, rgb(255 225 235 / .16), transparent 58%), linear-gradient(#5a2240, #3a1229); } /* 少し暗く：スポットライトの明暗をはっきり */
+#big-view .case-slot:has(.case-bottle)::before { background: linear-gradient(rgb(255 246 222 / .38), rgb(255 246 222 / .06) 80%, rgb(255 246 222 / 0)); }
+#big-view .case-glow { display: none; }                                   /* 瓶のまわりの白いボヤッとした光はなし */
+#big-view .case-bottle .bottle { filter: none; }
+/* 大きさ：1段の高さの78%まで。横に広い瓶は、アーチの金線の少し内側（マスの82%）で止める */
+#big-view .case-bottle { position: relative; z-index: 1; height: auto; width: min(82%, calc(var(--row) * .78 * var(--ar))); aspect-ratio: var(--ar); }
+#big-view .case-plate { position: relative; z-index: 1; }
+/* アーチ：9マスとも同じ大きさ。細い金の線と、小さな✦ */
+.case-arch { position: absolute; z-index: 0; left: 5%; right: 5%; top: 4px; bottom: 30px; border-radius: 999px 999px 8px 8px; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 26%, rgb(255 228 240 / .12), rgb(70 15 45 / .22) 75%); border: .6px solid rgb(216 176 106 / .42); box-shadow: inset 0 6px 14px rgb(30 5 15 / .28); }
+.case-arch::after { content: "✦"; position: absolute; left: 50%; top: -1px; translate: -50% -50%; font-size: 6px; color: #e8c879; opacity: .75; }
+/* 棚の天板（奥行き面）：瓶が乗る、うすい帯 */
+.case-top { position: absolute; z-index: 0; left: 0; right: 0; bottom: 24px; height: 10px; pointer-events: none;
+  background: linear-gradient(rgb(255 228 240 / .05), rgb(255 228 240 / .2) 70%, rgb(255 245 250 / .45) 92%, rgb(255 255 255 / .6)); }
+/* 接地影：瓶の底に濃いめ（真下がいちばん濃い）＋外側にうすい影 */
+#big-view .case-bottle::after { left: 16%; right: 16%; bottom: 0; height: 5.5%; filter: blur(1px); z-index: -1;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgb(20 3 10 / .92) 0, rgb(20 3 10 / .6) 42%, rgb(20 3 10 / .18) 72%, transparent 82%); }
+#big-view .case-bottle::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: -4%; height: 7%; border-radius: 50%; z-index: -2; pointer-events: none; filter: blur(3px);
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--lc, #000) 18%, rgb(25 4 12 / .45)), transparent 72%); }
+/* ガラスのツヤ：左上に細い反射を2本（瓶の形の中だけ） */
+.big-gloss { position: absolute; inset: 0; z-index: 3; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  background: linear-gradient(118deg, transparent 18%, rgb(255 255 255 / .38) 21%, rgb(255 255 255 / .1) 25%, transparent 28%, transparent 33%, rgb(255 255 255 / .18) 35%, transparent 38%); }
+/* まわりの小さなキラキラ（1マスに5つ） */
+.case-spark { position: absolute; z-index: 4; width: 9px; aspect-ratio: 1; translate: -50% -50%; pointer-events: none;
+  background: radial-gradient(circle, #fff 0 14%, transparent 15%), linear-gradient(transparent 45%, rgb(255 244 210 / .95) 45% 55%, transparent 55%), linear-gradient(90deg, transparent 45%, rgb(255 244 210 / .95) 45% 55%, transparent 55%);
+  filter: drop-shadow(0 0 2px rgb(255 230 160 / .9)); animation: case-twinkle 3s ease-in-out infinite both; }
+@media (prefers-reduced-motion: reduce) { .case-spark { animation: none; opacity: .8; } }
