@@ -3676,3 +3676,20 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
     background: radial-gradient(ellipse 50% 50%, color-mix(in srgb, var(--lc) 35%, rgb(255 255 255 / .75)), transparent 70%); }
   .big-bottle .lq-glow { width: 16%; opacity: .65; }
 }
+
+/* 小瓶：シェイク前で層になっている日（12/12）。層の色が混ざって濁らないように、同じ色をかぶせる光（--lc）は使わず、
+   色のない光と影だけ（液面・ガラスのツヤ・キラキラはそのまま） */
+.small-bottle.layered .layer-stack { opacity: .82; }
+.small-bottle.layered .lq-body { background:
+    linear-gradient(90deg, rgb(70 25 45 / .12), transparent 24%, rgb(255 255 255 / .16) 38%, rgb(255 255 255 / .04) 52%, transparent 66%, rgb(70 25 45 / .14)); }
+.small-bottle.layered[data-g] .lq-body { background:
+    linear-gradient(90deg, rgb(70 25 45 / .12), transparent 24%, rgb(255 255 255 / .16) 38%, rgb(255 255 255 / .04) 52%, transparent 66%, rgb(70 25 45 / .14)); }
+.small-bottle.layered .lq-glow { background: radial-gradient(circle, rgb(255 255 255 / .35), transparent 65%); }
+.small-bottle.layered .lq-base { background: radial-gradient(ellipse, rgb(255 255 255 / .35), transparent 70%); opacity: .6; }
+.small-bottle.layered .lq-dust i { opacity: .7; }
+/* 大瓶も、層になっているときは同じく（12/12） */
+.big-bottle.layered .layer-stack { opacity: .82; }
+.big-bottle.layered .lq-body, .big-bottle.layered .lq-body::before, .big-bottle.layered .lq-body::after { background: none; border: 0; }
+.big-bottle.layered .lq-body { background: linear-gradient(90deg, rgb(70 25 45 / .12), transparent 24%, rgb(255 255 255 / .16) 38%, rgb(255 255 255 / .04) 52%, transparent 66%, rgb(70 25 45 / .14)); }
+.big-bottle.layered .lq-glow { background: radial-gradient(circle, rgb(255 255 255 / .35), transparent 65%); }
+.big-bottle.layered .lq-base { background: radial-gradient(ellipse, rgb(255 255 255 / .3), transparent 70%); opacity: .6; }

@@ -36,7 +36,7 @@ const KCAL_PER_FAT_G = 7.2;  // 体脂肪1gあたりのカロリー
 // 保存名はすべて「n-app-」で始める（同じサイト上のほかのアプリとまざらないように）
 const STORAGE_KEY = "n-app-data";
 const LEGACY_STORAGE_KEY = "n-undou-bin.v1"; // 前の保存名（自動で引っ越す）
-const APP_VERSION = "12/12-348"; // 更新するたびに変える（設定画面に表示）
+const APP_VERSION = "12/12-349"; // 更新するたびに変える（設定画面に表示）
 
 // ---------- データの読み書き ----------
 
@@ -377,7 +377,8 @@ function bottleHtml(logs, bottle, flowerCount = 0, capacity = WEEK_GOAL_MIN, mix
         .join("")
     : "";
   const label = `${bottle.name}${mix ? "（シェイクずみ）" : ""}${overflow ? "（満タン！）" : ""}${flowerCount > 0 ? `（星${Math.min(flowerCount, STAR_SHOW_MAX)}つ）` : ""}`;
-  return `<div class="bottle small-bottle${overflow ? " overflow" : ""}${mix ? " mixed" : ""}" data-g="${bottle.group || bottle.id}" style="aspect-ratio:${bottle.w}/${bottle.h}${liquidColorTop ? `;--lc:${liquidColorTop}` : ""}" role="img" aria-label="${label}">
+  const layered = !mix && bands.length > 1; // 12/12 シェイク前で層が2つ以上：層ごとの色をはっきり見せる（同じ色でぬる液体の光は使わない）
+  return `<div class="bottle small-bottle${overflow ? " overflow" : ""}${mix ? " mixed" : ""}${layered ? " layered" : ""}" data-g="${bottle.group || bottle.id}" style="aspect-ratio:${bottle.w}/${bottle.h}${liquidColorTop ? `;--lc:${liquidColorTop}` : ""}" role="img" aria-label="${label}">
     <div class="liquid" style="-webkit-mask-image:${mask};mask-image:${mask}">${layers}${liquidFx}${flowers}</div>
     <img class="glass" src="bottles/${bottle.id}.webp" alt="" width="${bottle.w}" height="${bottle.h}">
     <img class="glass-shine" src="bottles/${bottle.shine || bottle.id + "-shine"}.webp" alt="" width="${bottle.w}" height="${bottle.h}">

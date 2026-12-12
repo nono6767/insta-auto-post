@@ -435,7 +435,8 @@ function bigBottleHtml(b) {
   // 台（車輪など）が瓶の下にはみ出すときは、棚の上では瓶ごと持ち上げて、全体が枠におさまるよう少し小さくする
   const drop = charms.baseDrop || 0;
   const lift = drop > 0 ? `;--base-scale:${(100 / (100 + drop)).toFixed(3)};--base-lift:${(-drop * 100 / (100 + drop)).toFixed(2)}%` : "";
-  return `<div class="bottle big-bottle${drop > 0 ? " has-base" : ""}" style="aspect-ratio:${bottle.w}/${bottle.h}${lift};--lc:${lc}">
+  const layered = !one && b.layers.length > 1; // 12/12 層の大瓶：層ごとの色をはっきり（同じ色でぬる液体の光は使わない）
+  return `<div class="bottle big-bottle${drop > 0 ? " has-base" : ""}${layered ? " layered" : ""}" style="aspect-ratio:${bottle.w}/${bottle.h}${lift};--lc:${lc}">
     <div class="liquid" style="-webkit-mask-image:${mask};mask-image:${mask}">${layers}${liquidFx}${flowers}</div>
     <img class="glass" src="big/${bottle.id}.webp" alt="" width="${bottle.w}" height="${bottle.h}"${charms.hasTop ? ` style="clip-path:inset(${charms.topClip ?? bottle.cap}% 0 0 0)"` : ""}>
     <div class="liquid glitter-box" aria-hidden="true" style="-webkit-mask-image:${mask};mask-image:${mask}">${glitter}</div>
