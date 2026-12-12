@@ -3656,22 +3656,22 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 /* ---------- 大瓶の液体の体積感（12/12）。見た目だけ ----------
    ふちと底は「その液体の色を同じ色のまま深くした色」（oklch の relative color）。使えない古い iOS では、上の今までの描き方のまま */
 @supports (color: oklch(from red l c h)) {
-  .big-bottle .layer-stack { opacity: .92; }
+  .big-bottle .layer-stack { opacity: .88; }
   .big-bottle .lq-body { background:
       radial-gradient(ellipse 22% 38% at 38% 46%, color-mix(in srgb, var(--lc) 55%, rgb(255 255 255 / .45)), transparent 72%),
-      radial-gradient(ellipse 46% 60% at 46% 50%, color-mix(in srgb, var(--lc) 85%, #fff), transparent 80%),
-      radial-gradient(ellipse 54% 82% at 50% 44%, transparent 38%, oklch(from var(--lc) calc(l - 0.2) calc(c + 0.02) h) 80%, oklch(from var(--lc) calc(l - 0.3) calc(c + 0.03) h) 100%),
-      linear-gradient(transparent 40%, oklch(from var(--lc) calc(l - 0.22) calc(c + 0.02) h) 100%); }
+      radial-gradient(ellipse 50% 64% at 46% 50%, color-mix(in srgb, var(--lc) 80%, #fff), transparent 80%),
+      radial-gradient(ellipse 54% 82% at 50% 44%, transparent 46%, oklch(from var(--lc) calc(l - 0.1) calc(c + 0.03) h) 82%, oklch(from var(--lc) calc(l - 0.16) calc(c + 0.04) h) 100%),
+      linear-gradient(transparent 50%, oklch(from var(--lc) calc(l - 0.1) calc(c + 0.03) h / .75) 100%); }
   /* 奥の面：液面のすぐ下に、奥の壁ごしに見える少し濃い帯 */
-  .big-bottle .lq-body::before { content: ""; position: absolute; left: 4%; right: 4%; top: 0; height: 26%; border-radius: 0 0 50% 50% / 0 0 100% 100%; opacity: .6;
-    background: radial-gradient(ellipse 50% 100% at 50% 0, oklch(from var(--lc) calc(l - 0.18) c h), transparent 85%); }
+  .big-bottle .lq-body::before { content: ""; position: absolute; left: 4%; right: 4%; top: 0; height: 26%; border-radius: 0 0 50% 50% / 0 0 100% 100%; opacity: .45;
+    background: radial-gradient(ellipse 50% 100% at 50% 0, oklch(from var(--lc) calc(l - 0.08) calc(c + 0.02) h), transparent 85%); }
   /* 手前の曲面にそったやわらかい反射（同じ色の明るい色の弧） */
   .big-bottle .lq-body::after { content: ""; position: absolute; left: 10%; right: 22%; bottom: 8%; height: 50%; border-radius: 50%;
     border-bottom: 6px solid color-mix(in srgb, var(--lc) 30%, rgb(255 255 255 / .85)); filter: blur(2.5px); opacity: .9;
     -webkit-mask-image: linear-gradient(90deg, transparent 6%, #000 30%, #000 70%, transparent 94%); mask-image: linear-gradient(90deg, transparent 6%, #000 30%, #000 70%, transparent 94%); }
   /* 底：色のたまりと、厚いガラスの屈折 */
   .big-bottle .lq-base { opacity: 1; height: 10%; left: 14%; right: 14%;
-    background: radial-gradient(ellipse 50% 55% at 50% 45%, oklch(from var(--lc) calc(l - 0.2) calc(c + 0.02) h) 0, color-mix(in srgb, var(--lc) 75%, transparent) 55%, transparent 76%); }
+    background: radial-gradient(ellipse 50% 55% at 50% 45%, oklch(from var(--lc) calc(l - 0.1) calc(c + 0.03) h) 0, color-mix(in srgb, var(--lc) 70%, transparent) 55%, transparent 76%); }
   .big-bottle .lq-caustic { height: 3%; left: 22%; right: 22%; border-radius: 45% 55% 40% 60%;
     background: radial-gradient(ellipse 50% 50%, color-mix(in srgb, var(--lc) 35%, rgb(255 255 255 / .75)), transparent 70%); }
   .big-bottle .lq-glow { width: 16%; opacity: .65; }
