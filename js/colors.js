@@ -336,11 +336,15 @@ const daySig = (day) => data.logs.filter((l) => l.date === day).map((l) => `${l.
 // ・きのうシェイクした色と同じになったら、2番目に近い色にする（2日つづけて同じ色にしない）
 // ・もうシェイクした日の色（data.shakes）と、色図鑑は変わらない
 const DAY_COLOR_FOCUS = 2;
+// 12/13：ウォーキングが「色あい」に効くのは30分ぶんまで（長く歩いた分は、色の濃さにだけ効く）
+//   たくさん歩いた日も、ステッパー・ピラティス・筋トレなど、ほかの運動の色がちゃんとまざるように
+const COLOR_CAP = { walking: 30 };
 function focusedMinutes(m) {
   const entries = Object.entries(m).filter(([, v]) => v > 0);
   const total = entries.reduce((t, [, v]) => t + v, 0);
-  const wsum = entries.reduce((t, [, v]) => t + v ** DAY_COLOR_FOCUS, 0);
-  return wsum ? Object.fromEntries(entries.map(([k, v]) => [k, (v ** DAY_COLOR_FOCUS / wsum) * total])) : m;
+  const hueMin = (k, v) => Math.min(v, COLOR_CAP[k] || Infinity);
+  const wsum = entries.reduce((t, [k, v]) => t + hueMin(k, v) ** DAY_COLOR_FOCUS, 0);
+  return wsum ? Object.fromEntries(entries.map(([k, v]) => [k, (hueMin(k, v) ** DAY_COLOR_FOCUS / wsum) * total])) : m;
 }
 function dayColorOf(day) {
   const raw = dayMinutesByType(day);
@@ -354,7 +358,8 @@ function dayColorOf(day) {
   const types = Object.keys(raw).filter((t) => raw[t] > 0).sort((a, b) => raw[b] - raw[a]);
   if (types.length >= 2) {
     const solo = mixDayColor({ [types[0]]: raw[types[0]] }, col, deep); // いちばん長い運動だけをやった日の色
-    const soloBold = solo && DAY_COLORS.some((x) => x.name === solo.name && x.bold);
+    // 12/13：いちばん長いのがウォーキングの日は、こい色でも別の色に（ほかの運動をがんばった分が見えるように）
+    const soloBold = solo && DAY_COLORS.some((x) => x.name === solo.name && x.bold) && types[0] !== "walking";
     if (solo && c.name === solo.name && !soloBold) skip.add(solo.name);
   }
   // きのうシェイクした色と同じにしない
