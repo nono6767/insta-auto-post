@@ -344,6 +344,32 @@ const SERIES_LIST = [
       { id: "l05", name: "ベルサイユのローズリボン", w: 170, h: 152, place: "neck", band: [0.688, 0.202, 0.452], kind: "ribbon", scale: 0.86, lift: 2.5, grade: "rare" },
     ],
   },
+  {
+    // 12/13 追加：バレエ『白鳥の湖』
+    id: "swanlake",
+    name: "白鳥の湖シリーズ",
+    gachaName: "白鳥の湖ガチャ",
+    catch: "月夜の湖で踊る、白鳥のオデットと黒鳥のオディール",
+    color: "#9db4dc",
+    // scale：上の丸カンの大きさが、どのチャームでも同じに見えるように合わせた大きさ
+    pickups: [{ start: "2026-12-14", end: "2026-12-27" }], // 2週間。くるみ割り人形（〜12/13）が終わった次の日から
+    charms: [
+      { id: "s09", name: "白鳥と黒鳥のハート", w: 160, h: 157, grade: "super", ring: 0.47, scale: 0.65 },
+      { id: "s10", name: "白鳥のオルゴール", w: 142, h: 160, grade: "super", ring: 0.38, scale: 0.65 },
+      { id: "s00", name: "白鳥の女王オデット", w: 135, h: 160, grade: "rare", ring: 0.42, scale: 0.8 },
+      { id: "s01", name: "黒鳥の王女オディール", w: 130, h: 160, grade: "rare", ring: 0.47, scale: 0.8 },
+      { id: "s05", name: "オディールの黒いチュチュ", w: 160, h: 159, grade: "rare", scale: 0.65 },
+      { id: "s11", name: "白鳥のティアラ", w: 160, h: 132, grade: "rare", scale: 0.64 },
+      { id: "s04", name: "白鳥の湖のスノードーム", w: 83, h: 160, grade: "rare", scale: 0.74 },
+      { id: "s06", name: "オデットの白いチュチュ", w: 158, h: 160, scale: 0.64 },
+      { id: "s07", name: "月夜の湖", w: 151, h: 160, scale: 0.65 },
+      { id: "s08", name: "踊るプリマのカメオ", w: 108, h: 160, scale: 0.68 },
+      { id: "s12", name: "湖に浮かぶ白鳥のメダイユ", w: 83, h: 160, scale: 0.78 },
+      { id: "s13", name: "そらいろリボンのスノードーム", w: 90, h: 160, scale: 0.78 },
+      { id: "s03", name: "白鳥のひとひらの羽根", w: 102, h: 160, scale: 0.77 },
+      { id: "s02", name: "宮廷道化師のぼうし", w: 151, h: 160, scale: 0.72 },
+    ],
+  },
   // ---- ひな形（コピーして、// を消して使う） ----
   // {
   //   id: "neko",                       // 英字（画像のフォルダ名）
