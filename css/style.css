@@ -3658,8 +3658,8 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 @supports (color: oklch(from red l c h)) {
   .big-bottle .layer-stack { opacity: .88; }
   .big-bottle .lq-body { background:
-      radial-gradient(ellipse 22% 38% at 38% 46%, color-mix(in srgb, var(--lc) 55%, rgb(255 255 255 / .45)), transparent 72%),
-      radial-gradient(ellipse 50% 64% at 46% 50%, color-mix(in srgb, var(--lc) 80%, #fff), transparent 80%),
+      radial-gradient(ellipse 22% 38% at 38% 46%, color-mix(in srgb, var(--lc) 80%, rgb(255 255 255 / .3)), transparent 72%),
+      radial-gradient(ellipse 50% 64% at 46% 50%, color-mix(in srgb, var(--lc) 92%, #fff), transparent 80%),
       radial-gradient(ellipse 54% 82% at 50% 44%, transparent 46%, oklch(from var(--lc) calc(l - 0.05) calc(c * 1.5 + 0.03) h) 82%, oklch(from var(--lc) calc(l - 0.09) calc(c * 1.7 + 0.04) h) 100%),
       linear-gradient(transparent 50%, oklch(from var(--lc) calc(l - 0.05) calc(c * 1.5 + 0.03) h / .75) 100%); }
   /* 奥の面：液面のすぐ下に、奥の壁ごしに見える少し濃い帯 */
@@ -3674,7 +3674,7 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
     background: radial-gradient(ellipse 50% 55% at 50% 45%, oklch(from var(--lc) calc(l - 0.05) calc(c * 1.5 + 0.03) h) 0, color-mix(in srgb, var(--lc) 70%, transparent) 55%, transparent 76%); }
   .big-bottle .lq-caustic { height: 3%; left: 22%; right: 22%; border-radius: 45% 55% 40% 60%;
     background: radial-gradient(ellipse 50% 50%, color-mix(in srgb, var(--lc) 35%, rgb(255 255 255 / .75)), transparent 70%); }
-  .big-bottle .lq-glow { width: 16%; opacity: .65; }
+  .big-bottle .lq-glow { width: 16%; opacity: .45; }
 }
 
 /* 小瓶：シェイク前で層になっている日（12/12）。層の色が混ざって濁らないように、同じ色をかぶせる光（--lc）は使わず、
@@ -3710,3 +3710,14 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .hd-how-tb tr.sum td { border-bottom: 0; border-top: 1.5px solid #f0d9c6; }
 /* 大瓶のガラスの絵は少し青みがあるので、うすい暖色の液体がくすまないように、ガラスの色みをおさえる（線とツヤはそのまま）（12/13） */
 .big-bottle .glass { filter: saturate(.3) brightness(1.06); }
+/* 大瓶の液体：白っぽく光が飛ばないように、色の濃さを少し足す（12/13） */
+.big-bottle .layer-stack.solid { filter: saturate(1.25) brightness(.97); }
+/* 1色の大瓶は、まん中の白っぽい光をなくして、色をしっかり（ミルクティーなどうすい色が光で飛ばないように） */
+@supports (color: oklch(from red l c h)) {
+  .big-bottle:not(.layered) .lq-body { background:
+      radial-gradient(ellipse 22% 38% at 38% 46%, rgb(255 255 255 / .16), transparent 72%),
+      radial-gradient(ellipse 52% 62% at 50% 56%, oklch(from var(--lc) calc(l - 0.04) calc(c * 1.4 + 0.02) h / .55), transparent 82%),
+      radial-gradient(ellipse 54% 82% at 50% 44%, transparent 46%, oklch(from var(--lc) calc(l - 0.05) calc(c * 1.5 + 0.03) h) 82%, oklch(from var(--lc) calc(l - 0.09) calc(c * 1.7 + 0.04) h) 100%),
+      linear-gradient(transparent 50%, oklch(from var(--lc) calc(l - 0.05) calc(c * 1.5 + 0.03) h / .75) 100%); }
+  .big-bottle .layer-stack.solid { filter: saturate(1.5) brightness(.95); opacity: .97; }
+}
