@@ -357,7 +357,7 @@ const SERIES_LIST = [
       { id: "s09", name: "白鳥と黒鳥のハート", w: 160, h: 157, grade: "super", ring: 0.47, scale: 0.65 },
       { id: "s10", name: "白鳥のオルゴール", w: 142, h: 160, grade: "rare", ring: 0.38, scale: 0.65 },
       { id: "s00", name: "白鳥の女王オデット", w: 135, h: 160, grade: "rare", ring: 0.42, scale: 0.8 },
-      { id: "s01", name: "黒鳥の王女オディール", w: 130, h: 160, grade: "rare", ring: 0.47, scale: 0.8 },
+      { id: "s01", name: "悪魔の娘オディール", w: 130, h: 160, grade: "rare", ring: 0.47, scale: 0.8 },
       { id: "s05", name: "オディールの黒いチュチュ", w: 160, h: 160, grade: "super", scale: 0.7 },
       { id: "s11", name: "白鳥のティアラ", w: 160, h: 132, grade: "rare", scale: 0.64 },
       { id: "s04", name: "白鳥の湖のスノードーム", w: 83, h: 160, grade: "rare", scale: 0.74 },
