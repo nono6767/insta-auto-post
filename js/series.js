@@ -355,7 +355,7 @@ const SERIES_LIST = [
     pickups: [{ start: "2026-12-14", end: "2026-12-27" }], // 2週間。くるみ割り人形（〜12/13）が終わった次の日から
     charms: [
       { id: "s09", name: "白鳥と黒鳥のハート", w: 160, h: 157, grade: "super", ring: 0.47, scale: 0.65 },
-      { id: "s10", name: "白鳥のオルゴール", w: 142, h: 160, grade: "super", ring: 0.38, scale: 0.65 },
+      { id: "s10", name: "白鳥のオルゴール", w: 142, h: 160, grade: "rare", ring: 0.38, scale: 0.65 },
       { id: "s00", name: "白鳥の女王オデット", w: 135, h: 160, grade: "rare", ring: 0.42, scale: 0.8 },
       { id: "s01", name: "黒鳥の王女オディール", w: 130, h: 160, grade: "rare", ring: 0.47, scale: 0.8 },
       { id: "s05", name: "オディールの黒いチュチュ", w: 160, h: 160, grade: "super", scale: 0.7 },
@@ -369,7 +369,7 @@ const SERIES_LIST = [
       { id: "s03", name: "白鳥のひとひらの羽根", w: 113, h: 160, ring: 0.47, scale: 0.7 },
       { id: "s02", name: "宮廷道化師のぼうし", w: 151, h: 160, scale: 0.72 },
       // 12/13 追加
-      { id: "s15", name: "仮面舞踏会のマスク", w: 160, h: 153, grade: "super", ring: 0.43, scale: 0.65 },
+      { id: "s15", name: "仮面舞踏会のマスク", w: 160, h: 153, grade: "rare", ring: 0.43, scale: 0.65 },
       { id: "s14", name: "花嫁候補の扇", w: 147, h: 160, grade: "rare", scale: 0.66 },
       { id: "s16", name: "白と青のバラのコサージュ", w: 132, h: 160, grade: "rare", scale: 0.65 },
       { id: "s17", name: "白い花の花冠", w: 103, h: 160, scale: 0.69 },
