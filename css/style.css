@@ -3721,3 +3721,27 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
       linear-gradient(transparent 50%, oklch(from var(--lc) calc(l - 0.05) min(calc(c * 1.15), 0.1) h / .75) 100%); }
   .big-bottle .layer-stack.solid { filter: none; opacity: .95; } /* 12/13 蛍光色にならないように、鮮やかさは足さない */
 }
+
+/* 12/15 週のふりかえり RESULT：ほんとうに減った脂肪（バターの箱・重さくらべ・運動と食事の内わけ）。小さいiPhoneでも1画面に入るように、つめて並べる */
+.rw-in:has(.rw-res) { gap: 7px; }
+.rw-res { font-size: 54px; color: #e3a33a; text-shadow: 0 3px 0 #fff, 0 6px 18px rgb(227 163 58 / .3); }
+.rw-res small:first-child { margin: 0 2px 0 0; font-size: 20px; }
+.rw-in:has(.rw-res) .rw-sub2 { margin: 0; line-height: 1.5; }
+.rw-in:has(.rw-res) .rw-sub2 b { font-size: 17px; }
+.rw-bxs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.rw-bxs.sm { gap: 2px; max-width: 170px; }
+.rw-bx { width: 30px; height: 20px; }
+.rw-bx.big { width: 62px; height: 42px; animation: rw-in .5s both; }
+.rw-fun { margin: 0; font-size: 13px; color: #8a5a70; }
+.rw-fun span { margin-right: 4px; font-size: 18px; vertical-align: -2px; }
+.rw-fun b { margin: 0 2px 0 6px; color: #d9739a; font-size: 15px; }
+.rw-split { width: 100%; max-width: 290px; }
+.rw-split-bar { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: #fff; box-shadow: 0 2px 6px rgb(200 100 150 / .15); }
+.rw-split-bar i { display: block; }
+.rw-split-leg { display: flex; justify-content: space-between; margin-top: 5px; font-size: 12px; color: #8a5a70; }
+.rw-split-leg i { display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 50%; }
+.rw-total { width: 100%; max-width: 310px; margin-top: 4px; padding: 10px 12px; border-radius: 18px; background: #fff; box-shadow: 0 3px 10px rgb(200 100 150 / .14); }
+.rw-total small { display: block; font-size: 11.5px; line-height: 1.5; color: #b07a90; }
+.rw-total-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 2px 0; }
+.rw-total-row b { font-size: 24px; color: #e3a33a; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .rw-bx.big { animation: none; } }

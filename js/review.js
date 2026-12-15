@@ -14,6 +14,54 @@ const REVIEW_LOTS_MIN = WEEK_GOAL_MIN; // この分数より多く動いた週�
 const reviewAddDays = (key, n) => { const d = parseKey(key); d.setDate(d.getDate() + n); return dateKey(d); };
 const reviewLogsOf = (keys) => data.logs.filter((l) => keys.includes(l.date));
 
+// ---------- 脂肪の量を、手に取れるものにたとえる（12/15） ----------
+// バター：小さいバター（10g）と、ふつうのバターの箱（200g）。脂肪が燃えた感じがするので、いつも出す
+const BUTTER_SMALL_G = 10, BUTTER_BOX_G = 200;
+function butterSay(g) {
+  if (g < BUTTER_BOX_G * 0.2) return `小さいバター約${Math.max(1, Math.round(g / BUTTER_SMALL_G))}個`;
+  const n = g / BUTTER_BOX_G, f = Math.floor(n), r = n - f;
+  const part = r < 0.2 || r >= 0.85 ? "" : r < 0.4 ? "4分の1" : r < 0.65 ? "半分" : "4分の3";
+  const full = r >= 0.85 ? f + 1 : f;
+  return full ? `バター${full}箱${part ? "と" + part : ""}` : `バター${part}箱`;
+}
+// バターの箱の絵（200gで1箱。最後の箱は、減った分だけバターが入っている）
+let rwBoxId = 0;
+function butterBoxesHtml(g, big) {
+  const box = (fill) => {
+    const id = "rwbx" + rwBoxId++;
+    return `<svg class="rw-bx${big ? " big" : ""}" viewBox="0 0 60 40" aria-hidden="true"><defs><clipPath id="${id}"><rect x="2" y="${(4 + 34 * (1 - fill)).toFixed(1)}" width="56" height="36"/></clipPath></defs>`
+      + `<rect x="3" y="5" width="54" height="32" rx="5" fill="#fff" stroke="#ecd9a8" stroke-width="2"${fill < 1 ? ' stroke-dasharray="3 3"' : ""}/>`
+      + `<g clip-path="url(#${id})"><rect x="3" y="5" width="54" height="32" rx="5" fill="#ffe9a6" stroke="#e8c15e" stroke-width="2"/><rect x="3" y="15" width="54" height="11" fill="#fff6d6"/><text x="30" y="23.5" text-anchor="middle" font-size="8" font-weight="800" fill="#d9a43a" font-family="sans-serif" letter-spacing="1">BUTTER</text><path d="M9 9h14" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></g></svg>`;
+  };
+  const full = Math.min(30, Math.floor(g / BUTTER_BOX_G)), rest = (g % BUTTER_BOX_G) / BUTTER_BOX_G;
+  return `<div class="rw-bxs${big ? "" : " sm"}">${Array.from({ length: full }, () => box(1)).join("")}${rest > 0.05 || !full ? box(Math.max(0.08, +rest.toFixed(2))) : ""}</div>`;
+}
+// 重さでくらべる、ちょっと楽しいもの（いちばん重いもので「1こ以上」になるものをえらぶ）
+const FUN_WEIGHTS = [
+  { g: 5000, ic: "🍚", name: "お米の袋（5kg）", unit: "袋" },
+  { g: 4500, ic: "🎳", name: "ボウリングの球", unit: "個" },
+  { g: 2000, ic: "🧴", name: "2リットルのペットボトル", unit: "本" },
+  { g: 1000, ic: "🐱", name: "子猫", unit: "匹" },
+  { g: 500, ic: "🥤", name: "500mlのペットボトル", unit: "本" },
+  { g: 300, ic: "🍎", name: "りんご", unit: "個" },
+  { g: 100, ic: "🐹", name: "ハムスター", unit: "匹" },
+];
+function funWeight(g) {
+  const w = FUN_WEIGHTS.find((x) => g >= x.g) || null;
+  if (!w) return null;
+  const n = g / w.g;
+  return { ...w, n: n >= 10 ? Math.round(n) : Math.round(n * 10) / 10 };
+}
+const funWeightHtml = (g) => { const w = funWeight(g); return w ? `<p class="rw-fun"><span>${w.ic}</span>${w.name}<b>約${w.n}${w.unit}</b>ぶんの重さ！</p>` : ""; };
+// 食事を記録した日の「ほんとうに減った脂肪」（赤字から）。運動の分と、食事の分に分ける
+function reviewFatResult(dw, end) {
+  const fat = Math.round(dw.fat);
+  const ex = dw.days.filter((d) => d.c).reduce((t, d) => t + d.c.ex, 0);
+  const exG = Math.min(fat, Math.round(ex / KCAL_PER_FAT_G)), mealG = Math.max(0, fat - exG);
+  const all = Object.keys(diet().days).filter((k) => k <= end && dietEntry(k)).reduce((t, k) => t + dietCalc(k).deficit, 0);
+  return { fat, exG, mealG, allG: Math.round(Math.max(0, all) / KCAL_PER_FAT_G) };
+}
+
 // 1週間（start＝月曜日）のまとめ
 function weekReview(start) {
   const keys = Array.from({ length: 7 }, (_, i) => reviewAddDays(start, i));
@@ -150,13 +198,16 @@ function openWeekReview(start = lastWeekStart(), onClose = null) {
   const medalHtml = medals.map((m, i) => `<div class="rw-medal" style="--mc:${m.col};animation-delay:${0.2 + i * 0.15}s"><span class="rw-medal-ic"><i>${m.ic}</i></span><div><b>${m.name}</b><small>${m.what}</small></div></div>`).join("");
   const week = `<div class="rw-week">${keys.map((d, i) => `<span class="${data.logs.some((l) => l.date === d) ? "on" : ""}"><i>${data.logs.some((l) => l.date === d) ? "✓" : ""}</i>${RW_WD[i]}</span>`).join("")}</div>`;
   const dayWord = c.days >= 7 ? "毎日動いたね！" : c.days >= 5 ? `${c.days}日も動いたね！` : `${c.days}日、ちゃんと動いたね！`;
-  const butter = Math.round(c.fat / 10) / 10; // 脂肪の量を、バター（10gの小さいもの）に
+  const fr = dw && dw.n && dw.fat >= 1 ? reviewFatResult(dw, c.end) : null; // 本気モードで食事を記録した週：ほんとうに減った脂肪
+  const kgText = (g) => (g >= 1000 ? `${(g / 1000).toFixed(1)}kg` : `${g}g`);
   const pages = [
     `<span class="rw-tag">1週間のがんばり ✦ ${shortDate(c.start)}〜${shortDate(c.end)}</span><h2 class="rw-h rw-cover">1週間、<br>よくがんばったね！</h2><p class="rw-sub">あなたが積み重ねた、7日間の努力</p>${shelf(true)}<div class="rw-num"><small>先週のがんばり</small><b><span class="rw-count" data-to="${c.days}">0</span><em>本</em></b><small>${c.colorList.length >= 2 ? "毎日ちがう色の瓶が、こんなに増えたよ" : "小さな努力が、こんなに増えたよ"}</small></div>`,
     `<span class="rw-tag">ACHIEVEMENT</span><h2 class="rw-h">先週はこんなに動いたよ！</h2><div class="rw-halo"><span class="rw-rays"></span><i>★</i><i>✦</i><i>★</i><i>✧</i><div class="rw-big"><span class="rw-count" data-to="${c.total}">0</span><small>分</small></div></div>${c.up ? `<span class="rw-up"><small>先週より</small>＋${c.up}分 アップ！</span>` : ""}${week}<p class="rw-sub2">運動した日 <b>${c.days}</b>日 ── ${dayWord}</p>`,
     `<span class="rw-tag">MEDALS</span><h2 class="rw-h">先週の勲章</h2><div class="rw-medals">${medalHtml}</div><p class="rw-sub">がんばったことに、名前がついたよ</p>`,
-    `<span class="rw-tag">CRYSTAL</span><h2 class="rw-h">がんばりの結晶</h2><div class="rw-gem"><span class="rw-gem-in"></span><i>✦</i><i>✧</i><i>✦</i></div><div class="rw-big kcal"><span class="rw-count" data-to="${c.kcal}">0</span><small>kcal</small></div><p class="rw-sub2">先週、あなたが燃やしたエネルギー</p><div class="rw-fat"><span class="rw-fat-jar"><i style="height:${Math.min(100, c.fat / 2).toFixed(0)}%"></i></span><div><small>脂肪にすると（目安）</small><b>約<span class="rw-count" data-to="${Math.round(c.fat)}">0</span>g分</b><small>${butter >= 0.5 ? `小さいバター約${butter}個分！` : "少しずつ、ちゃんと燃えてるよ"}</small></div></div>${c.honki ? `<p class="rw-sub">本気モードの計算だよ</p>` : ""}`,
+    `<span class="rw-tag">CRYSTAL</span><h2 class="rw-h">がんばりの結晶</h2><div class="rw-gem"><span class="rw-gem-in"></span><i>✦</i><i>✧</i><i>✦</i></div><div class="rw-big kcal"><span class="rw-count" data-to="${c.kcal}">0</span><small>kcal</small></div><p class="rw-sub2">先週、あなたが燃やしたエネルギー</p><div class="rw-fat"><span class="rw-fat-jar"><i style="height:${Math.min(100, c.fat / 2).toFixed(0)}%"></i></span><div><small>脂肪にすると（目安）</small><b>約<span class="rw-count" data-to="${Math.round(c.fat)}">0</span>g分</b><small>${c.fat >= 5 ? `${butterSay(c.fat)}ぶん！` : "少しずつ、ちゃんと燃えてるよ"}</small></div></div>${c.honki ? `<p class="rw-sub">本気モードの計算だよ</p>` : ""}`,
     ...(dw && dw.n ? [`<span class="rw-tag">MEAL</span><h2 class="rw-h">${HONKI_DIET_LINES.reviewTitle}</h2><div class="rw-diet">${dietChartHtml(dw, null)}</div><div class="hd-sums rw-diet-sums"><div><small>ちょうどいい日</small><b>${dw.good}/${dw.n}日</b></div><div><small>1週間の赤字</small><b>${dw.total < 0 ? "−" : ""}${Math.round(Math.abs(dw.total)).toLocaleString()}kcal</b></div><div><small>脂肪にすると</small><b>約${Math.round(dw.fat)}g</b></div></div><p class="rw-sub2">${HONKI_DIET_LINES.reviewGood(dw.good)}</p>`] : []),
+    // 12/15 RESULT：食事も入れた「ほんとうに減った脂肪」。バターの箱と、重さでくらべるもの
+    ...(fr ? [`<span class="rw-tag">RESULT</span><h2 class="rw-h">先週、減った脂肪</h2><div class="rw-big rw-res"><small>約</small><span class="rw-count" data-to="${fr.fat}">0</span><small>g</small></div>${butterBoxesHtml(fr.fat, true)}<p class="rw-sub2"><b>${butterSay(fr.fat)}</b>ぶん、<br>ほんとうに減った計算だよ</p>${funWeightHtml(fr.fat)}<div class="rw-split"><div class="rw-split-bar"><i style="flex:${fr.exG};background:#f49ab8"></i><i style="flex:${fr.mealG};background:#7fcf9e"></i></div><div class="rw-split-leg"><span><i style="background:#f49ab8"></i>運動で 約${fr.exG}g</span><span><i style="background:#7fcf9e"></i>食事で 約${fr.mealG}g</span></div></div>${fr.allG > fr.fat ? `<div class="rw-total"><small>食事を記録しはじめてから、ぜんぶで</small><div class="rw-total-row"><b>約${kgText(fr.allG)}</b>${butterBoxesHtml(fr.allG, false)}</div><small>${butterSay(fr.allG)}ぶん！${funWeight(fr.allG) ? `<br>${funWeight(fr.allG).ic} ${funWeight(fr.allG).name} 約${funWeight(fr.allG).n}${funWeight(fr.allG).unit}ぶんの重さ` : ""}</small></div>` : ""}`] : []),
     `<span class="rw-tag">MESSAGE</span><h2 class="rw-h rw-final">先週の努力が、<br>ちゃんと瓶になったね</h2><div class="rw-k"><div class="kimg">${nCharacterHtml(c.lots ? "jump" : "hands")}</div><p class="rw-bub">${reviewLine(c).replace(/\n/g, "<br>")}</p></div>${shelf(false)}<button type="button" class="rw-btn">今週もいっしょにがんばろう！</button>`,
   ];
   let el = $("rw");
