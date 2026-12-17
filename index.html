@@ -133,6 +133,7 @@
         <div class="temp-start" id="temp-start"><button class="temp-start-btn" type="button" id="temp-start-btn"><span class="ts-ico">🌡</span><span><b>基礎体温もつける（やりたい人だけ）</b><small>やりたい人だけ。毎朝の体温で、排卵日がわかりやすくなるよ</small></span><span class="ts-go">›</span></button></div>
 
         <button class="period-btn" type="button" id="period-btn"></button>
+        <button class="period-spot-btn" type="button" id="period-spot-btn" hidden>少しだけで止まった（生理として数えない）</button>
         <p class="soft-note" id="period-note" hidden></p>
       </div>
 
@@ -703,6 +704,7 @@
       <h3>生理の日付を直す</h3>
       <label class="date-field"><span>始まった日</span><input type="date" id="period-start" required></label>
       <label class="date-field"><span>終わった日</span><input type="date" id="period-end"></label>
+      <label class="period-real"><input type="checkbox" id="period-real"><span>生理として数える<small>はずすと「少しだけの出血」になって、周期や次の予定の計算に入らないよ</small></span></label>
       <p class="field-error" id="period-error" hidden></p>
       <div class="modal-actions">
         <button class="text-btn danger" type="button" id="period-delete">この記録を消す</button>

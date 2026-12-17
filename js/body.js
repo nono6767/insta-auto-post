@@ -32,10 +32,14 @@ function setBody(key, field, value) {
   if (typeof checkCoinRewards === "function") checkCoinRewards(); // からだの記録のコイン（生理中はおまけ）
 }
 
+// 生理の記録（少しだけの出血 spot: true は入れない。周期・予定・排卵日の計算に使わないように）
 function periods() {
   if (!data.periods) data.periods = [];
-  return data.periods.sort((a, b) => (a.start < b.start ? -1 : 1));
+  data.periods.sort((a, b) => (a.start < b.start ? -1 : 1));
+  return data.periods.filter((p) => !p.spot);
 }
+// 12/17 少しだけの出血（生理かと思ったら、すぐ止まった）：記録は残すけど、生理としては数えない
+const spotOn = (key) => (data.periods || []).find((p) => p.spot && p.start <= key && key <= (p.end || p.start)) || null;
 const daysBetween = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 86400000);
 
 // その日を含む生理（なければ null）
@@ -113,6 +117,10 @@ function bodyBubble() {
 function predictedDropSvg() {
   return `<svg viewBox="0 0 24 24" class="drop-icon predicted" aria-label="生理の予定"><path d="M12 3c3 4.2 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 3-6.8 6-11Z" fill="#f48a8a" fill-opacity=".18" stroke="#f48a8a" stroke-width="1.6" stroke-dasharray="2.6 2"/></svg>`;
 }
+// 少しだけの出血の日：小さくて、うすいしずく
+function spotSvg() {
+  return `<svg viewBox="0 0 24 24" class="drop-icon spot" aria-label="少しだけ出血"><path d="M12 9c1.9 2.6 3.8 4.8 3.8 7a3.8 3.8 0 0 1-7.6 0c0-2.2 1.9-4.4 3.8-7Z" fill="#f48a8a" fill-opacity=".45" stroke="#f48a8a" stroke-width="1.2"/></svg>`;
+}
 function dropSvg() {
   return `<svg viewBox="0 0 24 24" class="drop-icon" aria-label="生理"><path d="M12 3c3 4.2 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 3-6.8 6-11Z" fill="#f48a8a"/><ellipse cx="9.6" cy="14" rx="1.4" ry="2.2" fill="#fff" opacity=".6"/></svg>`;
 }
@@ -142,7 +150,7 @@ function renderBody() {
       .map((f) => `<i class="gb-dot ${b[f] || "none"}"></i>`)
       .join("") + (b.poop === "yes" ? `<i class="gb-dot poop" title="お通じ"></i>` : "");
     cell.innerHTML = `<span class="wd">${WEEKDAYS[d.getDay()]}</span><span class="dn">${d.getDate()}</span>
-      <span class="mark">${periodOn(key) ? dropSvg() : predictedOn(key) ? predictedDropSvg() : ""}</span><span class="gb-dots">${dots}</span>`;
+      <span class="mark">${periodOn(key) ? dropSvg() : spotOn(key) ? spotSvg() : predictedOn(key) ? predictedDropSvg() : ""}</span><span class="gb-dots">${dots}</span>`;
     cell.addEventListener("click", () => {
       bodyDay = key;
       renderBody();
@@ -180,6 +188,8 @@ function renderPeriod() {
   const open = openPeriod();
   const onDay = periodOn(bodyDay);
   const btn = $("period-btn");
+  const spotBtn = $("period-spot-btn");
+  spotBtn.hidden = true;
   const status = $("period-status");
   const note = $("period-note");
   const whenText = bodyDay === today ? "今日" : dayLabel(bodyDay);
@@ -189,6 +199,18 @@ function renderPeriod() {
     status.innerHTML = `${dropSvg()}<span>生理中・${n}日目（${shortDate(open.start)}から）</span>`;
     btn.textContent = `${whenText}で終わった`;
     btn.className = "period-btn end";
+    // 始まってすぐ（1週間以内）なら「少しだけで止まった」を出す：生理として数えない記録にする
+    if (daysBetween(open.start, today) <= 7) {
+      spotBtn.hidden = false;
+      spotBtn.onclick = () => {
+        open.spot = true;
+        if (!open.end) open.end = open.start;
+        saveData();
+        renderBody();
+        renderAll();
+        showToast("生理として数えないようにしたよ。次の予定の計算にも入らないよ", { label: "取り消す", run: () => { delete open.spot; open.end = null; saveData(); renderBody(); renderAll(); } });
+      };
+    }
     btn.onclick = () => {
       open.end = bodyDay;
       saveData();
@@ -221,10 +243,11 @@ function renderPeriod() {
       : next.left > 0 ? `<span>次：<b>${shortDate(next.start)}ごろ</b>（あと${next.left}日）</span>`
       : next.left === 0 ? `<span>次：<b>今日ごろ</b></span>`
       : `<span>予定（${shortDate(next.start)}）より<b>${-next.left}日</b>おそい</span>`;
-    status.innerHTML = last
+    const sp = spotOn(bodyDay);
+    status.innerHTML = (sp ? `<span class="period-spot-info">${spotSvg()}この日は少しだけ出血（生理として数えていないよ）</span>` : "") + (last
       ? `<span>前回は${shortDate(last.start)}から（${daysBetween(last.start, today)}日前）</span>` +
         (next ? `<span class="period-next">${predictedDropSvg()}${nextText}</span><small class="period-guess">予測は目安だよ（記録が増えるほど、あなたに合っていくよ）</small>` : "")
-      : "まだ記録がないよ";
+      : "まだ記録がないよ");
     btn.textContent = `${whenText}、生理がきた`;
     btn.className = "period-btn start";
     btn.onclick = () => {
@@ -255,13 +278,13 @@ function renderPeriod() {
   // これまでの記録
   const list = $("period-list");
   list.replaceChildren();
-  const ps = [...periods()].reverse();
+  const ps = [...data.periods].reverse(); // 少しだけの出血もいっしょに並べる（直せるように）
   $("period-history-card").hidden = ps.length === 0;
   ps.forEach((p, i) => {
     const li = document.createElement("li");
-    li.className = "period-item";
-    const len = p.end ? `${daysBetween(p.start, p.end) + 1}日間` : "生理中";
-    const prev = ps[i + 1];
+    li.className = "period-item" + (p.spot ? " spot" : "");
+    const len = p.spot ? "少しだけの出血（数えない）" : p.end ? `${daysBetween(p.start, p.end) + 1}日間` : "生理中";
+    const prev = p.spot ? null : ps.slice(i + 1).find((x) => !x.spot);
     const gap = prev ? `・前回から${daysBetween(prev.start, p.start)}日` : "";
     li.innerHTML = `<span class="period-range"></span><span class="period-meta"></span><button class="fix-btn" type="button">直す</button>`;
     li.querySelector(".period-range").textContent = `${shortDate(p.start)}〜${p.end ? shortDate(p.end) : ""}`;
@@ -279,6 +302,7 @@ function openPeriodModal(p) {
   editingPeriod = p;
   $("period-start").value = p.start;
   $("period-end").value = p.end || "";
+  $("period-real").checked = !p.spot;
   $("period-start").max = $("period-end").max = dateKey();
   $("period-error").hidden = true;
   const del = $("period-delete");
@@ -304,6 +328,11 @@ $("period-form").addEventListener("submit", (ev) => {
   }
   editingPeriod.start = start;
   editingPeriod.end = end;
+  if ($("period-real").checked) delete editingPeriod.spot;
+  else {
+    editingPeriod.spot = true;
+    if (!editingPeriod.end) editingPeriod.end = start; // 少しだけの出血は、終わった日がないと困るので
+  }
   saveData();
   closePeriodModal();
   renderBody();

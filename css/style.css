@@ -3745,3 +3745,12 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .rw-total-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 2px 0; }
 .rw-total-row b { font-size: 24px; color: #e3a33a; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .rw-bx.big { animation: none; } }
+
+/* 12/17 少しだけの出血（生理として数えない記録） */
+.period-spot-btn { display: block; width: 100%; margin-top: 8px; padding: 10px 12px; border: 1.5px dashed #f2b3b3; border-radius: 14px; background: transparent; color: #c96f6f; font: inherit; font-size: 13.5px; font-weight: 700; }
+.period-spot-info { display: flex; align-items: center; gap: 4px; color: #c96f6f; }
+.drop-icon.spot { opacity: .95; }
+.period-item.spot .period-range, .period-item.spot .period-meta { color: #b9959a; }
+.period-real { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0 2px; font-size: 14px; font-weight: 700; text-align: left; }
+.period-real input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: #f08a8a; flex: none; }
+.period-real small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 400; color: var(--muted, #9a8a90); line-height: 1.5; }

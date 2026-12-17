@@ -127,6 +127,7 @@ function drawMonth() {
     // からだ：生理・生理の予定・排卵日の目安・妊娠しやすい時期・体調
     if (show("body")) {
       if (periodOn(key)) marks += dropSvg();
+      else if (spotOn(key)) marks += spotSvg();
       else if (predictedOn(key)) marks += predictedDropSvg();
       if (monthTab === "body") {
         if (ovs.has(key)) marks += `<span class="mc-ov" title="排卵日の目安">◎</span>`;
@@ -164,7 +165,7 @@ function drawMonthLegend() {
   const L = {
     exercise: `<span><i class="mc-jar" style="--c:#f6c1cf"></i>その日の小瓶の色</span><span><i class="mc-jar full" style="--c:#f6c1cf"></i>満タン</span>`,
     meals: `<span class="mc-hana">✿</span>おやつがまん<span><i class="mc-dot"></i>ごはんを記録</span>`,
-    body: `<span>${dropSvg()}生理</span><span>${predictedDropSvg()}予定</span><span><i class="mc-cond good"></i>体調</span><span><i class="mc-mood good">♥</i>気分</span><span class="lg-note">（緑＝Good・むらさき＝Bad）</span><span><i class="mc-poop"></i>お通じが出た日</span><span><i class="mc-temp">36.5</i>体温</span><span class="mc-ov">◎</span>排卵日の目安<span><i class="mc-fertile"></i>妊娠しやすい時期の目安</span>`,
+    body: `<span>${dropSvg()}生理</span><span>${spotSvg()}少しだけ</span><span>${predictedDropSvg()}予定</span><span><i class="mc-cond good"></i>体調</span><span><i class="mc-mood good">♥</i>気分</span><span class="lg-note">（緑＝Good・むらさき＝Bad）</span><span><i class="mc-poop"></i>お通じが出た日</span><span><i class="mc-temp">36.5</i>体温</span><span class="mc-ov">◎</span>排卵日の目安<span><i class="mc-fertile"></i>妊娠しやすい時期の目安</span>`,
   };
   const keys = monthTab === "all" ? ["exercise", "meals"] : [monthTab];
   $("month-legend").innerHTML = keys.map((k) => L[k]).join("") + (monthTab === "all" ? `<span>${dropSvg()}生理</span><span><i class="mc-cond good"></i>体調（緑＝Good・むらさき＝Bad）</span><span><i class="mc-poop"></i>お通じが出た日</span>` : "");
@@ -192,7 +193,7 @@ function drawMonthDay() {
     if (monthTab === "all") {
       const n = mealCount(ml);
       rows.push(["meals", "ごはん", `${n ? `${n}食` : "記録なし"}${ml.snack === "none" ? "・おやつがまん✿" : ml.snack === "ate" ? "・おやつ食べた" : ""}`]);
-      rows.push(["body", "からだ", `体調 ${gb(b.condition)}・気分 ${gb(b.mood)}${b.poop === "yes" ? "・お通じ" : ""}${periodOn(key) ? "・生理" : ""}${tempOf(key) != null ? `・${tempOf(key).toFixed(2)}℃` : ""}`]);
+      rows.push(["body", "からだ", `体調 ${gb(b.condition)}・気分 ${gb(b.mood)}${b.poop === "yes" ? "・お通じ" : ""}${periodOn(key) ? "・生理" : spotOn(key) ? "・少しだけ出血" : ""}${tempOf(key) != null ? `・${tempOf(key).toFixed(2)}℃` : ""}`]);
     }
     if (monthTab === "meals") {
       // ごはんのタブ：朝・昼・夜を1つずつ
