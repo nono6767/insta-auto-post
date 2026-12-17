@@ -128,8 +128,12 @@ function charmsHtml(bottle, ids, ribbonId = null, hang = null, chainAt = {}) {
   let back = "", front = "", neckN = 0, hasTop = false, baseDrop = 0, topClip = bottle.cap;
   const hangs = [];
   for (const c of charms) {
-    const gemTop = c.id === "a00" && typeof GEM_TOPS !== "undefined" && GEM_TOPS[bottle.id];
-    if (c.place === "top" && gemTop) {
+    const gemTop = c.id === "a00" && !bottle.crystal && typeof GEM_TOPS !== "undefined" && GEM_TOPS[bottle.id];
+    if (c.place === "top" && c.id === "a00" && bottle.crystal) {
+      // 12/17 クリスタルの瓶：瓶の宝石のふたを、ピンクの宝石に色がえ（瓶の絵の、ふたのところだけを重ねる）
+      front += `<img class="charm top crystal-gem" src="big/${bottle.id}.webp" alt="" style="left:0;top:0;width:100%;aspect-ratio:${bottle.w}/${bottle.h};clip-path:inset(0 0 ${(100 - bottle.cap).toFixed(1)}% 0)">`;
+      hasTop = true;
+    } else if (c.place === "top" && gemTop) {
       // 宝石のふた：その瓶用に描いた「宝石＋口＋首」の絵を、首の細いところでつなぐ（もとの瓶の上の部分はかくす）
       back += `<img class="charm top gem-top" src="${gemTop.src || `big/${bottle.id}-gem.webp`}" alt="" style="left:${gemTop.left}%;top:${gemTop.top}%;width:${gemTop.width}%;aspect-ratio:${gemTop.ar}">`;
       topClip = gemTop.clip;
