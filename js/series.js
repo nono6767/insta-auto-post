@@ -280,7 +280,7 @@ const SERIES_LIST = [
     preview: false,
     pickups: [{ start: "2026-12-06", end: "2026-12-13" }], // くるみ割り人形ガチャ（〜12/13）といっしょに終わる
     charms: [
-      { id: "kr8", name: "クララの夢チュール", w: 200, h: 196, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon", grade: "super" },
+      { id: "kr8", rfx: "sheer", name: "クララの夢チュール", w: 200, h: 196, place: "neck", pw: 56, pa: 0.3, pc: 0.5, kind: "ribbon", grade: "super" },
       // 12/6 追加（名前・レア度は 12/6 に決まった）
       { id: "nr1", name: "お菓子の国キャンディケイン", w: 200, h: 191, place: "neck", band: [0.63, 0.25, 0.58], kind: "ribbon", scale: 0.9, bottleScale: { star: 0.889 }, clip: { heart: [22, 34, 66] } },
       { id: "nr2", name: "クリスマスイブひいらぎ", w: 200, h: 183, place: "neck", band: [0.28, 0.29, 0.56], kind: "ribbon", scale: 1.1, bottleScale: { star: 0.727 } },
@@ -322,7 +322,7 @@ const SERIES_LIST = [
     color: "#c9575a",
     pickups: [{ start: "2026-11-13", end: "2026-11-19" }],
     charms: [
-      { id: "f10", name: "キトリの黒レースリボン", w: 154, h: 160, place: "neck", pw: 60, pa: 0.2, kind: "ribbon", grade: "rare" },
+      { id: "f10", name: "キトリの黒レースリボン", w: 154, h: 160, place: "neck", pw: 60, pa: 0.2, kind: "ribbon", grade: "rare", rfx: "lace" },
       { id: "f11", name: "ドゥルシネアの金刺繍リボン", w: 107, h: 160, place: "neck", pw: 54, pa: 0.16, kind: "ribbon", grade: "rare" },
     ],
   },
