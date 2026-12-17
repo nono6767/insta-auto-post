@@ -106,6 +106,96 @@ function chainAtOf(b) {
   return out;
 }
 
+// ---------- 12/17 クリスタルの瓶につけたリボンの「なじませ加工」 ----------
+// リアルなガラスの瓶（js/bigbottles.js で crystal: true）の上だと、手描きのリボンが「切り抜いて貼った」ように見えるので、
+// ・黒っぽい輪郭線を、リボン自身の色の濃いめの色に置きかえる
+// ・いちばん外のふちを少しすかす
+// ・ななめの光の帯（つや）を足す（影は css の drop-shadow）
+// リボンごとの強さ（charm の rfx。書いていなければ自動）：
+//   full：ぜんぶ / lace：黒いレースの模様を消さないように、線はそのまま / sheer：すける素材（オーガンジー・チュール）は、つやを弱く
+const RFX_SHEER_SERIES = new Set(["organza"]);
+const ribbonFxMode = (c) => c.rfx || (typeof seriesOf === "function" && RFX_SHEER_SERIES.has(seriesOf(c)) ? "sheer" : "full");
+const RFX_OPT = {
+  full: { line: true, R: 5, TH: 125, RA: 0.78, K: 0.7, sheen: 1 },
+  lace: { line: false, sheen: 0.7 },
+  sheer: { line: true, R: 4, TH: 95, RA: 0.6, K: 0.62, sheen: 0.3 },
+};
+const rfxCache = new Map();
+async function ribbonFxUrl(src, mode) {
+  const key = src + "|" + mode;
+  if (rfxCache.has(key)) return rfxCache.get(key);
+  const job = (async () => {
+    const o = new Image();
+    o.src = src;
+    await o.decode();
+    const W = o.naturalWidth, H = o.naturalHeight, op = RFX_OPT[mode] || RFX_OPT.full;
+    const cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const x = cv.getContext("2d", { willReadFrequently: true });
+    x.drawImage(o, 0, 0);
+    const d = x.getImageData(0, 0, W, H), a = d.data, sr = new Uint8ClampedArray(a);
+    const L = (i) => 0.3 * sr[i] + 0.59 * sr[i + 1] + 0.11 * sr[i + 2];
+    const R = op.R || 5;
+    for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) {
+      const i = (y * W + xx) * 4;
+      if (sr[i + 3] < 40) continue;
+      // ふち：すぐとなりが透明
+      let edge = xx === 0 || y === 0 || xx === W - 1 || y === H - 1;
+      for (let dy = -1; dy <= 1 && !edge; dy++) for (let dx = -1; dx <= 1; dx++) if (sr[((y + dy) * W + xx + dx) * 4 + 3] < 120) { edge = true; break; }
+      if (op.line) {
+        const l = L(i);
+        if (l < op.TH) {
+          let r = 0, g = 0, b = 0, sl = 0, n = 0;
+          for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+            const X = xx + dx, Y = y + dy;
+            if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+            const j = (Y * W + X) * 4;
+            if (sr[j + 3] < 120) continue;
+            const lj = L(j);
+            if (lj < 90) continue;
+            r += sr[j]; g += sr[j + 1]; b += sr[j + 2]; sl += lj; n++;
+          }
+          if (n) {
+            const ml = sl / n;
+            if (l < ml * op.RA) {
+              const t = Math.min(1, (ml * op.RA - l) / (ml * 0.4));
+              a[i] = sr[i] * (1 - t) + (r / n) * op.K * t;
+              a[i + 1] = sr[i + 1] * (1 - t) + (g / n) * op.K * t;
+              a[i + 2] = sr[i + 2] * (1 - t) + (b / n) * op.K * t;
+            }
+          }
+        }
+      }
+      if (edge) a[i + 3] = sr[i + 3] * 0.55;
+      // つや：ななめの光の帯と、上のほうのやわらかい光
+      const u = (xx / W) * 0.8 + (y / H) * 0.5;
+      const band = (Math.exp(-(((u - 0.42) / 0.09) ** 2)) * 0.42 + Math.max(0, 0.3 - y / H) * 0.5) * op.sheen;
+      const k = band * (0.4 + ((a[i] + a[i + 1] + a[i + 2]) / 765) * 0.6);
+      for (let ch = 0; ch < 3; ch++) a[i + ch] = 255 - (255 - a[i + ch]) * (1 - k);
+    }
+    x.putImageData(d, 0, 0);
+    return cv.toDataURL("image/png");
+  })().catch(() => src);
+  rfxCache.set(key, job);
+  return job;
+}
+function crystalRibbonFx(root = document) {
+  root.querySelectorAll("img[data-rfx]:not([data-rfx-done])").forEach((im) => {
+    im.dataset.rfxDone = "1";
+    const src = im.getAttribute("src");
+    ribbonFxUrl(src, im.dataset.rfx).then((url) => { im.src = url; im.classList.add("rfx-on"); });
+  });
+}
+// 画面がかわるたびに、新しく出たリボンに加工をかける
+if (typeof MutationObserver === "function") {
+  let rfxQueued = false;
+  new MutationObserver(() => {
+    if (rfxQueued) return;
+    rfxQueued = true;
+    requestAnimationFrame(() => { rfxQueued = false; crystalRibbonFx(); });
+  }).observe(document.body, { childList: true, subtree: true });
+}
+
 const CHARM_REF_W = 281;     // ★ チャームの大きさの基準の瓶の幅（まんまるの大瓶）
 const CHARM_TALL_MAX = 1.7;  // ★ 細い瓶で、基準より大きくする上限（倍）
 const RIBBON_BIG_MAX = 150;  // たっぷりリボンの、瓶の幅に対するいちばん大きい幅（%）
@@ -1397,93 +1487,3 @@ function addShelfSwipe(area, target, prevBtn, nextBtn) {
 }
 addShelfSwipe($("small-shelf"), $("small-shelf"), $("small-prev"), $("small-next"));
 addShelfSwipe(document.querySelector("#big-view .showcase"), $("shelf"), $("shelf-prev"), $("shelf-next"));
-
-// ---------- 12/17 クリスタルの瓶につけたリボンの「なじませ加工」 ----------
-// リアルなガラスの瓶（js/bigbottles.js で crystal: true）の上だと、手描きのリボンが「切り抜いて貼った」ように見えるので、
-// ・黒っぽい輪郭線を、リボン自身の色の濃いめの色に置きかえる
-// ・いちばん外のふちを少しすかす
-// ・ななめの光の帯（つや）を足す（影は css の drop-shadow）
-// リボンごとの強さ（charm の rfx。書いていなければ自動）：
-//   full：ぜんぶ / lace：黒いレースの模様を消さないように、線はそのまま / sheer：すける素材（オーガンジー・チュール）は、つやを弱く
-const RFX_SHEER_SERIES = new Set(["organza"]);
-const ribbonFxMode = (c) => c.rfx || (typeof seriesOf === "function" && RFX_SHEER_SERIES.has(seriesOf(c)) ? "sheer" : "full");
-const RFX_OPT = {
-  full: { line: true, R: 5, TH: 125, RA: 0.78, K: 0.7, sheen: 1 },
-  lace: { line: false, sheen: 0.7 },
-  sheer: { line: true, R: 4, TH: 95, RA: 0.6, K: 0.62, sheen: 0.3 },
-};
-const rfxCache = new Map();
-async function ribbonFxUrl(src, mode) {
-  const key = src + "|" + mode;
-  if (rfxCache.has(key)) return rfxCache.get(key);
-  const job = (async () => {
-    const o = new Image();
-    o.src = src;
-    await o.decode();
-    const W = o.naturalWidth, H = o.naturalHeight, op = RFX_OPT[mode] || RFX_OPT.full;
-    const cv = document.createElement("canvas");
-    cv.width = W; cv.height = H;
-    const x = cv.getContext("2d", { willReadFrequently: true });
-    x.drawImage(o, 0, 0);
-    const d = x.getImageData(0, 0, W, H), a = d.data, sr = new Uint8ClampedArray(a);
-    const L = (i) => 0.3 * sr[i] + 0.59 * sr[i + 1] + 0.11 * sr[i + 2];
-    const R = op.R || 5;
-    for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) {
-      const i = (y * W + xx) * 4;
-      if (sr[i + 3] < 40) continue;
-      // ふち：すぐとなりが透明
-      let edge = xx === 0 || y === 0 || xx === W - 1 || y === H - 1;
-      for (let dy = -1; dy <= 1 && !edge; dy++) for (let dx = -1; dx <= 1; dx++) if (sr[((y + dy) * W + xx + dx) * 4 + 3] < 120) { edge = true; break; }
-      if (op.line) {
-        const l = L(i);
-        if (l < op.TH) {
-          let r = 0, g = 0, b = 0, sl = 0, n = 0;
-          for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
-            const X = xx + dx, Y = y + dy;
-            if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
-            const j = (Y * W + X) * 4;
-            if (sr[j + 3] < 120) continue;
-            const lj = L(j);
-            if (lj < 90) continue;
-            r += sr[j]; g += sr[j + 1]; b += sr[j + 2]; sl += lj; n++;
-          }
-          if (n) {
-            const ml = sl / n;
-            if (l < ml * op.RA) {
-              const t = Math.min(1, (ml * op.RA - l) / (ml * 0.4));
-              a[i] = sr[i] * (1 - t) + (r / n) * op.K * t;
-              a[i + 1] = sr[i + 1] * (1 - t) + (g / n) * op.K * t;
-              a[i + 2] = sr[i + 2] * (1 - t) + (b / n) * op.K * t;
-            }
-          }
-        }
-      }
-      if (edge) a[i + 3] = sr[i + 3] * 0.55;
-      // つや：ななめの光の帯と、上のほうのやわらかい光
-      const u = (xx / W) * 0.8 + (y / H) * 0.5;
-      const band = (Math.exp(-(((u - 0.42) / 0.09) ** 2)) * 0.42 + Math.max(0, 0.3 - y / H) * 0.5) * op.sheen;
-      const k = band * (0.4 + ((a[i] + a[i + 1] + a[i + 2]) / 765) * 0.6);
-      for (let ch = 0; ch < 3; ch++) a[i + ch] = 255 - (255 - a[i + ch]) * (1 - k);
-    }
-    x.putImageData(d, 0, 0);
-    return cv.toDataURL("image/png");
-  })().catch(() => src);
-  rfxCache.set(key, job);
-  return job;
-}
-function crystalRibbonFx(root = document) {
-  root.querySelectorAll("img[data-rfx]:not([data-rfx-done])").forEach((im) => {
-    im.dataset.rfxDone = "1";
-    const src = im.getAttribute("src");
-    ribbonFxUrl(src, im.dataset.rfx).then((url) => { im.src = url; im.classList.add("rfx-on"); });
-  });
-}
-// 画面がかわるたびに、新しく出たリボンに加工をかける
-if (typeof MutationObserver === "function") {
-  let rfxQueued = false;
-  new MutationObserver(() => {
-    if (rfxQueued) return;
-    rfxQueued = true;
-    requestAnimationFrame(() => { rfxQueued = false; crystalRibbonFx(); });
-  }).observe(document.body, { childList: true, subtree: true });
-}
