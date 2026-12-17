@@ -3761,3 +3761,5 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .big-bottle.crystal .charm.ribbon[data-rfx]:not(.rfx-on) { opacity: 0; }
 /* 12/17 クリスタルの瓶のピンクの宝石（a00）：瓶の宝石のふたをピンクに色がえ */
 .big-bottle .charm.crystal-gem { translate: none; z-index: 2; filter: sepia(.55) saturate(2.4) hue-rotate(295deg) brightness(1.04) contrast(1.05); animation: none; }
+/* 12/17 クリスタルの瓶：中身の入っていない上のほうが、うしろの暗い色で黒っぽく見えないように、ガラスのうすい白を入れる */
+.big-bottle .glass-haze { position: absolute; inset: 0; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; background: linear-gradient(90deg, rgb(255 255 255 / .34), rgb(240 236 250 / .2) 30%, rgb(240 236 250 / .16) 50%, rgb(240 236 250 / .2) 70%, rgb(255 255 255 / .34)); }
