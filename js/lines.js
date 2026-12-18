@@ -457,10 +457,13 @@ const HONKI_DIET_LINES = {
     low: "ゆるやか",
     good: "ちょうどいい！",
     over: "赤字が大きすぎるよ。もう少し食べてね",
+    stop: "食べなさすぎ！からだに負担がかかるよ",
   },
+  // 絶対ライン（使うカロリーの25%）をこえたとき：あと何kcal食べればいいか
+  stopMore: (more, must) => `あと${Math.max(1, Math.round(more)).toLocaleString()}kcalは食べてね（${must.toLocaleString()}kcalまで）`,
   // ホームのカードの判定のチップ（短い言葉）と、その下のひとこと
-  chip: { low: "ゆるやか", good: "ちょうどいい！", over: "ちょっと大きめ" },
-  chipSub: { low: "あせらず続けよう", good: "このペースでいこう", over: "赤字が大きすぎるよ。もう少し食べてね" },
+  chip: { low: "ゆるやか", good: "ちょうどいい！", over: "ちょっと大きめ", stop: "食べなさすぎ" },
+  chipSub: { low: "あせらず続けよう", good: "このペースでいこう", over: "赤字が大きすぎるよ。もう少し食べてね", stop: "もう少し食べてね" },
   // 前の日の食事を入れ忘れたとき
   forgot: "きのうの食事がまだだよ → タップで入れる",
   // 体重とくらべる（calc：赤字から計算した減り kg、real：じっさいの減り kg）

@@ -3763,3 +3763,12 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .big-bottle .charm.crystal-gem { translate: none; z-index: 2; filter: sepia(.75) saturate(1.2) hue-rotate(305deg) brightness(1.12); /* 12/17 桜ピンク（あざやかすぎないように） */ animation: none; }
 /* 12/17 クリスタルの瓶：中身の入っていない上のほうが、うしろの暗い色で黒っぽく見えないように、ガラスのうすい白を入れる */
 .big-bottle .glass-haze { position: absolute; inset: 0; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; background: linear-gradient(90deg, rgb(255 255 255 / .34), rgb(240 236 250 / .2) 30%, rgb(240 236 250 / .16) 50%, rgb(240 236 250 / .2) 70%, rgb(255 255 255 / .34)); }
+
+/* 12/18 食べなさすぎ（赤字が使うカロリーの25%をこえた）：大きすぎ（over）よりこい赤 */
+.hd-res.stop b, .hd-hero.stop b, .hd-fold b.stop { color: #b8264a; }
+.hd-res.stop .hd-verdict, .hd-mini.stop { background: #b8264a; }
+.hd-hero.stop .hd-chip > span { background: #b8264a; color: #fff; }
+.hd-hero.stop { box-shadow: inset 0 0 0 2px #f2a7b6; }
+.hd-col i.stop, .hd-fold-week i.stop { background: #b8264a; }
+.hd-legend .stop { color: #b8264a; } .hd-legend .stop i { background: #b8264a; }
+.hd-stop-note { display: block; margin-top: 4px; font-weight: 700; color: #b8264a; }

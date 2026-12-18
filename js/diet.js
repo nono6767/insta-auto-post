@@ -17,6 +17,7 @@ const DIET_TEF = 0.1;       // 食事誘発性熱産生（食べた量の10%）
 const DIET_LOW = 240;       // 赤字の目安（ここから）
 const DIET_HIGH = 500;      // 赤字の目安（ここまで）
 const DIET_MIN_EAT = 1200;  // 食べる量の最低ライン
+const DIET_STOP_PCT = 0.25; // 12/18 絶対ライン：赤字がその日に使うカロリーの25%をこえたら「食べなさすぎ」（これより食べてね）
 const DIET_FEW_EX = 100;    // 今日の運動がこれより少ない日は「運動がまだ少ない日」（kcal）
 const DIET_PROTEIN = [1.2, 1.6]; // たんぱく質の目安（体重1kgあたりg）
 const DIET_PACE_DAYS = 14, DIET_PACE_MIN = 7;
@@ -33,6 +34,9 @@ function diet() {
 const dietEntry = (k) => { const e = diet().days[k]; return e && e.kcal > 0 ? e : null; };
 const dietExOf = (k) => data.logs.filter((l) => l.date === k).reduce((t, l) => t + honkiKcalOf(l), 0);
 const dietEatFor = (base, deficit) => Math.round((base - deficit) / (1 - DIET_TEF)); // 赤字がこの数字になる「食べる量」
+// 絶対に食べてほしい量：赤字が「使うカロリーの25%」ちょうどになる食べる量（1200kcalより少なくはしない）
+//   赤字 ≦ 25% × 使う  →  base − 0.9×食べる ≦ 0.25 ×（base ＋ 0.1×食べる） →  食べる ≧ 0.75×base ÷ 0.925
+const dietMustEat = (base) => Math.max(DIET_MIN_EAT, Math.ceil(((1 - DIET_STOP_PCT) * base) / (1 - DIET_TEF + DIET_TEF * DIET_STOP_PCT)));
 
 // その日の計算
 function dietCalc(k = dateKey()) {
@@ -42,13 +46,18 @@ function dietCalc(k = dateKey()) {
   const use = eat != null ? base + eat * DIET_TEF : null;
   const deficit = eat != null ? Math.round(use - eat) : null;
   const few = ex < DIET_FEW_EX;
+  const mustEat = dietMustEat(base);
   const target = few ? { lo: dietEatFor(base, DIET_LOW), hi: null } : { lo: dietEatFor(base, DIET_HIGH), hi: dietEatFor(base, DIET_LOW) };
+  target.lo = Math.max(target.lo, mustEat); // 目安の下のはしも、絶対ラインより下にしない
+  if (target.hi != null && target.hi < target.lo) target.hi = target.lo;
+  const cap = use != null ? use * DIET_STOP_PCT : null; // その日の絶対ライン（赤字）
   const kg = honkiWeight(k);
   return {
-    ex, base, eat, use, deficit, few, target,
+    ex, base, eat, use, deficit, few, target, mustEat, cap: cap != null ? Math.round(cap) : null,
     protein: e && e.protein >= 0 ? e.protein : null,
     proteinLo: Math.round(kg * DIET_PROTEIN[0]), proteinHi: Math.round(kg * DIET_PROTEIN[1]),
-    verdict: deficit == null ? null : deficit < DIET_LOW ? "low" : deficit <= DIET_HIGH ? "good" : "over",
+    // stop：赤字が使うカロリーの25%をこえた（食べなさすぎ）。25%が500より小さい日は、そこまでが「ちょうどいい」
+    verdict: deficit == null ? null : deficit < DIET_LOW ? "low" : deficit <= Math.min(DIET_HIGH, cap) ? "good" : deficit <= cap ? "over" : "stop",
   };
 }
 // 直近14日（今日をふくむ）のうち、食事を入れた日の赤字の平均
@@ -100,6 +109,7 @@ function dietCheck(kcal, protein) {
 // ---------- 表示のパーツ ----------
 const fmt = (n) => Math.round(n).toLocaleString();
 const dietVerdictText = (v) => HONKI_DIET_LINES.verdict[v];
+const dietStopNote = (c) => (c.verdict === "stop" ? `<small class="hd-stop-note">${HONKI_DIET_LINES.stopMore(c.mustEat - c.eat, c.mustEat)}</small>` : "");
 function dietResultHtml(c) {
   if (c.eat == null) {
     const t = c.target;
@@ -111,7 +121,7 @@ function dietResultHtml(c) {
   }
   return `<div class="hd-res ${c.verdict}"><small>今日の赤字</small>
     <b>${c.deficit < 0 ? "−" : ""}${fmt(Math.abs(c.deficit))}<small>kcal</small></b>
-    <span class="hd-verdict">${dietVerdictText(c.verdict)}</span>
+    <span class="hd-verdict">${dietVerdictText(c.verdict)}</span>${dietStopNote(c)}
     <small class="hd-calc">使う ${fmt(c.use)}（基礎代謝${fmt(diet().bmr)}＋生活${fmt(diet().neat)}＋運動${fmt(c.ex)}＋食べた量の10% ${fmt(c.eat * DIET_TEF)}）− 食べた ${fmt(c.eat)}</small></div>`;
 }
 function dietProteinHtml(c) {
@@ -179,7 +189,7 @@ function dietChartHtml(w, todayKey = dateKey()) {
   s += zone(DIET_HIGH, bottom, "#fdecef", "赤字が大きすぎ（食べ足りない）", "#d0435f");
   const pts = w.days.map((d, i) => (d.c ? [x(i), y(d.c.deficit), d] : null)).filter(Boolean);
   if (pts.length > 1) s += `<polyline points="${pts.map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`).join(" ")}" fill="none" stroke="#d9b9c6" stroke-width="1.6" stroke-dasharray="3 3"/>`;
-  const C = { low: "#6f94c4", good: "#3fa36b", over: "#e0566f" };
+  const C = { low: "#6f94c4", good: "#3fa36b", over: "#e0566f", stop: "#b8264a" };
   w.days.forEach((d, i) => {
     const cx = x(i).toFixed(1);
     if (d.c) s += `<circle cx="${cx}" cy="${y(d.c.deficit).toFixed(1)}" r="5.5" fill="${C[d.c.verdict]}" stroke="#fff" stroke-width="2"/>`;
@@ -188,7 +198,7 @@ function dietChartHtml(w, todayKey = dateKey()) {
     s += `<text x="${cx}" y="${H - 3}" text-anchor="middle" font-size="10" font-weight="${today ? 900 : 600}" fill="${today ? "#e8668f" : "#a07080"}">${today ? "今日" : WD[parseKey(d.k).getDay()]}</text>`;
   });
   // どこが何かは、グラフの下に（点とかさならないように）
-  return s + `</svg><div class="hd-legend"><span class="low"><i></i>上：ゆるやか（食べ多め）</span><span class="good"><i></i>ちょうどいい</span><span class="over"><i></i>下：赤字が大きすぎ（食べ足りない）</span></div>`;
+  return s + `</svg><div class="hd-legend"><span class="low"><i></i>上：ゆるやか（食べ多め）</span><span class="good"><i></i>ちょうどいい</span><span class="over"><i></i>下：赤字が大きすぎ（食べ足りない）</span><span class="stop"><i></i>こい赤：食べなさすぎ（使うカロリーの25%をこえた）</span></div>`;
 }
 function dietWeekHtml() {
   const w = dietWeek();
@@ -225,7 +235,7 @@ function dietWeightHtml() {
 function dietHowHtml(c) {
   const d = diet(), n = (v) => fmt(v);
   const base = d.bmr + d.neat + c.ex;
-  const lo = Math.max(DIET_MIN_EAT, dietEatFor(base, DIET_HIGH)), hi = Math.max(DIET_MIN_EAT, dietEatFor(base, DIET_LOW));
+  const lo = Math.max(DIET_MIN_EAT, c.target.lo), hi = Math.max(DIET_MIN_EAT, c.target.hi ?? c.target.lo); // 絶対ライン（mustEat）より下にはしない
   const head = `<button type="button" class="hd-how-btn" id="hd-how">📐 計算のしかた ${dietUi.how ? "︿" : "›"}</button>`;
   if (!dietUi.how) return head;
   return head + `<div class="hd-how">
@@ -245,13 +255,14 @@ function dietHowHtml(c) {
       <li>240未満は「ゆるやか」、500をこえると食べ足りなくて、筋肉や体調に負担がかかりやすい</li>
       <li>運動がまだ少ない日（運動 ${DIET_FEW_EX}kcal 未満）は、<b>赤字240</b> を目安に</li>
       <li>どんな日も、食べるのは <b>${DIET_MIN_EAT}kcal 以上</b>（最低ライン）</li>
+      <li><b>絶対ライン</b>：赤字が<b>その日に使うカロリーの25%</b>をこえたら「食べなさすぎ」。今日は <b>${n(c.mustEat)}kcal</b> より少ないとこえるよ<br><small>（25%が500より小さい日は、そこまでが「ちょうどいい」）</small></li>
     </ul>
     <p class="hd-how-t">④ 今日の食べる目安の出し方</p>
     <p class="hd-how-p">食べる量 ＝（基礎代謝＋生活活動＋運動 − ほしい赤字）÷ 0.9<br>
       <small>÷0.9 は、食べた量の10%を消化で使うぶん</small><br>
       今日：（${n(d.bmr)}＋${n(d.neat)}＋${n(c.ex)} − 500）÷0.9 ＝ ${n(dietEatFor(base, DIET_HIGH))}<br>
       　　　（${n(d.bmr)}＋${n(d.neat)}＋${n(c.ex)} − 240）÷0.9 ＝ ${n(dietEatFor(base, DIET_LOW))}<br>
-      → <b>${c.few ? `約${n(Math.max(DIET_MIN_EAT, dietEatFor(base, DIET_LOW)))}kcal` : `${n(lo)}〜${n(hi)}kcal`}</b>${lo === DIET_MIN_EAT || hi === DIET_MIN_EAT ? `（${DIET_MIN_EAT}kcal より少なくならないように）` : ""}</p>
+      → <b>${c.few ? `約${n(lo)}kcal` : `${n(lo)}〜${n(hi)}kcal`}</b>${lo === DIET_MIN_EAT || hi === DIET_MIN_EAT ? `（${DIET_MIN_EAT}kcal より少なくならないように）` : lo === c.mustEat ? `（絶対ラインより少なくならないように）` : ""}</p>
     <p class="hd-how-t">★ 運動の分は、ぜんぶ足しているよ</p>
     <p class="hd-how-p">今日の運動のカロリーは、半分ではなく<b>ぜんぶ</b>「使うカロリー」に入れています。<br>
       <small>本気モードの運動のカロリーは、もともと「運動でふえた分だけ」（何もしなくても使う分はのぞいてある）で、Apple Watch の数字で補正もしているので、そのまま足しても多すぎにならないよ</small></p>
@@ -281,7 +292,7 @@ function dietHeroHtml(c) {
     return `<div class="hd-hero before"><small>今日の食べる目安</small><b>${hi != null && hi > lo ? `${fmt(lo)}〜${fmt(hi)}` : `約${fmt(lo)}`}<i>kcal</i></b><span>${c.few ? HONKI_DIET_LINES.beforeFew : HONKI_DIET_LINES.beforeMoved}</span></div>`;
   }
   const L = HONKI_DIET_LINES;
-  return `<button type="button" class="hd-hero ${c.verdict}" id="hd-calc-btn"><span class="hd-num"><small>今日の赤字</small><b>${c.deficit < 0 ? "−" : ""}${fmt(Math.abs(c.deficit))}<i>kcal</i></b></span><span class="hd-chip"><span>${L.chip[c.verdict]}</span><small>${L.chipSub[c.verdict]}</small></span>
+  return `<button type="button" class="hd-hero ${c.verdict}" id="hd-calc-btn"><span class="hd-num"><small>今日の赤字</small><b>${c.deficit < 0 ? "−" : ""}${fmt(Math.abs(c.deficit))}<i>kcal</i></b></span><span class="hd-chip"><span>${L.chip[c.verdict]}</span><small>${c.verdict === "stop" ? L.stopMore(c.mustEat - c.eat, c.mustEat) : L.chipSub[c.verdict]}</small></span>
     ${dietUi.calc ? `<small class="hd-calc">使う ${fmt(c.use)}（基礎代謝${fmt(diet().bmr)}＋生活${fmt(diet().neat)}＋運動${fmt(c.ex)}＋食べた量の10% ${fmt(c.eat * DIET_TEF)}）− 食べた ${fmt(c.eat)}</small>` : `<small class="hd-calc">タップで内訳</small>`}</button>`;
 }
 function dietMetersHtml(c) {
