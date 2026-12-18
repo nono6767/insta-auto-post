@@ -248,6 +248,7 @@ const SERIES_LIST = [
   {
     // 12/2 追加：くまのお茶会ガチャといっしょに出るリボン（名前は仮）
     id: "jewelribbon",
+    paused: true, // 12/18 入れかえるので、いったんガチャから外す（引いたリボンはそのまま）。もどすときはこの行を消す
     type: "ribbon",
     name: "魔法の宝石リボン",
     gachaName: "宝石リボン",
@@ -416,7 +417,8 @@ function addDaysKey(key, n) {
 }
 
 // ピックアップの一覧（開始日の順）。2つ目からの期間は「復刻」
-const SERIES_PICKUPS = SERIES_LIST.flatMap((s) =>
+// paused: true のシリーズは、ガチャから外す（ピックアップ・いろいろガチャ・かけら交換・予告に出ない）。もう引いたチャームはそのまま使える
+const SERIES_PICKUPS = SERIES_LIST.filter((s) => !s.paused).flatMap((s) =>
   (s.pickups || []).map((p, i) => ({
     series: s.id,
     start: p.start,
