@@ -262,7 +262,8 @@ function charmsHtml(bottle, ids, ribbonId = null, hang = null, chainAt = {}) {
       // 瓶の下の台：瓶より少し広く、底のところに
       const w = 118;
       const hPct = (w / k) * (c.h / c.w); // 台の高さ（瓶の高さの%）
-      const top = bottle.bottom - hPct * 0.55;
+      // 12/19 クリスタルの瓶は、中身の下（bottom）がガラスの厚い底より上にあるので、絵の下のはし（foot）にそろえる
+      const top = (bottle.foot ?? bottle.bottom) - hPct * 0.55;
       back += img(c, "base", 50, top, w);
       baseDrop = Math.max(baseDrop, top + hPct - 100); // 瓶の絵の下からはみ出す分（棚にのせるときに持ち上げる）
     } else if (!hang) {

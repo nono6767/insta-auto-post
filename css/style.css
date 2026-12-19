@@ -3772,3 +3772,6 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .hd-col i.stop, .hd-fold-week i.stop { background: #b8264a; }
 .hd-legend .stop { color: #b8264a; } .hd-legend .stop i { background: #b8264a; }
 .hd-stop-note { display: block; margin-top: 4px; font-weight: 700; color: #b8264a; }
+/* 12/19 名前の札：iPhone では額縁の外にはみ出した部分が切れて見えないので、額縁の上の金のふちの中にのせる（上のふちを少し太くする） */
+#big-view .showcase { margin-top: 0; padding-top: 18px; }
+#big-view .showcase-title { top: 2px; translate: -50% 0; }
