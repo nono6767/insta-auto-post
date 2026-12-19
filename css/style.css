@@ -3775,3 +3775,6 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 /* 12/19 名前の札：iPhone では額縁の外にはみ出した部分が切れて見えないので、額縁の上の金のふちの中にのせる（上のふちを少し太くする） */
 #big-view .showcase { margin-top: 0; padding-top: 18px; }
 #big-view .showcase-title { top: 2px; translate: -50% 0; }
+/* 12/19 クリスタルの瓶の車輪：シールっぽく見えないように、くすませずに影を落とす（加工がすむまでは出さない） */
+.big-bottle.crystal .charm.base { filter: saturate(1.05) contrast(1.06) drop-shadow(0 2px 1.5px rgb(40 15 25 / .5)) drop-shadow(0 5px 6px rgb(40 15 25 / .25)); }
+.big-bottle.crystal .charm.base[data-rfx]:not(.rfx-on) { opacity: 0; }
