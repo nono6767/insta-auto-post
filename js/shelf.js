@@ -119,7 +119,6 @@ const RFX_OPT = {
   full: { line: true, R: 5, TH: 125, RA: 0.78, K: 0.7, sheen: 1 },
   lace: { line: false, sheen: 0.7 },
   sheer: { line: true, R: 4, TH: 95, RA: 0.6, K: 0.62, sheen: 0.3 },
-  metal: { line: true, R: 4, TH: 110, RA: 0.7, K: 0.66, sheen: 0.75 }, // 12/19 馬車の車輪
 };
 const rfxCache = new Map();
 async function ribbonFxUrl(src, mode) {
@@ -266,8 +265,7 @@ function charmsHtml(bottle, ids, ribbonId = null, hang = null, chainAt = {}) {
       const hPct = (w / k) * (c.h / c.w); // 台の高さ（瓶の高さの%）
       // 12/19 クリスタルの瓶は、中身の下（bottom）がガラスの厚い底より上にあるので、絵の下のはし（foot）にそろえる
       const top = (bottle.foot ?? bottle.bottom) - hPct * 0.55;
-      // クリスタルの瓶：車輪もリボンと同じ「なじませ加工」（シールっぽく見えないように）
-      back += bottle.crystal ? img(c, "base", 50, top, w).replace('<img class="charm base"', '<img data-rfx="metal" class="charm base"') : img(c, "base", 50, top, w);
+      back += img(c, "base", 50, top, w);
       baseDrop = Math.max(baseDrop, top + hPct - 100); // 瓶の絵の下からはみ出す分（棚にのせるときに持ち上げる）
     } else if (!hang) {
       hangs.push(c); // 場所の指定がないとき（見本など）は、前と同じ並べ方
@@ -627,6 +625,10 @@ function drawShelf() {
   $("shelf-empty").hidden = bigs.length > 0;
   $("shelf-nav").hidden = pages <= 1;
   $("shelf-page").textContent = `${shelfPage + 1} / ${pages}`;
+  // 12/19 名前の札：2ページ目からは「My Collection Ⅱ」のように、何ページ目かをローマ数字で
+  const ROMAN = ["", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ", "Ⅸ", "Ⅹ", "Ⅺ", "Ⅻ"];
+  const titleEl = document.querySelector("#big-view .showcase-title span");
+  if (titleEl) titleEl.textContent = shelfPage > 0 ? `My Collection ${ROMAN[shelfPage + 1] || shelfPage + 1}` : "My Collection";
   $("shelf-prev").disabled = shelfPage === 0;
   $("shelf-next").disabled = shelfPage >= pages - 1;
   drawSmallShelf();
