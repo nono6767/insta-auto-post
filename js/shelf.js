@@ -1195,6 +1195,8 @@ function pickCharm(id) {
   if (!isHangCharm(c)) {
     // 首・ふた・台につけるものは、場所はえらばない（もう一度押すとはずす）
     if (otherChoice.includes(id)) (otherChoice = otherChoice.filter((x) => x !== id)), (pickNote = `${q(c)}をはずしたよ`);
+    // 12/19 台（車輪）は1つだけ：ほかの台をつけていたら、入れかえる
+    else if (c.place === "base" && otherChoice.some((x) => (charmById(x) || {}).place === "base")) (otherChoice = [...otherChoice.filter((x) => (charmById(x) || {}).place !== "base"), id]), (pickNote = `${q(c)}にかえたよ`);
     else if (allChoice().length >= CHARM_MAX) return showToast(`チャームはぜんぶで${CHARM_MAX}個までだよ。どれかをはずしてね`);
     else (otherChoice = [...otherChoice, id]), (pickNote = `${q(c)}をつけたよ`);
     updateCharmPreview();

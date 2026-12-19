@@ -39,7 +39,8 @@ const CHARMS = [
   { id: "a02", name: "ティアラとハート", w: 131, h: 114, place: "neck", band: [0.36, 0.06, 0.72] },
   { id: "a03", name: "パールのネックレス", w: 110, h: 68, place: "neck", pw: 56, pa: 0.15 },
   { id: "a04", name: "バラとかぎ", w: 151, h: 165, place: "neck", pw: 64, pa: 0.15 },
-  { id: "a07", name: "馬車の車輪", w: 160, h: 54, place: "base", src: "charms/a07-platinum.svg", grade: "rare" }, // 台も特別なのでレア。 // 12/19 プラチナの金属フレームの車輪（線で描いた絵なので、大きくしてもくっきり）。前の絵は charms/a07-clear.webp
+  { id: "a07", name: "プラチナの馬車の車輪", w: 160, h: 54, place: "base", src: "charms/a07-platinum.svg", grade: "rare" }, // 台も特別なのでレア。 // 12/19 プラチナの金属フレームの車輪（線で描いた絵なので、大きくしてもくっきり）。前の絵は charms/a07-clear.webp
+  { id: "a07g", name: "金の馬車の車輪", w: 160, h: 54, place: "base", src: "charms/a07-gold.svg", grade: "rare" }, // 12/19 金の金属フレームの車輪（プラチナとどちらか1つ）
   { id: "a09", name: "リボンとガラスのくつ", w: 160, h: 150, place: "neck", band: [0.66, 0.21, 0.37] },
   { id: "a10a", name: "羽根とリボン", w: 181, h: 151, place: "neck", band: [0.55, 0.07, 0.41] },
   { id: "a10b", name: "月のネックレス", w: 183, h: 109, place: "neck", pw: 70, pa: 0.15 },
