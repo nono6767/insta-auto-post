@@ -9,8 +9,8 @@
 // ★ プログラムを直したら CODE_VERSION を、今ある画像を描き直したら IMAGE_VERSION を、必ず1つ上げる（描き直したファイルは下の IMAGE_UPDATED にも書く）。
 //   （新しい画像を足しただけなら IMAGE_VERSION はそのまま。足した分だけダウンロードされる）
 importScripts("js/bottles.js", "js/bigbottles.js", "js/series.js");
-const CODE_VERSION = 486;
-const IMAGE_VERSION = 27;
+const CODE_VERSION = 487;
+const IMAGE_VERSION = 28;
 const CODE_CACHE = `n-app-cache-v${CODE_VERSION}`;
 const IMAGE_CACHE = `n-app-images-v${IMAGE_VERSION}`;
 
@@ -70,7 +70,7 @@ const isImage = (path) => /\.(webp|png|jpe?g|gif|svg)$/i.test(path);
 //   ・IMAGE_UPDATED にない画像は、前の版で保存したものを新しい保存場所に写すだけ（ダウンロードしない）
 //   ・IMAGE_UPDATED の画像と、まだ保存していない画像は、使うときに取りに行く
 //   （前は、版が変わるたびに画像をぜんぶダウンロードし直していて、終わるまで新しい版に切りかわらなかった）
-const IMAGE_UPDATED = ["round", "heart", "star", "pear", "pumpkin", "tall", "diamond", "dome", "drop"].flatMap((id) => [`big/${id}.webp`, `big/${id}-mask.webp`]); // 12/20 大瓶の絵と中身の範囲
+const IMAGE_UPDATED = ["big/pumpkin.webp"]; // 12/20 かぼちゃのまん中の線を明るく
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
