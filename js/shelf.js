@@ -540,6 +540,9 @@ function bigBottleHtml(b) {
   const lbox = `top:${(liqTop - eh / 2).toFixed(2)}%;height:${eh.toFixed(2)}%`;
   const liquidFx = `<span class="lq-surface" style="${lbox}"></span><span class="lq-rim" style="${lbox}"></span><span class="lq-glow" style="left:26%;top:${(liqTop + fillH * 0.22).toFixed(2)}%"></span>`
     + `<span class="lq-base" style="bottom:${(100 - bottle.bottom - 0.5).toFixed(2)}%"></span><span class="lq-caustic" style="bottom:${(100 - bottle.bottom + 2.5 + 4.5).toFixed(2)}%"></span>`; // 屈折の帯は、底のたまりのすぐ上
+  // 12/20 edgeFade の瓶：中身のサイドと下を、少し透けたように明るく
+  const edgeFx = bottle.edgeFade ? (() => { const lt = liqTop, cy = (lt + bottle.bottom) / 2, ry = (bottle.bottom - lt) / 2;
+    return `<span class="lq-edge" style="background:radial-gradient(ellipse 52% ${(ry * 1.25).toFixed(1)}% at 50% ${(cy - ry * 0.12).toFixed(1)}%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / .12) 78%, rgb(255 255 255 / .34) 100%), linear-gradient(to top, rgb(255 255 255 / .3) ${(100 - bottle.bottom).toFixed(1)}%, rgb(255 255 255 / 0) ${(100 - bottle.bottom + ry * 0.55).toFixed(1)}%)"></span>`; })() : "";
   const lc = colors[colors.length - 1] || colors[0];
   const glitter = glitterHtml(bottle.bottom - fillH, bottle.bottom, seedOf((b.id || b.bottle) + "g"));
   // おやつを食べなかった日の星（合成した小瓶の合計。液体の中に浮かぶ。星の大きさ：瓶の高さの8.5%）
@@ -553,7 +556,7 @@ function bigBottleHtml(b) {
   const layered = !one && b.layers.length > 1; // 12/12 層の大瓶：層ごとの色をはっきり（同じ色でぬる液体の光は使わない）
   return `<div class="bottle big-bottle${drop > 0 ? " has-base" : ""}${layered ? " layered" : ""}${bottle.crystal ? " crystal" : ""}" style="aspect-ratio:${bottle.w}/${bottle.h}${lift};--lc:${lc}">
 ${bottle.crystal ? `<div class="glass-haze" aria-hidden="true" style="-webkit-mask-image:${mask};mask-image:${mask}"></div>` : ""}
-    <div class="liquid" style="-webkit-mask-image:${mask};mask-image:${mask}">${layers}${liquidFx}${flowers}</div>
+    <div class="liquid" style="-webkit-mask-image:${mask};mask-image:${mask}">${layers}${liquidFx}${edgeFx}${flowers}</div>
     <img class="glass" src="big/${bottle.id}.webp" alt="" width="${bottle.w}" height="${bottle.h}"${charms.hasTop ? ` style="clip-path:inset(${charms.topClip ?? bottle.cap}% 0 0 0)"` : ""}>
     <div class="liquid glitter-box" aria-hidden="true" style="-webkit-mask-image:${mask};mask-image:${mask}">${glitter}</div>
     ${charms.html}

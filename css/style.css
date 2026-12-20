@@ -3775,3 +3775,6 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 /* 12/19 名前の札：iPhone では額縁の外にはみ出した部分が切れて見えないので、額縁の上の金のふちの中にのせる（上のふちを少し太くする） */
 #big-view .showcase { margin-top: 0; padding-top: 18px; }
 #big-view .showcase-title { top: 2px; translate: -50% 0; }
+/* 12/20 クリスタルの瓶：中身は透明な「まど」だけに入るので、ガラスの色はおとさない（ふたは絵の中でおさえてある） */
+.big-bottle.crystal .glass { filter: none; }
+.big-bottle .lq-edge { position: absolute; inset: 0; pointer-events: none; }
