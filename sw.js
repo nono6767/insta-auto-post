@@ -9,8 +9,8 @@
 // ★ プログラムを直したら CODE_VERSION を、今ある画像を描き直したら IMAGE_VERSION を、必ず1つ上げる（描き直したファイルは下の IMAGE_UPDATED にも書く）。
 //   （新しい画像を足しただけなら IMAGE_VERSION はそのまま。足した分だけダウンロードされる）
 importScripts("js/bottles.js", "js/bigbottles.js", "js/series.js");
-const CODE_VERSION = 488;
-const IMAGE_VERSION = 29;
+const CODE_VERSION = 489;
+const IMAGE_VERSION = 30;
 const CODE_CACHE = `n-app-cache-v${CODE_VERSION}`;
 const IMAGE_CACHE = `n-app-images-v${IMAGE_VERSION}`;
 
@@ -70,7 +70,7 @@ const isImage = (path) => /\.(webp|png|jpe?g|gif|svg)$/i.test(path);
 //   ・IMAGE_UPDATED にない画像は、前の版で保存したものを新しい保存場所に写すだけ（ダウンロードしない）
 //   ・IMAGE_UPDATED の画像と、まだ保存していない画像は、使うときに取りに行く
 //   （前は、版が変わるたびに画像をぜんぶダウンロードし直していて、終わるまで新しい版に切りかわらなかった）
-const IMAGE_UPDATED = ["round", "heart", "star", "pear", "diamond", "dome", "drop"].flatMap((id) => [`big/${id}.webp`, `big/${id}-mask.webp`]); // 12/20 7本を、かぼちゃ・すらっとと同じ形に
+const IMAGE_UPDATED = ["big/tall.webp", "big/tall-mask.webp"]; // 12/20 すらっとの中身の下の角を丸く
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
