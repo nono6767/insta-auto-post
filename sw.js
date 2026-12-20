@@ -6,10 +6,10 @@
 //   新しい版が出たら（CODE_VERSION が変わったら）、プログラムの分だけダウンロードし直す。
 // ・アプリを開くたびの通信は、新しい版があるかの確認（このファイル）だけ。
 //
-// ★ プログラムを直したら CODE_VERSION を、今ある画像を描き直したら IMAGE_VERSION を、必ず1つ上げる。
+// ★ プログラムを直したら CODE_VERSION を、今ある画像を描き直したら IMAGE_VERSION を、必ず1つ上げる（描き直したファイルは下の IMAGE_UPDATED にも書く）。
 //   （新しい画像を足しただけなら IMAGE_VERSION はそのまま。足した分だけダウンロードされる）
 importScripts("js/bottles.js", "js/bigbottles.js", "js/series.js");
-const CODE_VERSION = 484;
+const CODE_VERSION = 485;
 const IMAGE_VERSION = 26;
 const CODE_CACHE = `n-app-cache-v${CODE_VERSION}`;
 const IMAGE_CACHE = `n-app-images-v${IMAGE_VERSION}`;
@@ -66,21 +66,29 @@ const IMAGE_FILES = [
 ];
 const isImage = (path) => /\.(webp|png|jpe?g|gif|svg)$/i.test(path);
 
+// 12/20 画像を描き直したときは IMAGE_VERSION を上げて、描き直したファイルを IMAGE_UPDATED に書く
+//   ・IMAGE_UPDATED にない画像は、前の版で保存したものを新しい保存場所に写すだけ（ダウンロードしない）
+//   ・IMAGE_UPDATED の画像と、まだ保存していない画像は、使うときに取りに行く
+//   （前は、版が変わるたびに画像をぜんぶダウンロードし直していて、終わるまで新しい版に切りかわらなかった）
+const IMAGE_UPDATED = ["big/round.webp", "big/heart.webp", "big/star.webp", "big/pear.webp", "big/pumpkin.webp", "big/tall.webp", "big/diamond.webp", "big/dome.webp", "big/drop.webp"];
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       // プログラム：この版のものを、必ず最新でダウンロードして保存
       const code = await caches.open(CODE_CACHE);
       await code.addAll(CODE_FILES.map((f) => new Request(f, { cache: "reload" })));
-      // 画像：まだ保存していないものだけダウンロード（前の版で保存した画像はそのまま使う）
+      // 画像：前の版の保存分から、描き直していないものを写す（スマホの中だけで終わるので速い）
       const images = await caches.open(IMAGE_CACHE);
-      for (const f of IMAGE_FILES) {
-        if (!(await images.match(f))) {
-          try {
-            await images.add(new Request(f, { cache: "reload" }));
-          } catch (e) {
-            // 1枚失敗しても、使うときにもう一度取りに行く
-          }
+      const updated = new Set(IMAGE_UPDATED.map((f) => new URL(f, self.registration.scope).href));
+      for (const k of await caches.keys()) {
+        if (!k.startsWith("n-app-images-") || k === IMAGE_CACHE) continue;
+        const old = await caches.open(k);
+        for (const req of await old.keys()) {
+          const u = new URL(req.url); u.search = "";
+          if (updated.has(u.href) || (await images.match(req))) continue;
+          const res = await old.match(req);
+          if (res) await images.put(req, res);
         }
       }
     })()
@@ -105,6 +113,13 @@ self.addEventListener("activate", (event) => {
     )
   );
   self.clients.claim();
+  // まだ保存していない画像は、うしろでゆっくり取っておく（終わらなくても、使うときに取りに行くので大丈夫）
+  (async () => {
+    const images = await caches.open(IMAGE_CACHE);
+    for (const f of IMAGE_FILES) {
+      try { if (!(await images.match(f))) await images.add(new Request(f, { cache: "no-cache" })); } catch (e) {}
+    }
+  })();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -118,7 +133,7 @@ self.addEventListener("fetch", (event) => {
       caches.open(IMAGE_CACHE).then(async (c) => {
         const hit = await c.match(req, { ignoreSearch: true });
         if (hit) return hit;
-        const res = await fetch(req);
+        const res = await fetch(req.url, { cache: "no-cache" }); // 描き直した画像も、古いものが出ないように確かめて取る
         if (res.ok) c.put(req, res.clone());
         return res;
       })
