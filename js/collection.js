@@ -4,7 +4,7 @@
 //   1冊目：はじまりの宝物庫（今までのボルドー×金）
 //   2冊目：月光の宝物庫（ネイビー×シルバー・青白い光）／3冊目：エメラルドの宝物庫（深緑×シャンパン）／4冊目：星雲の宝物庫（ラベンダー×淡い金）
 //   5冊目からは、2〜4冊目の色をくり返す
-// ・新しい冊に入ったら1回だけ：前の冊が光って「COMPLETE」→ 扉がしまる →「タップしてひらく」→ 扉がひらいて新しい冊
+// ・9本そろったら1回だけ（12/22 10本目ではなく9本目。新しい冊はからっぽでひらく）：前の冊が光って「COMPLETE」→ 扉がしまる →「タップしてひらく」→ 扉がひらいて新しい冊
 //   見たかどうかは data.collectionSeen（ひらいた冊の数。はじめは1）
 // =========================================================
 
@@ -42,9 +42,9 @@ const collectionWait = (ms) => new Promise((r) => setTimeout(r, collectionReduce
 async function checkCollectionOpen(replay = null) {
   const view = $("big-view");
   if (collectionBusy || !view || view.hidden) return;
-  const pages = Math.max(1, Math.ceil(bigBottlesOldestFirst().length / SHELF_PER_PAGE));
   if (data.collectionSeen == null) data.collectionSeen = 1;
-  if (replay == null && pages <= data.collectionSeen) return;
+  const done = Math.floor(bigBottlesOldestFirst().length / SHELF_PER_PAGE); // 9本そろった冊の数
+  if (replay == null && done < data.collectionSeen) return;
   collectionBusy = true;
   const next = replay != null ? replay : data.collectionSeen; // ひらく冊（0から数えたページ）
   const showcase = view.querySelector(".showcase");
@@ -106,6 +106,7 @@ async function checkCollectionOpen(replay = null) {
     plaque.remove(); tap.remove();
     // ③ 扉がひらいて、新しい冊
     setText(head.innerHTML, "");
+    if (replay == null) { data.collectionSeen = next + 1; saveData(); } // 先に記録（からっぽの新しい冊を、ページにするため）
     shelfPage = next;
     drawShelf();
     layer.classList.add("th-" + room.key);
@@ -114,7 +115,6 @@ async function checkCollectionOpen(replay = null) {
     showcase.append(light);
     door.classList.add("open");
     if (typeof sfx === "function") sfx("gachaRare");
-    if (replay == null) { data.collectionSeen = next + 1; saveData(); }
     await collectionWait(1900);
     door.remove();
     setText(`<small>COLLECTION ${collectionRoman(next + 1)}</small><b class="co-shine">${room.icon} ${room.name}</b>`, `<h2>オープン！</h2><p>また1本ずつ、ここに宝物をならべていこうね</p><button type="button" class="co-btn">宝物庫へ</button>`);
@@ -129,7 +129,7 @@ async function checkCollectionOpen(replay = null) {
     setTimeout(() => layer.remove(), 500);
     collectionBusy = false;
   }
-  if (replay == null && Math.max(1, Math.ceil(bigBottlesOldestFirst().length / SHELF_PER_PAGE)) > data.collectionSeen) checkCollectionOpen();
+  if (replay == null && Math.floor(bigBottlesOldestFirst().length / SHELF_PER_PAGE) >= data.collectionSeen) checkCollectionOpen();
 }
 
 // 棚をかくたびに、色と名前をつけて、新しい冊がないか見る
@@ -144,8 +144,8 @@ async function checkCollectionOpen(replay = null) {
 
 // 設定の「大瓶の宝物庫の演出」：大瓶の棚をひらいて、いちばん新しい冊の演出をもう一度
 $("settings-collection").addEventListener("click", () => {
-  const pages = Math.max(1, Math.ceil(bigBottlesOldestFirst().length / SHELF_PER_PAGE));
-  if (pages < 2) return showToast(`大瓶が${SHELF_PER_PAGE + 1}本になって、2冊目に入ると見られるよ`);
+  const pages = bigShelfPages();
+  if (pages < 2) return showToast(`大瓶が${SHELF_PER_PAGE}本そろって、2冊目がひらくと見られるよ`);
   if (typeof closeSettings === "function") closeSettings();
   const tab = [...document.querySelectorAll(".tabbar button")].find((b) => b.textContent.includes("瓶の棚"));
   if (tab) tab.click();

@@ -567,9 +567,11 @@ function bigBottleHtml(b) {
 const bigBottlesOldestFirst = () =>
   [...(data.bigBottles || [])].sort((a, b) => (a.date === b.date ? (a.ts || 0) - (b.ts || 0) : a.date < b.date ? -1 : 1));
 
+// 大瓶の棚のページ数。12/22 9本そろって新しい宝物庫をひらいたあとは、からっぽの新しい冊もページにする（js/collection.js の data.collectionSeen）
+const bigShelfPages = (n = bigBottlesOldestFirst().length) => Math.max(1, Math.ceil(n / SHELF_PER_PAGE), Math.min(data.collectionSeen || 1, Math.floor(n / SHELF_PER_PAGE) + 1));
 function drawShelf() {
   const bigs = bigBottlesOldestFirst();
-  const pages = Math.max(1, Math.ceil(bigs.length / SHELF_PER_PAGE));
+  const pages = bigShelfPages(bigs.length);
   if (shelfPage === null || shelfPage >= pages) shelfPage = pages - 1; // はじめは、いちばん新しい棚
   const today = dateKey();
 
