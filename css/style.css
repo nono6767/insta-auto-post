@@ -3778,3 +3778,11 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 /* 12/20 クリスタルの瓶：中身は透明な「まど」だけに入るので、ガラスの色はおとさない（ふたは絵の中でおさえてある） */
 .big-bottle.crystal .glass { filter: none; }
 .big-bottle .lq-edge { position: absolute; inset: 0; pointer-events: none; }
+
+/* 12/22 プラスの日（赤字がマイナス）：オレンジ。あと何kcal動けばプラマイゼロか */
+.hd-res.plus b, .hd-hero.plus b, .hd-fold b.plus { color: #d98a2b; }
+.hd-res.plus .hd-verdict, .hd-mini.plus { background: #e39a3b; }
+.hd-hero.plus .hd-chip > span { background: #fff0dc; color: #c27616; }
+.hd-col i.plus, .hd-fold-week i.plus { background: #e39a3b; }
+.hd-legend .plus { color: #c27616; } .hd-legend .plus i { background: #e39a3b; }
+.hd-plus-note { display: block; margin-top: 4px; font-weight: 700; color: #c27616; }
