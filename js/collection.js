@@ -48,52 +48,64 @@ async function checkCollectionOpen(replay = null) {
   collectionBusy = true;
   const next = replay != null ? replay : data.collectionSeen; // ひらく冊（0から数えたページ）
   const showcase = view.querySelector(".showcase");
+  const room = collectionRoom(next) || COLLECTION_ROOMS[0];
+  // 画面ぜんたいの舞台：暗い幕・金の粉・上と下の文字（ショーケースだけ前に出す）
+  const layer = document.createElement("div");
+  layer.className = "co-layer";
+  const rain = Array.from({ length: 34 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${((i * 0.23) % 3).toFixed(2)}s;animation-duration:${(2.6 + (i % 5) * 0.5).toFixed(1)}s;--s:${(0.6 + (i % 4) * 0.25).toFixed(2)}"></i>`).join("");
+  layer.innerHTML = `<div class="co-back"></div><div class="co-rain">${rain}</div><div class="co-head"></div><div class="co-foot"></div>`;
+  document.body.append(layer);
+  const head = layer.querySelector(".co-head"), foot = layer.querySelector(".co-foot");
+  const waitTap = (btn, also) => new Promise((r) => { let done = false; const go = () => { if (done) return; done = true; r(); }; btn.addEventListener("click", go); if (also) also.addEventListener("click", go); });
   try {
-    // ① 前の冊が光って COMPLETE
+    // ① 前の冊がコンプリート
     shelfPage = next - 1;
     drawShelf();
-    showcase.scrollIntoView({ block: "center", behavior: collectionReduceMotion() ? "auto" : "smooth" });
+    showcase.style.setProperty("--co-w", showcase.offsetWidth + "px");
+    showcase.style.setProperty("--co-h", showcase.offsetHeight + "px");
+    document.body.classList.add("co-on");
+    await collectionWait(80);
+    layer.classList.add("show");
     view.classList.add("fx-complete");
-    const banner = document.createElement("div");
-    banner.className = "fx-banner";
-    banner.innerHTML = `<small>COLLECTION ${collectionRoman(next)}</small><b>COMPLETE</b><em>${collectionName(next - 1)} ── ${SHELF_PER_PAGE}本 そろったよ</em>`;
-    showcase.append(banner);
-    if (typeof sfx === "function") sfx("fanfare", { soft: true });
-    await collectionWait(4200);
-    // ② 扉がしまる
-    banner.remove();
+    head.innerHTML = `<small>COLLECTION ${collectionRoman(next)}</small><b class="co-shine">COMPLETE!</b>`;
+    foot.innerHTML = `<h2>${collectionName(next - 1)}<br>コンプリート！</h2><p>大瓶が${SHELF_PER_PAGE}本そろったよ。ここまでの毎日が、ぜんぶ宝物だね</p><button type="button" class="co-btn">次の宝物庫へ ›</button>`;
+    if (typeof sfx === "function") sfx("fanfareBig");
+    await waitTap(foot.querySelector(".co-btn"));
+    // ② 扉がしまって、新しいショーケースが届く
     view.classList.remove("fx-complete");
     const door = document.createElement("div");
     door.className = "fx-door";
     door.innerHTML = `<i></i><i></i>`;
     showcase.append(door);
+    head.innerHTML = `<small>NEW SHOWCASE</small><b>Collection ${collectionRoman(next + 1)}</b>`;
+    foot.innerHTML = `<p>新しいショーケースが届いたよ</p><button type="button" class="co-btn co-tap">✦ 扉をひらく ✦</button>`;
     await collectionWait(60);
     door.classList.add("shut");
-    await collectionWait(1300);
-    const plaque = document.createElement("p");
-    plaque.className = "fx-plaque";
-    plaque.innerHTML = `Collection ${collectionRoman(next + 1)}<small>新しいショーケースが届いたよ</small>`;
-    const tap = document.createElement("button");
-    tap.type = "button";
-    tap.className = "fx-tap";
-    tap.textContent = "✦ タップしてひらく ✦";
-    showcase.append(plaque, tap);
-    await new Promise((r) => { const go = () => { door.removeEventListener("click", go); r(); }; tap.addEventListener("click", go, { once: true }); door.addEventListener("click", go); });
+    if (typeof sfx === "function") sfx("shake");
+    await waitTap(foot.querySelector(".co-btn"), door);
     // ③ 扉がひらいて、新しい冊
-    plaque.remove(); tap.remove();
+    foot.innerHTML = "";
     shelfPage = next;
     drawShelf();
+    layer.classList.add("th-" + room.key);
     const light = document.createElement("div");
-    light.className = "fx-light th-" + (collectionRoom(next) || {}).key;
+    light.className = "fx-light th-" + room.key;
     showcase.append(light);
     door.classList.add("open");
-    if (typeof sfx === "function") sfx("kiran", { soft: true });
+    if (typeof sfx === "function") sfx("gachaRare");
     if (replay == null) { data.collectionSeen = next + 1; saveData(); }
-    await collectionWait(2400);
+    await collectionWait(1900);
+    door.remove();
+    head.innerHTML = `<small>COLLECTION ${collectionRoman(next + 1)}</small><b class="co-shine">${room.icon} ${room.name}</b>`;
+    foot.innerHTML = `<h2>オープン！</h2><p>また1本ずつ、ここに宝物をならべていこうね</p><button type="button" class="co-btn">宝物庫へ</button>`;
     light.classList.add("fade");
-    await collectionWait(1500);
+    await waitTap(foot.querySelector(".co-btn"));
     door.remove(); light.remove();
   } finally {
+    layer.classList.remove("show");
+    document.body.classList.remove("co-on");
+    view.classList.remove("fx-complete");
+    setTimeout(() => layer.remove(), 500);
     collectionBusy = false;
   }
   if (replay == null && Math.max(1, Math.ceil(bigBottlesOldestFirst().length / SHELF_PER_PAGE)) > data.collectionSeen) checkCollectionOpen();
