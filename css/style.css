@@ -3863,12 +3863,12 @@ img:not([src^="blob:"]) { -webkit-touch-callout: none; -webkit-user-select: none
 .co-head b { display: block; font-size: 34px; letter-spacing: .08em; font-style: italic; line-height: 1.2; animation: fx-pop .7s cubic-bezier(.2, 1.4, .4, 1) both; }
 .co-shine { background: linear-gradient(100deg, #f6d68a 20%, #fff8df 40%, #f6d68a 60%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fx-pop .7s cubic-bezier(.2, 1.4, .4, 1) both, co-shine 2.4s linear infinite !important; }
 @keyframes co-shine { to { background-position: -250% 0; } }
-.co-foot { position: absolute; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 8px; padding: 0 20px; text-align: center; color: #fff4dc; text-shadow: 0 1px 8px rgb(0 0 0 / .7); }
+.co-foot { position: absolute; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 6px; padding: 0 20px; text-align: center; color: #fff4dc; text-shadow: 0 1px 8px rgb(0 0 0 / .7); }
 .co-foot h2 { margin: 0; font-size: 21px; line-height: 1.35; color: #ffe7a8; animation: fx-pop .6s both; }
 .co-foot p { margin: 0; font-size: 13px; line-height: 1.6; }
 .co-btn { pointer-events: auto; margin-top: 4px; padding: 12px 26px; border-radius: 99px; border: 1px solid #f6e3b0; background: linear-gradient(#d8b46e, #a87e3e); color: #fff; font: 800 15px sans-serif; letter-spacing: .06em; box-shadow: 0 0 18px rgb(255 215 140 / .55); animation: fx-breathe 1.8s ease-in-out infinite; }
-body.co-on #big-view .showcase { position: fixed; z-index: 91; left: 50%; top: 46%; width: var(--co-w); margin: 0; translate: -50% -50%;
-  scale: min(.58, calc((100vh - 360px) / var(--co-h))); transition: scale .6s; }
+body.co-on #big-view .showcase { position: fixed; z-index: 91; left: 50%; top: calc(88px + (100vh - 88px - 196px) / 2); width: var(--co-w); margin: 0; translate: -50% -50%;
+  scale: min(.9, calc((100vh - 88px - 196px - 12px) / var(--co-h)), calc((100vw - 24px) / var(--co-w))); transition: scale .6s; }
 body.co-on .tabbar, body.co-on .topbar { visibility: hidden; }
 #big-view.fx-complete .showcase { box-shadow: 0 0 0 2px rgb(255 230 160 / .6), 0 0 40px rgb(255 210 140 / .55), 0 6px 18px rgb(110 50 70 / .25); }
 @media (prefers-reduced-motion: reduce) { .co-rain { display: none; } .co-head b, .co-shine, .co-foot h2, .co-btn { animation: none !important; } }
