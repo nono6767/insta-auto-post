@@ -56,6 +56,16 @@ async function checkCollectionOpen(replay = null) {
   layer.innerHTML = `<div class="co-back"></div><div class="co-rain">${rain}</div><div class="co-head"></div><div class="co-foot"></div>`;
   document.body.append(layer);
   const head = layer.querySelector(".co-head"), foot = layer.querySelector(".co-foot");
+  // ショーケースを、上の文字と下の文字・ボタンのあいだに、ちょうど収まる大きさで置く（文字の量が変わるたびに測りなおす）
+  const fit = () => {
+    const top = head.getBoundingClientRect().bottom + 8, bottom = foot.getBoundingClientRect().top - 8;
+    const w = showcase.offsetWidth, h = showcase.offsetHeight;
+    const k = Math.max(0.3, Math.min(0.9, (bottom - top) / h, (innerWidth - 24) / w));
+    showcase.style.setProperty("--co-y", ((top + bottom) / 2) + "px");
+    showcase.style.setProperty("--co-k", k.toFixed(3));
+  };
+  const setText = (h, f) => { head.innerHTML = h; foot.innerHTML = f; requestAnimationFrame(fit); };
+  addEventListener("resize", fit);
   const waitTap = (btn, also) => new Promise((r) => { let done = false; const go = () => { if (done) return; done = true; r(); }; btn.addEventListener("click", go); if (also) also.addEventListener("click", go); });
   try {
     // ① 前の冊がコンプリート
@@ -67,8 +77,7 @@ async function checkCollectionOpen(replay = null) {
     await collectionWait(80);
     layer.classList.add("show");
     view.classList.add("fx-complete");
-    head.innerHTML = `<small>COLLECTION ${collectionRoman(next)}</small><b class="co-shine">COMPLETE!</b>`;
-    foot.innerHTML = `<h2>${collectionName(next - 1)}<br>コンプリート！</h2><p>大瓶が${SHELF_PER_PAGE}本そろったよ。ここまでの毎日が、ぜんぶ宝物だね</p><button type="button" class="co-btn">次の宝物庫へ ›</button>`;
+    setText(`<small>COLLECTION ${collectionRoman(next)}</small><b class="co-shine">COMPLETE!</b>`, `<h2>${collectionName(next - 1)}<br>コンプリート！</h2><p>大瓶が${SHELF_PER_PAGE}本そろったよ。ここまでの毎日が、ぜんぶ宝物だね</p><button type="button" class="co-btn">次の宝物庫へ ›</button>`);
     if (typeof sfx === "function") sfx("fanfareBig");
     await waitTap(foot.querySelector(".co-btn"));
     // ② 扉がしまって、新しいショーケースが届く
@@ -77,14 +86,24 @@ async function checkCollectionOpen(replay = null) {
     door.className = "fx-door";
     door.innerHTML = `<i></i><i></i>`;
     showcase.append(door);
-    head.innerHTML = `<small>NEW SHOWCASE</small><b>Collection ${collectionRoman(next + 1)}</b>`;
-    foot.innerHTML = `<p>新しいショーケースが届いたよ</p><button type="button" class="co-btn co-tap">✦ 扉をひらく ✦</button>`;
+    setText(`<small>NEW SHOWCASE</small><b>Collection ${collectionRoman(next + 1)}</b>`, `<p>新しいショーケースが届いたよ<br>扉をタップしてひらこう</p>`);
     await collectionWait(60);
     door.classList.add("shut");
     if (typeof sfx === "function") sfx("shake");
-    await waitTap(foot.querySelector(".co-btn"), door);
+    await collectionWait(1100);
+    // 扉の上に「タップしてひらく」（何をすればいいか、わかるように）
+    const plaque = document.createElement("p");
+    plaque.className = "fx-plaque";
+    plaque.innerHTML = `Collection ${collectionRoman(next + 1)}<small>新しいショーケースが届いたよ</small>`;
+    const tap = document.createElement("button");
+    tap.type = "button";
+    tap.className = "fx-tap";
+    tap.textContent = "✦ タップしてひらく ✦";
+    showcase.append(plaque, tap);
+    await waitTap(tap, door);
+    plaque.remove(); tap.remove();
     // ③ 扉がひらいて、新しい冊
-    foot.innerHTML = "";
+    setText(head.innerHTML, "");
     shelfPage = next;
     drawShelf();
     layer.classList.add("th-" + room.key);
@@ -96,12 +115,12 @@ async function checkCollectionOpen(replay = null) {
     if (replay == null) { data.collectionSeen = next + 1; saveData(); }
     await collectionWait(1900);
     door.remove();
-    head.innerHTML = `<small>COLLECTION ${collectionRoman(next + 1)}</small><b class="co-shine">${room.icon} ${room.name}</b>`;
-    foot.innerHTML = `<h2>オープン！</h2><p>また1本ずつ、ここに宝物をならべていこうね</p><button type="button" class="co-btn">宝物庫へ</button>`;
+    setText(`<small>COLLECTION ${collectionRoman(next + 1)}</small><b class="co-shine">${room.icon} ${room.name}</b>`, `<h2>オープン！</h2><p>また1本ずつ、ここに宝物をならべていこうね</p><button type="button" class="co-btn">宝物庫へ</button>`);
     light.classList.add("fade");
     await waitTap(foot.querySelector(".co-btn"));
     door.remove(); light.remove();
   } finally {
+    removeEventListener("resize", fit);
     layer.classList.remove("show");
     document.body.classList.remove("co-on");
     view.classList.remove("fx-complete");
