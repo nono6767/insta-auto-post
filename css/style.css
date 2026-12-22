@@ -3873,3 +3873,5 @@ body.co-on .tabbar, body.co-on .topbar { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .co-rain { display: none; } .co-head b, .co-shine, .co-foot h2, .co-btn { animation: none !important; } }
 
 body.co-on .fx-tap { font-size: 15px; padding: 11px 22px; }
+/* 12/22 演出中は、どの冊でも上のふちを同じ太さに（冊が変わったときに棚がガクンと動かないように） */
+body.co-on #big-view .showcase { padding-top: 30px; transition: none; }

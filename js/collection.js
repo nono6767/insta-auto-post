@@ -57,8 +57,10 @@ async function checkCollectionOpen(replay = null) {
   document.body.append(layer);
   const head = layer.querySelector(".co-head"), foot = layer.querySelector(".co-foot");
   // ショーケースを、上の文字と下の文字・ボタンのあいだに、ちょうど収まる大きさで置く（文字の量が変わるたびに測りなおす）
+  let footMax = 0, headMax = 0; // 文字の量が変わっても、ショーケースが動かないように、いちばん大きかったときの高さで場所をとる
   const fit = () => {
-    const top = head.getBoundingClientRect().bottom + 8, bottom = foot.getBoundingClientRect().top - 8;
+    footMax = Math.max(footMax, foot.offsetHeight); headMax = Math.max(headMax, head.getBoundingClientRect().bottom);
+    const top = headMax + 8, bottom = foot.getBoundingClientRect().bottom - footMax - 8;
     const w = showcase.offsetWidth, h = showcase.offsetHeight;
     const k = Math.max(0.3, Math.min(0.9, (bottom - top) / h, (innerWidth - 24) / w));
     showcase.style.setProperty("--co-y", ((top + bottom) / 2) + "px");
