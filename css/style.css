@@ -3875,3 +3875,6 @@ body.co-on .tabbar, body.co-on .topbar { visibility: hidden; }
 body.co-on .fx-tap { font-size: 15px; padding: 11px 22px; }
 /* 12/22 演出中は、どの冊でも上のふちを同じ太さに（冊が変わったときに棚がガクンと動かないように） */
 body.co-on #big-view .showcase { padding-top: 30px; transition: none; }
+/* 12/22 からっぽの展示スペース：アーチと天板をうすく（瓶が来るのを待っている感じ） */
+#big-view .case-slot.empty .case-arch { opacity: .55; }
+#big-view .case-slot.empty .case-top { opacity: .6; }

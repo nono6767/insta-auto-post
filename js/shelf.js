@@ -622,6 +622,14 @@ function drawShelf() {
         sp.style.animationDelay = `${((i * 0.7 + k * 0.9) % 3).toFixed(1)}s`;
         cell.append(sp);
       });
+    } else {
+      // 12/22 まだ瓶がない場所も、展示スペースのアーチと天板だけ出しておく（からっぽの棚がただの線に見えないように）
+      cell.classList.add("empty");
+      const arch = document.createElement("span");
+      arch.className = "case-arch";
+      const top = document.createElement("span");
+      top.className = "case-top";
+      cell.append(arch, top);
     }
     board.append(cell);
   }
