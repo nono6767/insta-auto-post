@@ -38,15 +38,15 @@ let collectionBusy = false;
 const collectionReduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const collectionWait = (ms) => new Promise((r) => setTimeout(r, collectionReduceMotion() ? Math.min(ms, 200) : ms));
 
-// 新しい冊に入っていたら、演出を1回だけ
-async function checkCollectionOpen() {
+// 新しい冊に入っていたら、演出を1回だけ（replay：設定から、いちばん新しい冊の演出をもう一度。記録は変えない）
+async function checkCollectionOpen(replay = null) {
   const view = $("big-view");
   if (collectionBusy || !view || view.hidden) return;
   const pages = Math.max(1, Math.ceil(bigBottlesOldestFirst().length / SHELF_PER_PAGE));
   if (data.collectionSeen == null) data.collectionSeen = 1;
-  if (pages <= data.collectionSeen) return;
+  if (replay == null && pages <= data.collectionSeen) return;
   collectionBusy = true;
-  const next = data.collectionSeen; // ひらく冊（0から数えたページ）
+  const next = replay != null ? replay : data.collectionSeen; // ひらく冊（0から数えたページ）
   const showcase = view.querySelector(".showcase");
   try {
     // ① 前の冊が光って COMPLETE
@@ -59,7 +59,7 @@ async function checkCollectionOpen() {
     banner.innerHTML = `<small>COLLECTION ${collectionRoman(next)}</small><b>COMPLETE</b><em>${collectionName(next - 1)} ── ${SHELF_PER_PAGE}本 そろったよ</em>`;
     showcase.append(banner);
     if (typeof sfx === "function") sfx("fanfare", { soft: true });
-    await collectionWait(2600);
+    await collectionWait(4200);
     // ② 扉がしまる
     banner.remove();
     view.classList.remove("fx-complete");
@@ -69,7 +69,7 @@ async function checkCollectionOpen() {
     showcase.append(door);
     await collectionWait(60);
     door.classList.add("shut");
-    await collectionWait(700);
+    await collectionWait(1300);
     const plaque = document.createElement("p");
     plaque.className = "fx-plaque";
     plaque.innerHTML = `Collection ${collectionRoman(next + 1)}<small>新しいショーケースが届いたよ</small>`;
@@ -88,16 +88,15 @@ async function checkCollectionOpen() {
     showcase.append(light);
     door.classList.add("open");
     if (typeof sfx === "function") sfx("kiran", { soft: true });
-    data.collectionSeen = next + 1;
-    saveData();
-    await collectionWait(1300);
+    if (replay == null) { data.collectionSeen = next + 1; saveData(); }
+    await collectionWait(2400);
     light.classList.add("fade");
-    await collectionWait(900);
+    await collectionWait(1500);
     door.remove(); light.remove();
   } finally {
     collectionBusy = false;
   }
-  if (Math.max(1, Math.ceil(bigBottlesOldestFirst().length / SHELF_PER_PAGE)) > data.collectionSeen) checkCollectionOpen();
+  if (replay == null && Math.max(1, Math.ceil(bigBottlesOldestFirst().length / SHELF_PER_PAGE)) > data.collectionSeen) checkCollectionOpen();
 }
 
 // 棚をかくたびに、色と名前をつけて、新しい冊がないか見る
@@ -109,3 +108,16 @@ async function checkCollectionOpen() {
     if (!collectionBusy) setTimeout(checkCollectionOpen, 350);
   };
 }
+
+// 設定の「大瓶の宝物庫の演出」：大瓶の棚をひらいて、いちばん新しい冊の演出をもう一度
+$("settings-collection").addEventListener("click", () => {
+  const pages = Math.max(1, Math.ceil(bigBottlesOldestFirst().length / SHELF_PER_PAGE));
+  if (pages < 2) return showToast(`大瓶が${SHELF_PER_PAGE + 1}本になって、2冊目に入ると見られるよ`);
+  if (typeof closeSettings === "function") closeSettings();
+  const tab = [...document.querySelectorAll(".tabbar button")].find((b) => b.textContent.includes("瓶の棚"));
+  if (tab) tab.click();
+  setTimeout(() => {
+    document.querySelector('.shelf-switch-btn[data-shelf="big"]').click();
+    setTimeout(() => checkCollectionOpen(pages - 1), 500);
+  }, 300);
+});
