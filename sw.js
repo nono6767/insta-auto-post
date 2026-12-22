@@ -9,7 +9,7 @@
 // ★ プログラムを直したら CODE_VERSION を、今ある画像を描き直したら IMAGE_VERSION を、必ず1つ上げる（描き直したファイルは下の IMAGE_UPDATED にも書く）。
 //   （新しい画像を足しただけなら IMAGE_VERSION はそのまま。足した分だけダウンロードされる）
 importScripts("js/bottles.js", "js/bigbottles.js", "js/series.js");
-const CODE_VERSION = 490;
+const CODE_VERSION = 491;
 const IMAGE_VERSION = 30;
 const CODE_CACHE = `n-app-cache-v${CODE_VERSION}`;
 const IMAGE_CACHE = `n-app-images-v${IMAGE_VERSION}`;
@@ -33,6 +33,7 @@ const CODE_FILES = [
   "js/shake.js",
   "js/gacha.js",
   "js/shelf-theme.js",
+  "js/collection.js",
   "js/quiz.js",
   "js/lines.js",
   "js/weather.js",
