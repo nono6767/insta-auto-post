@@ -8,30 +8,23 @@
 //   見たかどうかは data.collectionSeen（ひらいた冊の数。はじめは1）
 // =========================================================
 
-const COLLECTION_FIRST = "はじまりの宝物庫";
-const COLLECTION_ROOMS = [
-  { key: "moon", name: "月光の宝物庫", icon: "☾" },
-  { key: "emerald", name: "エメラルドの宝物庫", icon: "❦" },
-  { key: "nebula", name: "星雲の宝物庫", icon: "✧" },
-];
-const collectionRoom = (page) => (page > 0 ? COLLECTION_ROOMS[(page - 1) % COLLECTION_ROOMS.length] : null);
-const collectionName = (page) => (page > 0 ? collectionRoom(page).name : COLLECTION_FIRST);
+// 宝物庫の名前・色は js/vault-theme.js の VAULTS
+const collectionRoom = (page) => vaultOf(page || 0);
+const collectionName = (page) => vaultOf(page || 0).name;
 const COLLECTION_ROMAN = ["", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ", "Ⅸ", "Ⅹ", "Ⅺ", "Ⅻ"];
 const collectionRoman = (n) => COLLECTION_ROMAN[n] || String(n);
 
-// ページの色と名前をつける
+// ページの色と名前をつける（1冊目から名前の帯をつける）
 function applyCollectionTheme() {
   const view = $("big-view");
   const showcase = view && view.querySelector(".showcase");
   if (!showcase) return;
-  const room = collectionRoom(shelfPage || 0);
-  COLLECTION_ROOMS.forEach((r) => view.classList.toggle("th-" + r.key, !!room && room.key === r.key));
+  const page = shelfPage || 0, v = vaultOf(page);
+  view.className = view.className.replace(/\s*vt-\d+/g, "") + " vt-" + (page % VAULTS.length);
   let tag = showcase.querySelector(".th-name");
-  if (room) {
-    if (!tag) { tag = document.createElement("p"); tag.className = "th-name"; showcase.append(tag); }
-    tag.dataset.icon = room.icon;
-    tag.textContent = room.name;
-  } else if (tag) tag.remove();
+  if (!tag) { tag = document.createElement("p"); tag.className = "th-name"; showcase.append(tag); }
+  tag.dataset.icon = v.icon;
+  tag.textContent = v.name;
 }
 
 let collectionBusy = false;
@@ -48,7 +41,7 @@ async function checkCollectionOpen(replay = null) {
   collectionBusy = true;
   const next = replay != null ? replay : data.collectionSeen; // ひらく冊（0から数えたページ）
   const showcase = view.querySelector(".showcase");
-  const room = collectionRoom(next) || COLLECTION_ROOMS[0];
+  const room = collectionRoom(next);
   // 画面ぜんたいの舞台：暗い幕・金の粉・上と下の文字（ショーケースだけ前に出す）
   const layer = document.createElement("div");
   layer.className = "co-layer";
@@ -109,9 +102,12 @@ async function checkCollectionOpen(replay = null) {
     if (replay == null) { data.collectionSeen = next + 1; saveData(); } // 先に記録（からっぽの新しい冊を、ページにするため）
     shelfPage = next;
     drawShelf();
-    layer.classList.add("th-" + room.key);
+    layer.style.setProperty("--co-light", room.light);
+    layer.style.setProperty("--co-wall", room.wall[1]);
+    layer.classList.add("lit");
     const light = document.createElement("div");
-    light.className = "fx-light th-" + room.key;
+    light.className = "fx-light";
+    light.style.background = `radial-gradient(ellipse at 50% 50%, rgb(${room.light} / .9), rgb(${room.light} / .4) 35%, transparent 65%)`;
     showcase.append(light);
     door.classList.add("open");
     if (typeof sfx === "function") sfx("gachaRare");

@@ -3878,3 +3878,8 @@ body.co-on #big-view .showcase { padding-top: 30px; transition: none; }
 /* 12/22 からっぽの展示スペース：アーチと天板をうすく（瓶が来るのを待っている感じ） */
 #big-view .case-slot.empty .case-arch { opacity: .55; }
 #big-view .case-slot.empty .case-top { opacity: .6; }
+
+/* 12/22 宝物庫の演出：ひらいたあとの幕と粉の色は、その宝物庫の光の色（js/vault-theme.js） */
+.co-layer.lit .co-back { background: radial-gradient(ellipse at 50% 46%, color-mix(in srgb, rgb(var(--co-light)) 30%, var(--co-wall)), color-mix(in srgb, var(--co-wall) 60%, #000) 58%), rgb(0 0 0 / .55); }
+.co-layer.lit .co-rain i { background: rgb(var(--co-light)); box-shadow: 0 0 8px rgb(var(--co-light)); }
+#big-view[class*="vt-"] .showcase { padding-top: 30px; }
